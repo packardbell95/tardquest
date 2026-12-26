@@ -3,8 +3,8 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preload" href="scripts/preloader-v2.js" as="script">
+    <link rel="stylesheet" href="styles.css?v=demo-refinements-3">
+    <link rel="preload" href="scripts/preloader-v2.js?v=battle-stage-4-battle-input-1" as="script">
     <title>TARDQUEST</title>
     <script>
         // Early SW registration
@@ -18,8 +18,6 @@
             });
         }
     </script>
-    <script src="scripts/tardAPI.js"></script>
-    <script src="scripts/pigeon.js"></script>
 </head>
 <body>
     <div id="titleScreen" class="hidden"></div>
@@ -67,7 +65,7 @@
             <button
                 id="closeInputBox"
                 title="Close"
-                onclick="GameControl.closePlayerTextInputBox()"
+                onclick="GameControl.cancelPlayerTextInput()"
             ></button>
         </div>
         <div id="stats">
@@ -288,17 +286,15 @@
             <div class="ui-header space-between">Viewport</div>
             <canvas id="scene" class="render" width="368" height="348"></canvas>
             <video
-                id="viewportAnimation"
+                id="battlePresentationVideo"
                 width="368"
                 height="335"
+                playsinline
                 disablepictureinpicture
                 disableremoteplayback
-                playsinline
+                hidden
             ></video>
             <div id="animation" class="hidden"></div>
-            <div id="animTorch" class="offscreen"></div>
-            <div id="animTrombone" class="offscreen"></div>
-            <div id="animBouldingBallStrike" class="fixed"></div>
             <div id="menu"></div>
             <div id="mouseControl">
                 <div class="navigation">
@@ -349,8 +345,9 @@
                 <div class="ui-header">Battle Queue</div>
                 <div id="battleQueue"></div>
             </div>
-            <div id="inventory">
+            <div id="inventory" aria-describedby="inventoryAccessNotice">
                 <div id="inventorySidebarTitle" class="ui-header">Inventory</div>
+                <p id="inventoryAccessNotice" role="status" hidden>Inventory access is currently unavailable.</p>
                 <button
                     id="inventorySidebarCloseButton"
                     class="hidden"
@@ -514,6 +511,13 @@
                             onmouseleave="playerMouseLeave()"
                         ></button>
                         <button
+                            name="moves"
+                            data-cursorhorizontal="left"
+                            data-cursorvertical="top"
+                            aria-label="Moves"
+                            onclick="playerMoves()"
+                        ></button>
+                        <button
                             name="persuade"
                             data-cursorhorizontal="left"
                             data-cursorvertical="top"
@@ -613,6 +617,12 @@
                 </div>
             </div>
             <div class="right-icons">
+                <button
+                    id="questJournalButton"
+                    type="button"
+                    title="Quest Journal"
+                    onclick="SystemMenus.openQuestJournal()"
+                >Quests</button>
                 <div id="gameSettingsButtonContainer">
                     <button
                         id="gameSettingsButton"
@@ -634,15 +644,28 @@
             </div>
         </div>
 
-    <script src="scripts/preloader-v2.js"></script>
+    <script src="scripts/preloader-v2.js?v=battle-stage-4-battle-input-1"></script>
     <!-- VOCAP: must be loaded before any other API modules! -->
     <script src="scripts/no-arrow-key-scroll.js"></script>
     <script src="scripts/custom-elements/arcade-text-input.js"></script>
     <script src="scripts/custom-elements/progress-bar.js"></script>
     <script src="scripts/CorridorTagger.js"></script>
-    <script src="scripts/SceneRenderer.js"></script>
+    <script src="scripts/engine/Perception/EnvironmentPerception.js"></script>
+    <script src="scripts/engine/Perception/SightPerceptionService.js?v=mole-performance-restore-1"></script>
+    <script src="scripts/engine/Perception/HearingPerceptionService.js"></script>
+    <script src="scripts/engine/Perception/SoundPropagationService.js"></script>
+    <script src="scripts/engine/Perception/SensoryEventTracker.js"></script>
+    <script src="scripts/engine/Audio/AcousticEnvironmentService.js"></script>
+    <script src="scripts/engine/Persuasion/PersuasionEvaluator.js"></script>
+    <script src="scripts/engine/Entities/Party/PartyMemberVoice.js"></script>
+    <script src="scripts/engine/Resources/ResourceAccounting.js"></script>
+    <script src="scripts/engine/Resources/RuntimeResourceManager.js"></script>
+    <script src="scripts/engine/Audio/AudioBufferCache.js"></script>
+    <script src="scripts/engine/Audio/SpatialAudioRenderer.js"></script>
+    <script src="scripts/SceneRenderer.js?v=shared-images-7"></script>
     <script src="scripts/SpeechSynthesizer.js"></script>
-    <script src="scripts/engine/Battle/BattleSystem.js"></script>
+    <script src="scripts/engine/Battle/BattleAccuracy.js"></script>
+    <script src="scripts/engine/Battle/BattleSystem.js?v=explicit-battles-1"></script>
     <script
         src="scripts/engine/Entities/Map/Traits/Movement/Patrol.js"
     ></script>
@@ -650,214 +673,89 @@
         src="scripts/engine/Entities/Map/Traits/Movement/Pursue.js"
     ></script>
     <script
-        src="scripts/engine/Entities/Map/Traits/Movement/Realtime/BackAndForth.js"
+        src="scripts/engine/Entities/Map/Traits/Movement/Realtime/RuntimeEntityRealtimeAdapter.js"
     ></script>
     <script
         src="scripts/engine/Entities/Map/Traits/Movement/TargetAndWait.js"
     ></script>
     <script src="scripts/engine/Entities/Map/MapEntityBuilder.js"></script>
-    <script src="scripts/engine/Entities/Party/PartyMemberBuilder.js"></script>
-    <script src="scripts/engine/Map/MapGenerator.js"></script>
-    <script src="scripts/EntityMovementPlanner.js"></script>
+    <script src="scripts/engine/Entities/Map/MapEntityDefinitionRepository.js?v=world-player-1"></script>
+    <script src="scripts/engine/StatusEffectDefinitions.js"></script>
+    <script src="scripts/engine/GameplayClock.js"></script>
+    <script src="scripts/engine/StatusEffectService.js"></script>
+    <script src="scripts/engine/Entities/Party/PartyMemberMoves.js"></script>
+    <script src="scripts/engine/Entities/Party/PartyMemberBuilder.js?v=explicit-battles-1"></script>
+    <script src="scripts/engine/Entities/Party/PartyMemberDefinitionRepository.js?v=world-party-1"></script>
+    <script src="scripts/EntityMovementPlanner.js?v=mole-performance-restore-1"></script>
     <script src="scripts/Cheat.js"></script>
-    <script src="scripts/Map.js"></script>
-    <script src="scripts/Menu.js"></script>
+    <script src="scripts/engine/Scripting/BAStard.js?v=trade-menu-1"></script>
+    <script src="scripts/GameSaveIndexedDBStorage.js?v=indexed-db-1"></script>
+    <script src="scripts/GameSaveRepository.js?v=indexed-db-1"></script>
+    <script src="scripts/GameSavePolicy.js?v=save-policy-1"></script>
+    <script src="scripts/GameSaveSlotManager.js?v=save-slots-1"></script>
+    <script src="scripts/GameStateCoordinator.js?v=game-state-1"></script>
+    <script src="scripts/QuestDefinitionSchema.js"></script>
+    <script src="scripts/BattlePresentationSchema.js?v=battle-stage-4"></script>
+    <script src="scripts/QuestManager.js"></script>
+    <script src="scripts/TardQuestWorldSession.js?v=image-pool-2"></script>
+    <script src="scripts/TardQuestZipArchive.js?v=world-package-2"></script>
+    <script src="scripts/TardQuestAssetStore.js?v=world-package-2"></script>
+    <script src="scripts/SpriteDefinitionSchema.js?v=shared-images-7"></script>
+    <script src="scripts/ImageAssetSchema.js?v=world-overview-1"></script>
+    <script src="scripts/TardQuestWorldPackage.js?v=shared-images-7"></script>
+    <script src="scripts/TardQuestWorldLoader.js?v=world-package-2"></script>
+    <script src="scripts/engine/Scripting/ObjectScripts.js"></script>
+    <script src="scripts/engine/Scripting/BAStardProgramCache.js?v=explicit-battles-1"></script>
+    <script src="scripts/engine/Scripting/BAStardBattleAdapter.js?v=natural-grammar-1"></script>
+    <script src="scripts/engine/Scripting/BAStardOverlayAdapter.js?v=shared-images-7"></script>
+    <script src="scripts/engine/Scripting/BAStardMenuAdapter.js?v=trade-menu-1"></script>
+    <script src="scripts/engine/Scripting/BAStardDialogueAdapter.js?v=player-input-1"></script>
+    <script src="scripts/engine/Scripting/BAStardInventoryAdapter.js?v=trade-menu-1"></script>
+    <script src="scripts/engine/Scripting/BAStardEventBridge.js?v=mole-performance-restore-1"></script>
+    <script src="scripts/Minimap.js?v=demo-refinements-3"></script>
+    <script src="scripts/Map.js?v=mole-performance-restore-1"></script>
+    <script src="scripts/MapCellMutationService.js?v=terrain-runtime-1"></script>
+    <script src="scripts/World.js?v=world-overview-1"></script>
+    <script src="scripts/EditorPreviewProtocol.js?v=demo-refinements-3"></script>
+    <script src="scripts/Menu.js?v=menu-busy-1"></script>
     <script src="scripts/Modal.js"></script>
     <script src="scripts/Music.js"></script>
-    <script src="scripts/PlayerInput.js"></script>
-    <script src="scripts/Portrait.js"></script>
+    <script src="scripts/PlayerInput.js?v=explicit-battles-1"></script>
+    <script src="scripts/Portrait.js?v=image-pool-2"></script>
     <script src="scripts/sam.js"></script>
     <script src="scripts/Tooltip.js"></script>
     <script src="data/inventory/armor.js"></script>
     <script src="data/inventory/items.js"></script>
     <script src="data/inventory/rings.js"></script>
     <script src="data/inventory/weapons.js"></script>
+    <script src="scripts/ItemEffectService.js?v=explicit-battles-1"></script>
+    <script src="scripts/ItemUseCoordinator.js?v=item-policy-1"></script>
+    <script src="scripts/InventoryDefinitionRepository.js?v=explicit-battles-1"></script>
     <script src="data/music.js"></script>
+    <script src="scripts/MapMusicPlayer.js?v=explicit-battles-1"></script>
+    <script src="scripts/engine/Scripting/BAStardAudioAdapter.js?v=explicit-battles-1"></script>
     <script src="data/portraits.js"></script>
-    <script src="data/sprites.js"></script>
+
     <script src="data/title-screen.js"></script>
     <script src="scripts/InventorySidebar.js"></script>
     <script src="scripts/ItemUsageUiRouter.js"></script>
     <script src="scripts/TqGamepad.js"></script>
-    <script src="scripts/game/Entities/Map/MapEntityEnemyFactory.js"></script>
-    <script src="scripts/game/Entities/Map/MapEntityFeatureFactory.js"></script>
-    <script src="scripts/game/Entities/Map/MapEntityNpcFactory.js"></script>
     <script
-        src="scripts/game/Entities/Map/Movement/RealtimeMovementHandler.js"
+        src="scripts/game/Entities/Map/Movement/RealtimeMovementHandler.js?v=battle-movement-1"
     ></script>
-    <script
-        src="scripts/game/Entities/Party/TardQuestPartyMemberFactory.js">
-    </script>
-    <script src="scripts/game/Map/TardQuestMapGenerator.js"></script>
-    <script src="scripts/game/Map/TardQuestMinimapTooltipGenerator.js"></script>
     <script src="scripts/game/BattleQueueSidebar.js"></script>
-    <script src="scripts/game/GameControl.js"></script>
-    <script src="scripts/game/TardQuestMenus.js"></script>
+    <script src="scripts/game/BattleHpPresentationGate.js"></script>
+    <script src="scripts/game/BattlePresentationController.js"></script>
+    <script src="scripts/game/PersuasionPhraseDialog.js"></script>
+    <script src="scripts/game/GameControl.js?v=player-input-1"></script>
+    <script src="scripts/game/GameMenu.js"></script>
+    <script src="scripts/game/GameSaveMenus.js?v=game-state-1"></script>
+    <script src="scripts/game/MenuStats.js"></script>
+    <script src="scripts/game/QuestJournal.js?v=quest-journal-5"></script>
+    <script src="scripts/game/SystemMenus.js?v=battle-stage-4"></script>
     <script src="scripts/game/UiCursor.js"></script>
     <script src="scripts/partyMemberModal.js"></script>
     <script>
-        const ViewportAnimation = {
-            $video: null,
-            path: "assets/viewport-overlays/",
-            events: {},
-
-            initialize: function ($video) {
-                if (! ($video instanceof HTMLVideoElement)) {
-                    console.error("Element is not a video", { $video });
-                    return;
-                }
-
-                $video.addEventListener("loadedmetadata", () => {
-                    const eventTrack = Array.from($video.textTracks)
-                        .find(text => text.kind === "metadata");
-
-                    if (! eventTrack) {
-                        console.warn(
-                            "No metadata text track found",
-                            { videoFilename: $video.src.replace(/^.+\//, "") }
-                        );
-                        return;
-                    }
-
-                    eventTrack.mode = "hidden";
-
-                    const handleCueChange = () => {
-                        const activeCues = eventTrack.activeCues;
-                        if (! activeCues || activeCues.length === 0) {
-                            return;
-                        }
-
-                        for (const cue of activeCues) {
-                            console.log(
-                                "🎬️ Marker reached",
-                                { text: cue.text, cue }
-                            );
-
-                            const eventName = "on" +
-                                cue.text.slice(0, 1).toUpperCase() +
-                                cue.text.slice(1);
-
-                            if (! ViewportAnimation.events[eventName]) {
-                                console.error(
-                                    "🎬️ Event not found!",
-                                    { eventName }
-                                );
-                                continue;
-                            }
-
-                            const mediaTime = $video.currentTime;
-                            const cueLatenessMs =
-                                Math.max(0, (mediaTime - cue.startTime) * 1000);
-
-                            ViewportAnimation.events[eventName]
-                                ?.({ cue, mediaTime, cueLatenessMs });
-                        }
-                    };
-
-                    eventTrack.addEventListener("cuechange", handleCueChange);
-                    handleCueChange();
-                });
-
-                this.$video = $video;
-                $video.style.display = "none";
-            },
-
-            play: function (filename, events = {}) {
-                this.events = events;
-
-                if (this.$video === null) {
-                    console.warn("Video element not initialized", { filename });
-                    this.events.onEnd?.();
-                    return;
-                }
-
-                const $video = this.$video;
-                const filePath = this.path + filename;
-
-                // If there are events beyond just onEnd, assume a VTT (.txt)
-                // file available to load so those events can be identified
-                // VTTs are stored as .txt to avoid MIME type filtering
-                const hasCustomEvents = Object.keys(this.events)
-                    .filter(e => e !== "onEnd").length > 0;
-
-                if (hasCustomEvents) {
-                    const $track = document.createElement("track");
-                    $track.src = filePath.replace(/\.\w+$/, ".txt");
-                    $track.kind = "metadata";
-                    $video.replaceChildren($track);
-                } else {
-                    $video.replaceChildren();
-                }
-
-                const end = () => {
-                    $video.style.display = "none";
-                    $video.onended = null;
-                    $video.onerror = null;
-                    this.events.onEnd?.();
-                };
-
-                $video.pause();
-
-                $video.onended = null;
-                $video.onerror = null;
-                $video.removeAttribute("src");
-                $video.load();
-
-                $video.style.display = "initial";
-                $video.onended = end;
-                $video.onerror = end;
-
-                const handleLoadedMetadata = () => {
-                    $video.removeEventListener(
-                        "loadedmetadata",
-                        handleLoadedMetadata
-                    );
-
-                    const handleSeeked = () => {
-                        $video.removeEventListener("seeked", handleSeeked);
-
-                        const playPromise = $video.play();
-
-                        if (playPromise) {
-                            playPromise.catch((error) => {
-                                console.error(
-                                    "Viewport animation playback failed",
-                                    { filePath, error }
-                                );
-                                end();
-                            });
-
-                        }
-
-                    };
-
-                    $video.addEventListener("seeked", handleSeeked);
-                    $video.currentTime = 0;
-                };
-
-                $video.addEventListener("loadedmetadata", handleLoadedMetadata);
-
-                $video.src = filePath;
-                $video.load();
-            },
-
-            mute: function() {
-                this.$video
-                    ? this.$video.muted = true
-                    : console.warn("Viewport has no video element to mute");
-            },
-
-            unmute: function() {
-                this.$video
-                    ? this.$video.muted = false
-                    : console.warn("Viewport has no video element to unmute");
-            },
-        };
-
-        ViewportAnimation.initialize(
-            document.getElementById("viewportAnimation")
-        );
-
         Tooltip.groupSettings = {
             playerInput: {
                 delayMs: 800,
@@ -874,7 +772,7 @@
 
         Portrait.initialize(
             document.getElementById("portraitContainer"),
-            TARDQUEST_PORTRAIT_ANIMATIONS
+            {}
         );
 
         // === UI Hint Swapper ===
@@ -959,16 +857,16 @@
         })();
 
         const GameSettingsButton = {
-            toggle: () => ! menu.isOpenInBreadcrumbs("gameSettings")
+            toggle: () => ! SystemMenus.isSettingsOpen()
                 ? GameSettingsButton.open()
                 : GameSettingsButton.close(),
             open: () => {
                 playSFX("uiSelect");
-                menu.open("gameSettings");
+                SystemMenus.openSettings();
             },
             close: () => {
                 playSFX("uiCancel");
-                menu.closeThrough("gameSettings");
+                SystemMenus.closeSettings();
             },
             opened: () => {
                 const $button = document.getElementById("gameSettingsButton");
@@ -1000,38 +898,19 @@
         const DIRECTIONS = ["N", "E", "S", "W"];
         const DX = [0, 1, 0, -1];
         const DY = [-1, 0, 1, 0];
-        let lastFloorBoostNotice = 0;
-
-        const PLAYER_STARTING_STAT_POINTS = 15;
-        const baseStats = Object.freeze({
-            progression: {
-                level: 1,
-                experience: 0,
-                totalExperience: 0, // Tracked by Vocap's API
-            },
-            core: {
-                hp: 20,
-                maxHp: 20,
-                defense: 5,
-                strength: 2,
-                persuasion: 15,
-                endurance: 0,
-                speed: 12,
-                luck: 17,
-            },
-        });
 
         const playerEntity = (() => {
-            const playerEntity = MapEntityBuilder("player");
+            // The presentation host needs a stable runtime shell before an
+            // asynchronous World package is opened. Authored identity,
+            // inventory, party stats, and appearance are applied only after
+            // that package has loaded.
+            const playerEntity = MapEntityDefinitionRepository.create({
+                id: "player",
+                name: "Player",
+                maxPartyMembers: GameMap.maximumPartyMembers,
+                inventory: {},
+            });
             playerEntity.turningDirection = null;
-
-            playerEntity.inventory.contents.items = {
-                canOfHamms: 2,
-                cupOfLean: 2,
-                torch: 2,
-                brickOfC4: 2,
-                dowsingRod: 2,
-            };
 
             // The category includes "items", "weapons", "armor", or "rings"
             playerEntity.inventory.onInventoryContentsChanged = function(
@@ -1070,7 +949,6 @@
                 $load.setAttribute("max", playerEntity.getWeightCapacity());
             };
 
-            playerEntity.maxPartyMembers = 4; // 3 + player
             playerEntity.onReleasePartyMember = function(partyMember) {
                 if (partyMember.isDead()) {
                     updateBattleLog(
@@ -1102,7 +980,6 @@
                 gameOver = true;
                 GameControl.disableControls();
 
-                animTorchEnd();
                 Portrait.show("death", { text: "Game Over" });
 
                 const animationName = currentEnemy?.id === "vampire"
@@ -1115,13 +992,16 @@
                     `<span class="action">floor ${floor}</span>`
                 );
 
-                setTimeout(() => TardBoard.openModal(), 3000);
+                setTimeout(openGameOverModal, 3000);
 
                 render();
             };
 
             const playerPartyMember =
-                TardQuestPartyMemberFactory.player(baseStats);
+                PartyMemberDefinitionRepository.create({
+                    id: "player",
+                    name: "Player",
+                });
 
             document.querySelector("#stats .core").dataset.partyMemberId =
                 playerPartyMember.id;
@@ -1197,7 +1077,6 @@
 
             playerPartyMember.onDie = function() {
                 gameOver = true;
-                animTorchEnd();
                 // @TODO Track the enemy that killed the player with the BattleSystem
                 // Use the current enemy's portrait tinting here if applicable
                 const animationName = currentEnemy?.id === "vampire"
@@ -1217,16 +1096,9 @@
                 document.getElementById("playerLevel").innerText =
                     this.stats.progression.level.toLocaleString(undefined);
 
-                // @TODO Stop this from throwing "too much recursion"
-                // TardAPI.updateProgress();
-
                 this.refreshStats();
                 startLevelUpAllocation();
             };
-
-            playerPartyMember.traits.canPersuade = true;
-            playerPartyMember.equipped.weapon = "fingerNail";
-            playerPartyMember.equipped.armor = "pectoralMass";
 
             const onWeaponChange = function(
                 previousWeaponId = null,
@@ -1265,20 +1137,10 @@
             ) {
                 if (previousRingId) {
                     InventorySidebar.refreshRing(previousRingId);
-                    const dynamicId = `${hand}-${previousRingId}`;
-                    this.parent.removeEnvironmentDynamics(dynamicId);
                 }
 
                 if (currentRingId) {
                     InventorySidebar.refreshRing(currentRingId);
-
-                    if (RINGS?.[currentRingId]?.environmentDynamics) {
-                        const dynamicId = `${hand}-${currentRingId}`;
-                        this.parent.applyEnvironmentDynamics(
-                            dynamicId,
-                            RINGS?.[currentRingId]?.environmentDynamics
-                        );
-                    }
                 }
 
                 this.parent.inventory?.onInventoryContentsChanged?.("rings");
@@ -1288,7 +1150,6 @@
             playerPartyMember.onArmorChange = onArmorChange;
             playerPartyMember.onRingChange = onRingChange;
 
-            playerPartyMember.statPoints = PLAYER_STARTING_STAT_POINTS;
             playerEntity.addPartyMember(playerPartyMember);
 
             playerEntity.getDisplayName = function() {
@@ -1790,13 +1651,6 @@
                     return;
                 }
 
-                // @TODO Set a flag for onTouch() events since not all of them
-                //       start fights
-                if (entity.type === "pigeon") {
-                    entity.onTouch(gameMap, this);
-                    return;
-                }
-
                 const entityAdvantage =
                     this.isBeingAmbushedBy(entity) ? "enemy" : null;
 
@@ -1842,6 +1696,8 @@
             enemyEntity,
             entityAdvantage
         ) {
+            // The map may be in the middle of a realtime movement batch.
+            MapEntityRealtimeMovementHandler.suspend();
             enemyEntity.encounteredByPlayer = true;
 
             // Disabling party buttons because "Talk" can interfere with the
@@ -1877,29 +1733,48 @@
             SceneRenderer.fadeWallDarkness(1);
             SceneRenderer.fadeEntityDarkness(1);
 
-            ViewportAnimation.play(
-                "battle-start-curtain-drop.webm",
-                {
-                    onCurtainClosing: () => {
-                        BattleQueueSidebar.open();
-                    },
-                    onCurtainClose: () => {
-                        console.log("🎭️ Curtain has closed");
-                        enemyEntity.onEncounter?.();
-                        SceneRenderer.setBattleParty(enemyEntity);
-                        SceneRenderer.disableMapSprites();
-                        render();
-                    },
-                    onEnd: () => {
-                        console.info("Playback complete!");
-                        render();
-
-                        if (entityAdvantage === "enemy") {
-                            BattleSystem.nextMove();
-                        }
-                    },
+            let partyShown = false;
+            let sceneStarted = false;
+            const showParty = () => {
+                if (partyShown) {
+                    return;
                 }
-            );
+                partyShown = true;
+                BattleQueueSidebar.open();
+            };
+            const startScene = () => {
+                if (sceneStarted) {
+                    return;
+                }
+                sceneStarted = true;
+                showParty();
+                enemyEntity.onEncounter?.();
+                SceneRenderer.setBattleParty(enemyEntity);
+                SceneRenderer.disableMapSprites();
+                render();
+            };
+            const version = BattleSystem.responseVersion;
+            playWorldBattlePresentation("battleStartId", {
+                enabled: battleTransitionAnimationsEnabled &&
+                    BattleSystem.animationsEnabled,
+                current: () => BattleSystem.isActive &&
+                    BattleSystem.responseVersion === version,
+                onCue: detail => {
+                    if (detail.event === "curtainClosing") {
+                        showParty();
+                    }
+                    if (detail.event === "curtainClose") {
+                        startScene();
+                    }
+                },
+                onFinish: () => {
+                    startScene();
+                    render();
+                    if (entityAdvantage === "enemy") {
+                        BattleSystem.nextMove();
+                    }
+                },
+            });
         };
 
         BattleSystem.onCommandPhaseStart = function() {
@@ -1917,6 +1792,7 @@
             BattleQueueSidebar.refresh();
             GameControl.showPlayerPartySection();
             GameControl.enableControls();
+            GameControl.CursorUi.initialize();
         };
 
         BattleSystem.onCommandPhaseEnd = function() {
@@ -1929,6 +1805,7 @@
         BattleSystem.onQueueMove = function(move) {
             GameControl.CursorUi.close();
             const isPlayerMove = BattleSystem.actorIsPlayer(move.actor);
+            if (! isPlayerMove) { BattleQueueSidebar.refresh(); return; }
 
             if (isPlayerMove) {
                 const isMenuMove = [
@@ -1986,20 +1863,28 @@
             GameControl.update();
         };
 
-        function playerLeaderWillLevelUp(playerEntity, defeatedEntity) {
+        function playerLeaderWillLevelUp(
+            playerEntity,
+            defeatedEntity,
+            defeatedMembers
+        ) {
             const leader = playerEntity.leader;
             if (! leader || leader.isDead()) {
                 return false;
             }
 
-            const awardedPoints = defeatedEntity.getExpReward();
+            const awardedPoints = defeatedEntity.getExpReward(defeatedMembers);
             const totalPoints =
                 awardedPoints + leader.stats.progression.experience;
 
             return totalPoints >= leader.getExperienceRequiredForLevelUp();
         }
 
-        function claimPostBattleRewards(actorEntity, targetEntity) {
+        function claimPostBattleRewards(
+            actorEntity,
+            targetEntity,
+            defeatedMembers = targetEntity.party
+        ) {
             const actorIsPlayer = actorEntity === playerEntity;
             const actorIsAlone =
                 actorEntity.party.filter(e => ! e.isDead()).length === 1;
@@ -2019,7 +1904,8 @@
             const claimMessageParts = [];
 
             // Distribute experience points
-            const awardedExperiencePoints = targetEntity.getExpReward();
+            const awardedExperiencePoints =
+                targetEntity.getExpReward(defeatedMembers);
 
             claimMessageParts.push(
                 getActorDisplayName() + " gained " + (
@@ -2057,8 +1943,8 @@
                     (actorInventory.items[itemId] || 0) +
                     targetInventory.items[itemId];
 
-                const quantity = targetInventory.items[itemId]
-                    .toLocaleString(undefined);
+                const quantity =
+                    targetInventory.items[itemId].toLocaleString(undefined);
                 const name = ITEMS[itemId].name;
 
                 claimMessageParts.push(
@@ -2124,33 +2010,14 @@
         }
 
         playerBattleVictory = function(outcome, playerEntity, enemyEntity) {
-            function transferPersuadedPartyMembers(actorEntity, targetEntity) {
-                const key = actorEntity.id === playerEntity.id
-                    ? "joiningPlayer"
-                    : "joiningEnemy";
+            const resolution = BattleSystem.settleBattleEntity(enemyEntity, {
+                destination: playerEntity,
+                targetParty: "joiningPlayer",
+            });
 
-                const members = BattleSystem.persuadedMembers[key];
-
-                for (const member of members) {
-                    const partyIsFull =
-                        actorEntity.party.length >= actorEntity.maxPartyMembers;
-
-                    if (partyIsFull) {
-                        break;
-                    }
-
-                    actorEntity.addPartyMember(member);
-                }
-            }
-
-            const joiningPlayer = BattleSystem.persuadedMembers.joiningPlayer;
-            const wonByPersuasion = joiningPlayer.length > 0;
-
-            if (wonByPersuasion) {
-                updateBattleLog("The enemy has been vanquished!");
-                transferPersuadedPartyMembers(
-                    playerEntity,
-                    enemyEntity
+            if (resolution.defeated.length === 0) {
+                updateBattleLog(
+                    BattleSystem.getPlayerVictoryMessage(resolution)
                 );
             } else {
                 const randomMsg = randomEntry([
@@ -2174,11 +2041,15 @@
                 // class inside of an element
                 // Also have updateBattleLog() take elements too
                 updateBattleLog(
-                    `The <span>${enemyEntity.leader.name}</span> ` +
+                    `The <span>${resolution.defeated[0].name}</span> ` +
                     `${randomMsg}`
                 );
 
-                claimPostBattleRewards(playerEntity, enemyEntity);
+                claimPostBattleRewards(
+                    playerEntity,
+                    enemyEntity,
+                    resolution.defeated
+                );
             }
         };
 
@@ -2187,6 +2058,7 @@
             playerEntity,
             enemyEntity
         ) {
+            PersuasionPhraseDialog.cancel();
             Portrait.hide();
             GameControl.showPlayerPartySection();
             GameControl.clearEnemyPartySection(enemyEntity);
@@ -2218,8 +2090,14 @@
             };
 
             playerEntity.highlightPartyMember?.();
-            playerEntity.checkForDeath();
-            enemyEntity.checkForDeath();
+            if (outcome === "enemy won") {
+                BattleSystem.settleBattleEntity(playerEntity, {
+                    destination: enemyEntity,
+                    targetParty: "joiningEnemy",
+                });
+            } else if (outcome === "enemy departed") {
+                BattleSystem.settleBattleEntity(enemyEntity);
+            }
 
             // Post-battle cleanup. "player won" handles this post-animation
             if (outcome !== "player won") {
@@ -2229,53 +2107,91 @@
             // @TODO Consolidate party cleanup calls
             switch (outcome) {
                 case "player won":
-                    const playerWonByPersuasion =
-                        BattleSystem.persuadedMembers.joiningPlayer.length > 0;
+                    const defeatedMembers =
+                        BattleSystem.getDefeatedBattleMembers(enemyEntity);
                     const showLevelUpCurtainDrop =
-                        ! playerWonByPersuasion &&
-                        playerLeaderWillLevelUp(playerEntity, enemyEntity);
-
-                    const animation = showLevelUpCurtainDrop
-                        ? "level-up-curtain-drop.webm"
-                        : "battle-end-curtain-drop.webm";
+                        defeatedMembers.length > 0 &&
+                        playerLeaderWillLevelUp(
+                            playerEntity,
+                            enemyEntity,
+                            defeatedMembers
+                        );
 
                     music.stop();
-
-                    ViewportAnimation.play(
-                        animation,
+                    let victoryApplied = false;
+                    let victoryCleaned = false;
+                    const applyVictory = () => {
+                        if (victoryApplied) {
+                            return;
+                        }
+                        victoryApplied = true;
+                        InventorySidebar.close();
+                        playerBattleVictory(
+                            outcome, playerEntity, enemyEntity
+                        );
+                        SceneRenderer.enableMapSprites();
+                        SceneRenderer.clearBattleParty();
+                        render();
+                    };
+                    const finishVictory = () => {
+                        if (victoryCleaned) {
+                            return;
+                        }
+                        victoryCleaned = true;
+                        applyVictory();
+                        battleCleanup();
+                    };
+                    // Keep movement suspended until victory playback settles,
+                    // even after the mechanics have ended the encounter.
+                    const movementHold = Symbol("victory movement hold");
+                    battleExitMovementHold = movementHold;
+                    const releaseMovement = () => {
+                        if (battleExitMovementHold === movementHold) {
+                            battleExitMovementHold = null;
+                        }
+                    };
+                    const victoryPlayback = playWorldBattlePresentation(
+                        showLevelUpCurtainDrop &&
+                            battlePresentationController.resolveDefault(
+                                "levelUpId"
+                            ) ? "levelUpId" : "battleEndId",
                         {
-                            onCurtainClose: () => {
-                                InventorySidebar.close();
-                                playerBattleVictory(
-                                    outcome,
-                                    playerEntity,
-                                    enemyEntity
-                                );
-                                SceneRenderer.enableMapSprites();
-                                SceneRenderer.clearBattleParty();
-                                render();
+                            enabled: battleTransitionAnimationsEnabled &&
+                                BattleSystem.animationsEnabled,
+                            onCue: detail => {
+                                if (detail.event === "curtainClose") {
+                                    applyVictory();
+                                }
+                                if (detail.event === "curtainOpening") {
+                                    finishVictory();
+                                }
                             },
-                            onCurtainOpening: () => {
-                                battleCleanup();
-                            },
-                            onEnd: () => {
-                                console.info("Playback complete!");
-                                if (! menu.isOpen()) {
+                            onFinish: () => {
+                                finishVictory();
+                                if (!menu.isOpen()) {
                                     InventorySidebar.open("main");
                                 }
                                 render();
                             },
                         }
                     );
-
+                    victoryPlayback.then(releaseMovement, releaseMovement);
                     break;
                 case "enemy won":
+                    const defeatedPlayerMembers =
+                        BattleSystem.getDefeatedBattleMembers(playerEntity);
                     updateBattleLog(
                         `You got fucking wasted by a <span>` +
                         `${enemyEntity.leader.name}</span>. Embarrassing.`
                     );
 
-                    claimPostBattleRewards(enemyEntity, playerEntity);
+                    if (defeatedPlayerMembers.length > 0) {
+                        claimPostBattleRewards(
+                            enemyEntity,
+                            playerEntity,
+                            defeatedPlayerMembers
+                        );
+                    }
                     break;
                 case "player ran":
                     // playerEntity.leader.say("Gee willikers, I'm outta here!");
@@ -2292,6 +2208,15 @@
                         `<span>${enemyEntity.leader.name}</span> ran away!`
                     );
                     break;
+                case "enemy departed":
+                    updateBattleLog("The remaining enemy left the battle.");
+                    break;
+                case "player departed":
+                    updateBattleLog("Your remaining party left the battle.");
+                    break;
+                case "scripted":
+                    updateBattleLog("The battle ended.");
+                    break;
                 default:
                     console.warn(
                         "onEncounterEnd() was passed an unrecognized outcome",
@@ -2302,6 +2227,7 @@
         };
 
         BattleSystem.onMoveStart = function(move) {
+            battlePresentationController.interruptActivePresentation();
             console.log("Move started", { move });
             const isEnemy = move.actor.parent.id === this.enemyEntity.id;
 
@@ -2309,6 +2235,10 @@
                 ? GameControl.showEnemyPartySection()
                 : GameControl.showPlayerPartySection();
 
+            battleHpGate.begin([
+                ...BattleSystem.playerEntity.party,
+                ...BattleSystem.enemyEntity.party,
+            ]);
             Portrait.showPartyMember(move.actor);
             move.actor?.parent?.highlightPartyMember?.(move.actor.id);
             BattleQueueSidebar.highlight(move.actor.id, move?.target?.id);
@@ -2317,155 +2247,105 @@
             SceneRenderer.highlightEntities(entityIds);
         };
 
+        BattleSystem.onPendingOrderChanged = () => BattleQueueSidebar.refresh();
         BattleSystem.onMoveEnd = function(move) {
+            battleHpGate.releaseAll();
             BattleQueueSidebar.refreshPortraits(BattleSystem.playerEntity);
             BattleQueueSidebar.refreshPortraits(BattleSystem.enemyEntity);
+            for (const member of [...BattleSystem.playerEntity.party, ...BattleSystem.enemyEntity.party]) {
+                if (member.isDead()) SceneRenderer.hideBattleSprite(member.id);
+            }
         };
 
         BattleSystem.onAttackEnd = function(
             actor,
             target,
-            damagePoints = null,
+            damagePoints = 0,
             attackWasFatal = false,
+            committedEffect = null
         ) {
-            function onEnd() {
-                const id = target.id;
-
-                SceneRenderer.resetBattleSpriteAnimation(id);
-                SceneRenderer.clearBattleSpriteEffect(id);
+            let fatalRecorded = false;
+            let impactOccurred = false;
+            let pendingLogMessage = null;
+            const logAtImpact = message => {
+                if (impactOccurred) {
+                    updateBattleLog(message);
+                } else {
+                    pendingLogMessage = message;
+                }
+            };
+            const recordFatal = () => {
+                if (attackWasFatal && !fatalRecorded) {
+                    fatalRecorded = true;
+                    actor.parent?.killedMonsters?.(1);
+                }
+            };
+            const version = BattleSystem.responseVersion;
+            const isCurrent = () => BattleSystem.isActive &&
+                BattleSystem.responseVersion === version;
+            const actualDamage = Number.isFinite(
+                committedEffect?.actualHpLost
+            ) ? committedEffect.actualHpLost : damagePoints;
+            const hitResult = committedEffect?.hitResult ?? false;
+            const damaged = actualDamage > 0;
+            const onImpact = () => {
+                impactOccurred = true;
+                battleHpGate.release(target);
+                if (pendingLogMessage !== null) {
+                    updateBattleLog(pendingLogMessage);
+                    pendingLogMessage = null;
+                }
+                if (damaged) {
+                    target.$stats?.classList.add("damage-rumble");
+                    if (target.parent === playerEntity) {
+                        document.getElementById("interface")
+                            ?.classList.add("rumble");
+                    }
+                }
+                recordFatal();
+                BattleQueueSidebar.refreshPortrait(actor);
+                BattleQueueSidebar.refreshPortrait(target);
+            };
+            const onEnd = () => {
+                battleHpGate.release(target);
+                target.$stats?.classList.remove("damage-rumble");
+                document.getElementById("interface")
+                    ?.classList.remove("rumble");
+                SceneRenderer.resetBattleSpriteAnimation(target.id);
+                SceneRenderer.clearBattleSpriteEffect(target.id);
                 Portrait.hide();
                 actor?.parent?.highlightPartyMember?.();
-
                 if (attackWasFatal) {
-                    SceneRenderer.hideBattleSprite(id);
+                    SceneRenderer.hideBattleSprite(target.id);
                 }
-
-                console.info("Playback complete!");
                 render();
                 SceneRenderer.highlightEntities();
-                BattleSystem.nextMove();
-            }
+            };
 
-            if (actor?.parent.id === playerEntity.id) {
+            if (actor.parent === playerEntity) {
                 GameControl.showEnemyPartySection();
-
-                // Player's party is attacking
-                const animation = ({
-                    fingerNail: "fingernail.webm",
-                    pointyStick: "pointy-stick.webm",
-                    wiffleBallBat: "wiffle-ball-bat.webm",
-                    nunchucks: "nunchucks.webm",
-                    atlatlSpear: "atlatl-spear.webm",
-                    bludgeoningMace: "bludgeoning-mace.webm",
-                    danceClub: "dance-club.webm",
-                    cathodeRayTubeMonitor: "crt.webm",
-                    magicPencil: "magic-pencil.webm",
-                    goldenWang: "golden-wang.webm",
-                })[actor.equipped.weapon] || "slash.webm";
-
-                ViewportAnimation.play(
-                    animation,
-                    {
-                        onAttackPeak: ({
-                            cue,
-                            mediaTime,
-                            cueLatenessMs,
-                        } = {}) => {
-                            const id = target.id;
-                            const timingCorrectionMs =
-                                Math.min(cueLatenessMs, 50);
-
-                            console.debug(
-                                "Attack peak timing",
-                                {
-                                    id,
-                                    cueStartTime: cue?.startTime,
-                                    mediaTime,
-                                    cueLatenessMs,
-                                }
-                            );
-
-                            // @TODO Use fatal animation on final blow
-                            SceneRenderer.playBattleSpriteReaction(
-                                id,
-                                "hurt",
-                                "damageReaction",
-                                performance.now() - timingCorrectionMs
-                            );
-
-                            target.updateHp();
-
-                            if (attackWasFatal) {
-                                actor.parent?.killedMonsters?.(1);
-                            }
-
-                            target.$stats.classList.add("damage-rumble");
-                            target.updateHp();
-
-                            BattleQueueSidebar.refreshPortrait(move.actor);
-                        },
-                        onCrtFlash: () => {
-                            console.log("📸 CRT flash!");
-                            const id = target.id;
-                            SceneRenderer.playBattleSpriteReaction(
-                                id,
-                                "hurt",
-                                "crtFlash"
-                            );
-                        },
-                        // Note that "poke" is used by the fingerNail which does
-                        // not have an attackPeak event, so target statuses are
-                        // also updated here
-                        onPoke: () => {
-                            console.log("🍢 Poked!");
-                            const id = target.id;
-                            SceneRenderer
-                                .playBattleSpriteReaction(id, "hurt", "poke");
-
-                            target.updateHp();
-
-                            if (attackWasFatal) {
-                                actor.parent?.killedMonsters?.(1);
-                            }
-
-                            target.$stats.classList.add("damage-rumble");
-                            target.updateHp();
-
-                            BattleQueueSidebar.refreshPortrait(move.actor);
-                        },
-                        onDanceClubHits: () => {
-                            console.log("🪩 Dance club hit!");
-                            const id = target.id;
-
-                            SceneRenderer
-                                .playBattleSpriteEffect(id, "danceClubHits");
-                        },
-                        onEnd,
-                    }
-                );
             } else {
-                // Enemy's party is attacking
                 GameControl.showPlayerPartySection();
-
-                ViewportAnimation.play(
-                    "pov-punched.webm",
-                    {
-                        onPunched: () => {
-                            document.getElementById("interface")
-                                ?.classList.add("rumble");
-                            console.log("👊 BOOM! Gotcha!");
-                            target.$stats.classList.add("damage-rumble");
-                            target.updateHp();
-                        },
-                        onEnd: () => {
-                            target.$stats.classList.remove("damage-rumble");
-                            document.getElementById("interface")
-                                ?.classList.remove("rumble");
-                            onEnd();
-                        },
-                    }
-                );
             }
+            const authored = battlePresentationController.resolve(actor, {
+                isPlayerCharacter: actor === playerEntity.leader,
+            });
+            const presentation = battlePresentationController.play({
+                presentation: authored,
+                target,
+                hitResult,
+                current: isCurrent,
+                enabled: BattleSystem.animationsEnabled,
+                onImpact,
+                onFinish: onEnd,
+                onCancel: () => {
+                    target.$stats?.classList.remove("damage-rumble");
+                    document.getElementById("interface")
+                        ?.classList.remove("rumble");
+                    SceneRenderer.resetBattleSpriteAnimation(target.id);
+                    SceneRenderer.clearBattleSpriteEffect(target.id);
+                },
+            });
 
             const actorIsInPlayerParty =
                 playerEntity.party.some(e => e.id === actor.id);
@@ -2479,18 +2359,22 @@
             const targetName =
                 `<span class="${targetClass}">${target.name}</span>`;
 
-            if (damagePoints === null) {
-                updateBattleLog(
+            if (hitResult === "prevented") {
+                logAtImpact(`${actorName} is prevented from attacking!`);
+                return presentation;
+            }
+            if (hitResult === "miss") {
+                logAtImpact(
                     `${actorName} attacks ${targetName}, but misses!`
                 );
-                return;
+                return presentation;
             }
 
-            if (damagePoints === 0) {
-                updateBattleLog(
+            if (actualDamage === 0) {
+                logAtImpact(
                     `${actorName} can't even scratch ${targetName}!`
                 );
-                return;
+                return presentation;
             }
 
             const attackVerb = randomEntry([
@@ -2501,11 +2385,11 @@
 
             const attackMessage =
                 `${actorName} ${attackVerb} ${targetName} for ` +
-                `<span class="enemy">${damagePoints} HP</span>!`;
+                `<span class="enemy">${actualDamage} HP</span>!`;
 
             if (! attackWasFatal) {
-                updateBattleLog(attackMessage);
-                return;
+                logAtImpact(attackMessage);
+                return presentation;
             }
 
             if (targetIsInPlayerParty) {
@@ -2527,7 +2411,7 @@
                         `listened.</em>`,
                 ]);
 
-                updateBattleLog(
+                logAtImpact(
                     `${subject} <span class="action">${fate}</span>`
                 );
             } else {
@@ -2555,20 +2439,34 @@
                             "absolutely not faint."
                     ]);
 
-                updateBattleLog(deathMessage);
+                logAtImpact(deathMessage);
             }
+            return presentation;
         };
 
-        BattleSystem.onPersuadeEnd = function(actor, target, successful) {
-            ViewportAnimation.play(
-                "persuasion.webm",
-                {
-                    onEnd: () => {
+        BattleSystem.onPersuadeEnd = function(
+            actor,
+            target,
+            successful,
+            detail = {}
+        ) {
+            const version = BattleSystem.responseVersion;
+            const presentation = playWorldBattlePresentation(
+                "persuasionId", {
+                    current: () => BattleSystem.isActive &&
+                        BattleSystem.responseVersion === version,
+                    onFinish: () => {
+                        if (successful) {
+                            delete target.$stats;
+                            delete target.statEventHandlers;
+                            GameControl.initializeEnemyPartySection(
+                                BattleSystem.enemyEntity
+                            );
+                            SceneRenderer.hideBattleSprite(target.id);
+                        }
                         Portrait.hide();
                         actor?.parent?.highlightPartyMember?.();
-                        console.info("Playback complete!");
                         render();
-                        BattleSystem.nextMove();
                         SceneRenderer.highlightEntities();
                     },
                 }
@@ -2603,18 +2501,10 @@
                     `, but ${targetName} simply doesn't give a fuck.`,
                 ]);
 
-                const targetPartyTooStrong =
-                    target.parent.party.filter(e => ! e.isDead()).length !== 1;
-
-                const suggestion = targetPartyTooStrong
-                    ? ` ${targetName}'s other party members are still standing!`
-                    : "";
-
                 updateBattleLog(
-                    `${actorName} ${tryVerb} ${targetName}${failureMessage}` +
-                    `${suggestion}`
+                    `${actorName} ${tryVerb} ${targetName}${failureMessage}`
                 );
-                return;
+                return presentation;
             }
 
             const verb = randomEntry([
@@ -2630,43 +2520,37 @@
             ]);
 
             updateBattleLog(`${actorName} ${verb} ${targetName} ${message}!`);
+            return presentation;
         };
 
-        BattleSystem.onRunEnd = function(actor, xsuccessful) {
-            successful = true;
+        BattleSystem.onRunEnd = function(actor, successful) {
             const actorIsInPlayerParty =
                 playerEntity.party.some(e => e.id === actor.id);
             const actorClass = actorIsInPlayerParty ? "friendly" : "enemy";
             const actorName =
                 `<span class="${actorClass}">${actor.name}</span>`;
 
-            ViewportAnimation.play(
-                "smokescreen.webm",
-                {
-                    onEnd: () => {
-                        console.log("onEnd() called");
-                        if (actorIsInPlayerParty && successful) {
-                            BattleSystem.enemyEntity.stun(3);
-                        }
-
-                        playSFX(successful ? "ran" : "runFailed");
-                        updateBattleLog(
-                            successful
-                                ? `${actorName}'s party ran away!`
-                                : `${actorName} tries to run, but failed!`
+            const version = BattleSystem.responseVersion;
+            return playWorldBattlePresentation("escapeId", {
+                current: () => BattleSystem.isActive &&
+                    BattleSystem.responseVersion === version,
+                onFinish: () => {
+                    if (actorIsInPlayerParty && successful) {
+                        BattleSystem.enemyEntity.stun(3);
+                    }
+                    playSFX(successful ? "ran" : "runFailed");
+                    updateBattleLog(successful
+                        ? `${actorName}'s party ran away!`
+                        : `${actorName} tries to run, but failed!`);
+                    Portrait.hide();
+                    if (successful) {
+                        return this.endEncounter(
+                            this.actorIsPlayer(actor)
+                                ? "player ran" : "enemy ran"
                         );
-                        Portrait.hide();
-
-                        successful
-                            ? this.endEncounter(
-                                this.actorIsPlayer(actor)
-                                    ? "player ran"
-                                    : "enemy ran"
-                            )
-                            : BattleSystem.nextMove();
-                    },
-                }
-            );
+                    }
+                },
+            });
         };
 
         BattleSystem.onUseItemEnd = function(
@@ -2675,27 +2559,16 @@
             target,
             successful
         ) {
-            if (successful) {
-                return;
-            }
-
             const item = ITEMS[itemId];
-            if (! item) {
-                updateBattleLog(
-                    `${actor.name} wasted their turn rummaging through ` +
-                    `their pockets unsuccessfully!`
-                );
+            if (! successful) {
+                updateBattleLog(item
+                    ? "The item could not be used."
+                    : `${actor.name} wasted their turn rummaging through ` +
+                        `their pockets unsuccessfully!`);
+            }
+            if (item) {
                 return;
             }
-
-            updateBattleLog(
-                `${actor.name} failed to use ${item.article} ${item.name}`
-            );
-
-            // Successful item uses already call this, but do it in their
-            // own contexts because the calls may depend on video playback
-            BattleSystem.nextMove();
-            return;
         };
 
         const sfx = {
@@ -2710,7 +2583,6 @@
             breathe1: new Audio("audio/sfx/breathe1.mp3"),
             breathe2: new Audio("audio/sfx/breathe2.mp3"),
             kaching: new Audio("audio/sfx/kaching.mp3"),
-            torch: new Audio("audio/sfx/torch.mp3"),
             gamble: new Audio("audio/sfx/gamble.mp3"),
             inventoryOpen: new Audio("audio/sfx/inventoryOpen.mp3"),
             uiOption: new Audio("audio/sfx/uiOption.mp3"),
@@ -2718,10 +2590,8 @@
             uiCancel: new Audio("audio/sfx/uiCancel.mp3"),
             raisins: new Audio("audio/sfx/raisins.mp3"),
             floorCrackSlight: new Audio("audio/sfx/floorCrackSlight.mp3"),
-            floorBreakScreamDie: new Audio("audio/sfx/floorBreakScreamDie.mp3"),
             healingTile: new Audio("audio/sfx/healingTile.mp3"),
             healParty: new Audio("audio/sfx/healParty.mp3"),
-            tromBone: new Audio("audio/sfx/tromBONE.mp3"),
             attacked: new Audio("audio/sfx/attacked.mp3"),
             attackedParty: new Audio("audio/sfx/attackedParty.mp3"),
             battleStart: new Audio("audio/sfx/battleStart.mp3"),
@@ -2730,16 +2600,12 @@
             alert: new Audio("audio/sfx/alert.ogg"),
             batWingFlapDry: new Audio("audio/sfx/bat-wings-dry.ogg"),
             batWingFlapWet: new Audio("audio/sfx/bat-wings-wet.ogg"),
-            lean: new Audio("audio/sfx/lean.mp3"),
             merchantNear: new Audio("audio/sfx/merchant-near.ogg"),
             erokNear: new Audio("audio/sfx/erok-near.ogg"),
             boulderNear: new Audio("audio/sfx/boulder-near.ogg"),
-            bouldingBallStrike: new Audio("audio/sfx/boulding-ball-strike.ogg"),
             ran: new Audio("audio/sfx/ran.ogg"),
             runFailed: new Audio("audio/sfx/runFailed.ogg"),
-            pitDrop: new Audio("audio/sfx/pitDrop.ogg"),
             fly: new Audio("audio/sfx/fly.ogg"),
-            demo01Pickup: new Audio("audio/sfx/demo-01-pickup.ogg"),
         };
 
         const sfxAmb = {
@@ -2758,40 +2624,84 @@
         let npcProximityIntervals = new Map();
         let currentEnemy = null;
         let gameOver = false;
+        let battleExitMovementHold = null;
         let persuasionAttempts = 0;
         let maxPersuasionAttempts = 2;
         let speakingOutsideCombat = false;
         let animationActive = false;
         let currentBreathing = null;
         let floor = 1;
-        let tromboneIsPlaying = false;
         let sfxEnabled = true;
-        let speechEnabled = true;
+        let standaloneSpeechSynthesisEnabled = true;
+        let editorPreviewSpeechSynthesisEnabled = true;
         let skipTitleScreen = false;
         let eatRatAnimationEnabled = true;
         let battleTransitionAnimationsEnabled = true;
         let autoDicerollEnabled = false;
         let preloaderEnabled = true;
+        const editorPreviewMode =
+            new URLSearchParams(window.location.search)
+                .get("editorPreview") === "1";
+        const standaloneWorldRequest = editorPreviewMode
+            ? null
+            : TardQuestWorldLoader.requestFromEnvironment(window);
+        const standaloneWorldMode = standaloneWorldRequest !== null;
 
-        const MAP = new GameMap(WIDTH, HEIGHT);
-
-        // Only run the realtime movement handler if there are realtime entities
-        MAP.onEntityChange = function() {
-            this.entities.some(e => e.isRealtime)
-                ? MapEntityRealtimeMovementHandler.start(this)
-                : MapEntityRealtimeMovementHandler.stop();
-        };
-
-        MAP.onMoveEntitiesEnd = function() {
-            for (const entity of this.entities) {
-                if (entity.isStunned()) {
-                    entity.reduceStun();
-                }
+        function syncSpeechSynthesisState(presentationActive = false) {
+            const enabled = editorPreviewMode
+                ? presentationActive && editorPreviewSpeechSynthesisEnabled
+                : standaloneSpeechSynthesisEnabled;
+            if (SpeechSynthesizer.enabled && ! enabled) {
+                SpeechSynthesizer.stop();
             }
-        };
+            SpeechSynthesizer.enabled = enabled;
+        }
+
+        let MAP = new GameMap(WIDTH, HEIGHT);
+        const acousticEnvironmentTracker =
+            AcousticEnvironmentService.createTracker();
+        const speechAcousticProfileCache =
+            AcousticEnvironmentService.createProfileCache();
+        PartyMemberBuilder.setAcousticProfileProvider(() =>
+            acousticEnvironmentTracker.getProfile(MAP, playerEntity)
+        );
+        window.TardQuestAcousticDebug = Object.freeze({
+            getCurrent: () => acousticEnvironmentTracker.inspect(
+                MAP, playerEntity
+            ),
+            invalidate: () => acousticEnvironmentTracker.invalidate(),
+        });
+
+        function configureGameMap(gameMap) {
+            SceneRenderer.setStripSquare(gameMap.renderPixelSize);
+            gameMap.canSimulateMovement = () => MAP === gameMap &&
+                MapEntityRealtimeMovementHandler.canMove();
+            // Only run the handler when the map has realtime entities.
+            gameMap.onEntityChange = function() {
+                this.entities.some(e => e.isRealtime)
+                    ? MapEntityRealtimeMovementHandler.start(this)
+                    : MapEntityRealtimeMovementHandler.stop();
+            };
+
+            gameMap.onMoveEntitiesEnd = function() {
+                for (const entity of this.entities) {
+                    if (entity.isStunned()) {
+                        entity.reduceStun();
+                    }
+                }
+            };
+
+            gameMap.setMinimap(document.getElementById("minimap"), {
+                getWorldConfiguration: () => World.minimap,
+                getEntityDefinition: id => World.getEntityDefinition(id),
+                getPlayer: () => gameMap.entities.find(
+                    entity => entity === playerEntity
+                ) ?? playerEntity,
+            });
+        }
 
         MAP.addEntity(playerEntity, 1, 1);
-        MAP.setMinimap(document.getElementById("minimap"));
+        configureGameMap(MAP);
 
         const music = new Music(
             TARDQUEST_MUSIC_TRACKS,
@@ -2877,36 +2787,8 @@
             return null;
         }
 
-        // @TODO Fix the generator so that the regeneration loop isn't needed
-        function generateMap() {
-            let attempts = 0;
-            const maxAttempts = 1000;
-
-            while (attempts++ < maxAttempts) {
-                TardQuestMapGenerator.generate(MAP, floor);
-
-                const player = MAP.entities.find(e => e.type === "player");
-                const exit = MAP.entities.find(e => e.type === "exit");
-                if (! player || ! exit) {
-                    console.error("Failed to place entities", { player, exit });
-                    continue;
-                }
-
-                const path =
-                    MAP.findPath([player.x, player.y], [exit.x, exit.y]);
-                if (path === null) {
-                    console.error("Failed to generate a traversable map");
-                    continue;
-                }
-
-                MAP.refreshMinimap(true);
-                return;
-            }
-
-            throw new Error(`Map generation exceeded ${maxAttempts} attempts`);
-        }
-
         function loadSettings() {
+            BattleSystem.animationsEnabled = localStorage.getItem("battleAnimationsEnabled") !== "false";
             // Music settings
             JSON.parse(localStorage.getItem("musicEnabled")) ?? true
                 ? music.enable()
@@ -2923,14 +2805,11 @@
             const sfx = localStorage.getItem("sfxEnabled");
             if (sfx !== null) {
                 sfxEnabled = sfx === "true";
-                sfxEnabled
-                    ? ViewportAnimation.unmute()
-                    : ViewportAnimation.mute();
             }
 
             const speech = localStorage.getItem("speechEnabled");
             if (speech !== null) {
-                SpeechSynthesizer.enabled = speech === "true";
+                standaloneSpeechSynthesisEnabled = speech === "true";
             }
 
             const speechMode = localStorage.getItem("speechMode");
@@ -2974,7 +2853,14 @@
                 eatRatAnimationEnabled
             );
             localStorage.setItem("sfxEnabled", sfxEnabled);
-            localStorage.setItem("speechEnabled", SpeechSynthesizer.enabled);
+            window.TardQuestEditorPreviewRuntime?.syncOverlaySound();
+            if (! editorPreviewMode) {
+                standaloneSpeechSynthesisEnabled = SpeechSynthesizer.enabled;
+                localStorage.setItem("speechEnabled",
+                    standaloneSpeechSynthesisEnabled);
+            } else {
+                syncSpeechSynthesisState(previewMusicActive);
+            }
             localStorage.setItem("speechMode", SpeechSynthesizer.getMode());
             localStorage.setItem("skipTitleScreen", skipTitleScreen);
             localStorage.setItem(
@@ -2987,20 +2873,20 @@
 
         loadSettings();
 
-        function getRandomChestItem() {
-            const chestEligibleItems = Object.keys(ITEMS)
-                .filter(itemId => ITEMS[itemId].chestDrop);
-
-            return chestEligibleItems.length > 0
-                ? randomEntry(chestEligibleItems)
-                : null;
+        if (editorPreviewMode) {
+            music.disable();
+            skipTitleScreen = true;
+            preloaderEnabled = false;
         }
+        syncSpeechSynthesisState(false);
 
         function updateSeenTiles() {
             MAP.revealFieldOfView(
                 playerEntity.x,
                 playerEntity.y,
-                playerEntity.leader.getEffectiveTrait("sightRange")
+                playerEntity.leader.getEffectiveTrait("sightRange"),
+                playerEntity.leader.getEffectiveTrait("sightSensitivity"),
+                performance.now()
             );
         }
 
@@ -3025,6 +2911,28 @@
             }
         }
 
+        ItemUseCoordinator.onCommitted = ({
+            definition, actor, target, amount,
+        }) => {
+            const template = definition.messages?.useSuccess;
+            if (typeof template !== "string" || template === "") {
+                return;
+            }
+            const values = {
+                actor: actor.traits?.isPlayerCharacter ? "You" : actor.name,
+                target: target?.traits?.isPlayerCharacter ? "you" :
+                    target?.name ?? "the target",
+                amount: String(amount),
+            };
+            const message = template.replace(
+                /\{(actor|target|amount)\}/g,
+                (placeholder, name) => values[name]
+            );
+            const $text = document.createElement("span");
+            $text.textContent = message;
+            updateBattleLog($text.outerHTML);
+        };
+
         // Returns the input message as a DOM element that will create wavy text
         function waveText(message, className = "") {
             const $message = document.createElement("span");
@@ -3044,7 +2952,9 @@
         }
 
         function playSFX(name, volume = 1.0) {
-            if (! sfxEnabled || volume <= 0) {
+            const shouldSkipSfx = editorPreviewMode || ! sfxEnabled ||
+                volume <= 0;
+            if (shouldSkipSfx) {
                 return;
             }
 
@@ -3114,7 +3024,13 @@
         };
 
         function render() {
+            window.TardQuestEditorPreviewRuntime?.syncMusic?.();
             const renderStartTimeMs = performance.now();
+            updateSeenTiles();
+            window.TardQuestWorldRuntime?.scriptBridge
+                ?.updateSightPerception?.(performance.now());
+            window.TardQuestWorldRuntime?.scriptBridge
+                ?.updateSpatialAudio?.();
             RenderProfiler
                 .measure("refreshMinimap", () => MAP.refreshMinimap());
             RenderProfiler
@@ -3123,8 +3039,6 @@
                 .measure("updateSkyboxPosition", () => updateSkyboxPosition());
             RenderProfiler
                 .measure("SceneRenderer", () => SceneRenderer.render(MAP));
-            RenderProfiler
-                .measure("torchOverlay", () => setTorchOverlayVisibility());
 
             if (RenderProfiler.enabled) {
                 const elapsedMs = performance.now() - renderStartTimeMs;
@@ -3145,6 +3059,9 @@
 */
 
         document.addEventListener("keydown", function (event) {
+            if (GameControl.handleScriptKeydown?.(event)) {
+                return;
+            }
             const titleScreenIsVisible = document
                 .getElementById("titleScreen")?.style?.display !== "none";
 
@@ -3167,141 +3084,6 @@
                 return;
             }
         }, true);
-
-        function setTorchOverlayVisibility() {
-            // Hide torch in combat, resume after battle
-            const $torch = document.getElementById("animTorch");
-            playerEntity.isHoldingTorch && ! BattleSystem.isActive
-                ? $torch.classList.add("onscreen")
-                : $torch.classList.remove("onscreen");
-        }
-
-        // Update animTorchStart to always use setTorchOverlayVisibility
-        function animTorchStart() {
-            playerEntity.isHoldingTorch = true;
-            playerEntity.applyEnvironmentDynamics("holdingTorch", [
-                {
-                    light: {
-                        red: 128,
-                        green: 128,
-                        blue: 128,
-                        intensity: 0.3,
-                        radius: 5,
-                        softness: 3,
-                        pulseAmount: 0.2,
-                        pulseSpeed: 1,
-                    }
-                }, {
-                    light: {
-                        red: 64,
-                        green: 64,
-                        blue: 0,
-                        intensity: 0.5,
-                        radius: 4,
-                        softness: 2,
-                        pulseAmount: 0.8,
-                        pulseSpeed: 2,
-                    }
-                }, {
-                    light: {
-                        red: 64,
-                        green: 0,
-                        blue: 0,
-                        intensity: 0.8,
-                        radius: 3,
-                        softness: 1,
-                        pulseAmount: 0.6,
-                        pulseSpeed: 5,
-                    }
-                }
-            ]);
-            setTorchOverlayVisibility();
-            playSFX("torch");
-            document.getElementById("scene").classList.add("torch");
-        }
-
-        function animTorchEnd() {
-            playerEntity.isHoldingTorch = false;
-            playerEntity.removeEnvironmentDynamics("holdingTorch");
-            setTorchOverlayVisibility();
-            document.getElementById("scene").classList.remove("torch");
-        }
-
-        function animTromboneStart() {
-            const $trombone = document.getElementById("animTrombone");
-            $trombone.classList.add("onscreen");
-        }
-
-        function animTromboneEnd() {
-            const $trombone = document.getElementById("animTrombone");
-            $trombone.classList.remove("onscreen");
-        }
-
-        // @TODO Move this to the boulding ball object definition
-        function animBouldingBallStrike() {
-            const $strike = document.getElementById("animBouldingBallStrike");
-            if (! $strike) {
-                console.error("Boulding ball strike element not found");
-                return;
-            }
-
-            $strike.classList.add("onscreen");
-
-            setTimeout(() => {
-                $strike.classList.remove("onscreen");
-            }, 3000);
-        }
-
-        function animPigeonKill() {
-            // VOCAP: basically the same logic as animEatRat.
-            // @TODO Handle the animation with ViewportAnimation
-            const $viewport = document.getElementById("viewport");
-            if (! $viewport) {
-                return;
-            }
-
-            GameControl.disableControls();
-
-            let $overlay = document.getElementById("animPigeonKill");
-            if (! $overlay) {
-                $overlay = document.createElement("div");
-                $overlay.id = "animPigeonKill";
-                $viewport.appendChild($overlay);
-            }
-
-            $overlay.innerHTML = "";
-
-            const $video = document.createElement("video");
-            $video.src = "assets/fp-anim/fp-pigeonMurder.webm";
-            $video.autoplay = true;
-            $video.loop = false;
-            $video.playsInline = true;
-            $video.disablePictureInPicture = true;
-
-            let cleaned = false;
-            const cleanup = () => {
-                if (cleaned) {
-                    return;
-                }
-                cleaned = true;
-                $overlay.innerHTML = "";
-                $overlay.style.display = "none";
-                GameControl.enableControls();
-            };
-
-            const fallback = setTimeout(cleanup, 3500);
-            $video.addEventListener("ended", () => {
-                clearTimeout(fallback);
-                cleanup();
-            });
-            $video.addEventListener("error", () => {
-                clearTimeout(fallback);
-                cleanup();
-            });
-
-            $overlay.appendChild($video);
-            $overlay.style.display = "flex";
-        }
 
         function updateSkyboxPosition() {
             const $viewport = document.getElementById("viewport");
@@ -3415,6 +3197,7 @@
         }
 
         async function move(direction) {
+            if (GameControl.canAcceptInput?.("movement") === false) return;
             const movementPrevented =
                 playerEntity.movementDisabled ||
                 BattleSystem.isActive ||
@@ -3428,15 +3211,7 @@
             // MapEntityRealtimeMovementHandler.suspend();
 
             const coordinate = directionToCoordinate(direction);
-            const tangibleEntity = MAP.entities.find(e =>
-                e.isAlive &&
-                e.x === coordinate.x &&
-                e.y === coordinate.y &&
-                typeof e.onTouch === "function"
-            );
-
-            if (tangibleEntity) {
-                tangibleEntity.onTouch(MAP, playerEntity);
+            if (MAP.touchEntitiesAt(playerEntity, coordinate.x, coordinate.y)) {
                 playerEntity.movementDisabled = false;
                 GameControl.update();
                 return;
@@ -3465,7 +3240,13 @@
                         y: coordinate.y
                     }
                 );
+                playerEntity.advanceGameplayTime?.("move");
                 updateSeenTiles();
+                if (pendingTeleport) {
+                    playerEntity.movementDisabled = false;
+                    SceneRenderer.clearEntityPoseOverride(playerEntity.id);
+                    return;
+                }
 
                 GameControl.update();
 
@@ -3488,6 +3269,7 @@
         }
 
         async function turnLeft() {
+            if (GameControl.canAcceptInput?.("movement") === false) return;
             const movementPrevented =
                 playerEntity.movementDisabled ||
                 BattleSystem.isActive ||
@@ -3529,6 +3311,7 @@
         }
 
         async function turnRight() {
+            if (GameControl.canAcceptInput?.("movement") === false) return;
             const movementPrevented =
                 playerEntity.movementDisabled ||
                 BattleSystem.isActive ||
@@ -3572,6 +3355,7 @@
         }
 
         async function wait() {
+            if (GameControl.canAcceptInput?.("movement") === false) return;
             const waitingPrevented =
                 playerEntity.movementDisabled ||
                 BattleSystem.isActive ||
@@ -3585,6 +3369,7 @@
             playerEntity.movementDisabled = true;
             // MapEntityRealtimeMovementHandler.suspend();
             playerEntity.stepsTakenOnCurrentFloor++;
+            playerEntity.advanceGameplayTime?.("wait");
 
             updateBattleLog(
                 "You kneel down and rest for but a moment, pondering your " +
@@ -3609,6 +3394,7 @@
 
         function updateBreathingSFX() {
             const pauseBreathingSfx =
+                editorPreviewMode || ! sfxEnabled ||
                 ! playerEntity.leader ||
                 playerEntity.leader?.isDead() ||
                 BattleSystem.isActive;
@@ -3692,6 +3478,51 @@
             GameControl.showEnemyPartySection(attackTargetCallback, true);
         }
 
+        function playerMoves() {
+            if (! BattleSystem.isActive || BattleSystem.roundCommitted ||
+                GameControl.awaitingPlayerText || window._inputBlocked) return;
+            const actor = BattleSystem.getActivePlayerPartyMember();
+            const version = BattleSystem.responseVersion;
+            const current = () => BattleSystem.isActive && ! BattleSystem.roundCommitted &&
+                BattleSystem.responseVersion === version &&
+                BattleSystem.getActivePlayerPartyMember() === actor;
+            const options = () => [{ id: "_back", displayText: "Back" },
+                ...(current() ? actor?.getLearnedMoves?.() ?? [] : []).map(learned => {
+                    const definition = actor.resolveMoveDefinition(learned.moveId);
+                    const targets = BattleSystem.getMoveTargetPool(actor, definition.targetPolicy);
+                    const candidates = targets.map(target => BattleSystem.getMoveAvailability(actor, learned.moveId, target));
+                    const allowed = candidates.some(candidate => candidate.allowed);
+                    return { id: learned.moveId, displayText: definition.name,
+                        disabled: ! allowed,
+                        description: allowed ? definition.description :
+                            candidates[0]?.reason ?? "No eligible target.",
+                        progressBar: { value: learned.currentPowerPoints, max: learned.maxPowerPoints, label: "PP" },
+                        onHighlight: () => {
+                            if (current()) BattleQueueSidebar.refresh([{
+                                type: "learned move", actor, moveId: learned.moveId }]);
+                        },
+                        select: () => {
+                            menu.closeAll();
+                            if (! current()) return;
+                            const queue = target => {
+                                if (! target || ! current()) return;
+                                InventorySidebar.open("main");
+                                BattleSystem.useMove(actor, learned.moveId, target);
+                            };
+                            if (definition.targetPolicy === "self") queue(actor);
+                            else {
+                                const eligible = targets.filter(target =>
+                                    BattleSystem.getMoveAvailability(actor, learned.moveId, target).allowed);
+                                definition.targetPolicy === "singleAlly"
+                                    ? GameControl.showPlayerPartySection(queue, true, eligible)
+                                    : GameControl.showEnemyPartySection(queue, true, eligible);
+                            }
+                        } };
+                })];
+            menu.open({ id: "battleMoves", title: "Moves", layout: "direct",
+                getOptions: options, onClose: () => BattleQueueSidebar.refresh() });
+        }
+
         function playerMouseLeave() {
             if (! BattleSystem.isActive) {
                 return;
@@ -3738,7 +3569,7 @@
         function playRandomAmbientSfx() {
             // Checks for title screen + menu interactions
             const shouldScheduleAmbientSfx =
-                ! sfxEnabled ||
+                editorPreviewMode || ! sfxEnabled ||
                 BattleSystem.isActive ||
                 gameOver ||
                 ambientSfxPaused ||
@@ -3821,7 +3652,7 @@
 
         function checkNPCProximity() {
             const shouldClearProximityTimers =
-                BattleSystem.isActive ||
+                editorPreviewMode || BattleSystem.isActive ||
                 ! sfxEnabled ||
                 menu.isOpen() ||
                 gameOver;
@@ -3881,7 +3712,7 @@
 
             timerData.intervalId = setInterval(() => {
                 if (player.lastNearbyNPCs.has(npcName) &&
-                    sfxEnabled &&
+                    sfxEnabled && ! editorPreviewMode &&
                     ! player.inCombat &&
                     ! gameOver &&
                     ! menu.isOpen()) {
@@ -3932,11 +3763,15 @@
             BattleSystem.run(activePartyMember);
         }
 
-        function tryPersuade(e) {
+        async function tryPersuade(e) {
             e?.preventDefault();
             // playSFX('persuade');
             // GameControl.openPlayerTextInputBox();
 
+            if (! BattleSystem.isActive || GameControl.awaitingPlayerText ||
+                PersuasionPhraseDialog.isOpen()) {
+                return;
+            }
             const index = BattleSystem.playerPartyMemberIndex;
             const activePartyMember = BattleSystem.playerEntity.party[index];
             if (! activePartyMember?.getEffectiveTrait("canPersuade")) {
@@ -3947,13 +3782,59 @@
                 return;
             }
 
-            // @TODO Implement persuasion input
+            const utterances = World.getUtteranceDefinitions();
+            if (utterances.length < PersuasionEvaluator.phraseLength) {
+                console.warn(
+                    "The World needs at least three utterances for persuasion."
+                );
+                return;
+            }
+
+            const responseVersion = BattleSystem.responseVersion;
+            const enemyEntity = BattleSystem.enemyEntity;
+            const validTargets = BattleSystem.getLivingBattleMembers(
+                enemyEntity
+            );
+            if (! validTargets.length) {
+                return;
+            }
+            const enemyPartyMember = await new Promise(resolve => {
+                GameControl.showEnemyPartySection(resolve, true, validTargets);
+            });
+            if (! enemyPartyMember) {
+                return;
+            }
+            const persuasionPhrase =
+                await PersuasionPhraseDialog.choose(utterances);
+            if (! persuasionPhrase) {
+                return;
+            }
+
+            const battleContextIsCurrent =
+                BattleSystem.isActive &&
+                BattleSystem.responseVersion === responseVersion &&
+                BattleSystem.enemyEntity === enemyEntity &&
+                BattleSystem.getActivePlayerPartyMember() ===
+                    activePartyMember &&
+                BattleSystem.playerEntity.party.includes(activePartyMember) &&
+                BattleSystem.enemyEntity.party.includes(enemyPartyMember) &&
+                ! activePartyMember.isDead() &&
+                ! enemyPartyMember.isDead() &&
+                ! BattleSystem.persuadeRestricted(activePartyMember);
+            if (! battleContextIsCurrent) {
+                console.warn(
+                    "The battle changed before the persuasion phrase was " +
+                    "confirmed."
+                );
+                GameControl.update();
+                return;
+            }
+
             InventorySidebar.open("main");
-            const enemyPartyMember = BattleSystem.enemyEntity.party[0];
             BattleSystem.persuade(
                 activePartyMember,
                 enemyPartyMember,
-                "Your persuasive words of seduction here (programmer, get to work!)"
+                persuasionPhrase
             );
         }
 
@@ -3961,12 +3842,16 @@
             "keydown",
             e => {
                 if (e.key === "Escape") {
-                    GameControl.closePlayerTextInputBox();
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    GameControl.cancelPlayerTextInput();
                     render();
                     return;
                 }
 
                 if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
                     GameControl.handlePlayerTextInput();
                 }
             }
@@ -4094,97 +3979,908 @@
         });
 
 
-        function descend() {
-            GameControl.disableControls();
-            floor++;
-            playerEntity.resetKilledMonsters();
-            playerEntity.stepsTakenOnCurrentFloor = 0;
-            updateBattleLog(`Descending into floor ${floor}...`);
-            playSFX("footstepsDescending");
-            music.fadeOut(1000, () => {
-                render();
-                music.playRandom("exploration");
-            });
-
-            document.getElementById("scene")
-                .classList.add("descendingToNextFloor");
-
-            const floorBoost = Math.floor(floor / 2);
-            if (floorBoost > lastFloorBoostNotice) {
-                updateBattleLog(
-                    `<span class="action">As you descend deeper into the ` +
-                    `dungeon, you sense greater danger than before.</span>`
-                );
-                lastFloorBoostNotice = floorBoost;
-            }
-
-            if (Math.random() < 0.5) {
-                updateBattleLog(randomEntry([
-                    "The stale air fills your nostrils.",
-                    "You feel like you're being watched.",
-                    "A chill creeps down your spine.",
-                    "Your torch flickers strangely in the windless corridor.",
-                    "A draft carries the scent of mildew, ash, and Lemon " +
-                        "Pledge.",
-                    "You hear a dog yipping in the distance.",
-                    "An empty snail shell lies cracked on the stairs.",
-                    "A growl echoes through the hallway.",
-                    "A faint smell of urinal cake wafts up from below.",
-                    "You hear a toilet flush in the distance.",
-                    "There's graffiti on the wall: \"Beware the snail!\"",
-                    "You smell something pungent. Possibly ancient evil. " +
-                        "<em>Possibly cheese.</em>",
-                    "You hear a groan, as if the dungeon itself is aware of " +
-                        "your presence.",
-                    "Somewhere ahead, something clanks. You sincerely hope " +
-                        "it's plumbing.",
-                    "You hear a plunger plunging menacingly.",
-                ]));
-            }
-
-            generateMap();
-            animTorchEnd();
-            PigeonMessaging.ensurePolling();
-            TardAPI.updateProgress();
-        }
-
-        document.getElementById("scene").addEventListener("animationend", e => {
-            const removeClass =
-                e.target.classList.contains("descendingToNextFloor") &&
-                e.animationName === "descendFromCeiling";
-
-            if (removeClass) {
-                e.target.classList.remove("descendingToNextFloor");
-                GameControl.enableControls();
-            }
-        });
-
         MapEntityRealtimeMovementHandler.canMove = () => ! (
             // @TODO animationActive is only for the gambler's dice roll
             //       This might already be covered by menu.isOpen(). Remove?
             animationActive ||
-            playerEntity.inCombat ||
-            window._inputBlocked ||
+            editorPreviewMode && !previewMusicActive ||
+            document.hidden ||
+            BattleSystem.isActive ||
+            BattleSystem._endingResponse ||
+            battleExitMovementHold !== null ||
+            GameControl.awaitingPlayerText ||
+            Modal.isOpen() ||
+            MAP?.simulationPaused ||
             menu.isOpen() ||
             gameOver
         );
 
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) MapEntityRealtimeMovementHandler.suspend();
+        });
+
         playerEntity.refreshStats();
 
         InventorySidebar.refresh();
-        generateMap();
-
-        updateSeenTiles();
-        music.playRandom("exploration");
-        scheduleNextAmbientSfx();
         SceneRenderer.setCanvas(document.getElementById("scene"));
         SceneRenderer.initialize(playerEntity);
-        SceneRenderer.setStripSquare(8);
-        const backgroundImage = new Image();
-        backgroundImage.src = "assets/backgrounds/bg1.png";
-        SceneRenderer.setBackgroundImage(backgroundImage);
+
+        // A missing image or legacy "default" map uses a procedural sky.
+        function useFallbackBackground(backgroundId = "darkness") {
+            SceneRenderer.setBackgroundDefinition({
+                id: backgroundId,
+                type: "radial",
+                projection: "fixed",
+                quantize: true,
+                centerX: 0.5,
+                centerY: 0.5,
+                radius: 0.5,
+                stops: [
+                    { position: 0, color: "#000000" },
+                    { position: 1, color: "#010311" },
+                ],
+            });
+        }
+
+        function setSceneBackgroundForMap(gameMap) {
+            const definition = World.getBackgroundDefinition(
+                gameMap?.backgroundId
+            );
+            if (["solid", "linear", "radial"].includes(definition?.type)) {
+                SceneRenderer.setBackgroundDefinition(definition);
+                return;
+            }
+            if (! definition?.src) {
+                useFallbackBackground(gameMap?.backgroundId);
+                return;
+            }
+
+            const backgroundImage = new Image();
+            backgroundImage.addEventListener("error", () => {
+                if (SceneRenderer.$backgroundImage !== backgroundImage) {
+                    return;
+                }
+                console.warn("Unable to load the background; using Darkness.", {
+                    backgroundId: definition.id,
+                });
+                useFallbackBackground(definition.id);
+            }, { once: true });
+            SceneRenderer.clearBackgroundImage();
+            SceneRenderer.setBackgroundImage(backgroundImage, definition);
+            backgroundImage.src = definition.src;
+        }
+
+        setSceneBackgroundForMap(MAP);
 
         render();
+
+        function refreshWorldSessionView() {
+            updateSeenTiles();
+            MAP.refreshMinimap(true);
+            playerEntity.refreshStats();
+            InventorySidebar.refresh();
+            render();
+            GameControl.update();
+            if (editorPreviewMode) {
+                window.dispatchEvent(new Event("tq-preview-map-ready"));
+            }
+        }
+
+        function getTransientGameStateRestriction() {
+            if (scriptEventBridge.sequences.active) return "Finish the active scripted sequence before saving.";
+            if (BattleSystem.isActive || BattleSystem._endingResponse) {
+                return "Finish the current battle before using saves.";
+            }
+            if (animationActive || scriptEventBridge.overlays.inputLocked) {
+                return "Wait for the current animation to finish.";
+            }
+            const interactionIsActive =
+                scriptEventBridge.dialogue.inputLocked ||
+                scriptEventBridge.menus?.inputLocked ||
+                BattleSystem.responsePending > 0;
+            if (interactionIsActive) {
+                return "Finish the current interaction before using saves.";
+            }
+            if (GameControl.awaitingPlayerText) {
+                return "Finish entering text before using saves.";
+            }
+            if (PersuasionPhraseDialog.isOpen()) {
+                return "Finish composing the persuasion phrase first.";
+            }
+            return null;
+        }
+
+        function reportScriptOutput(entry) {
+            if (editorPreviewMode) {
+                EditorPreviewBridge.sendMessage(
+                    EditorPreviewProtocol.messageTypes.scriptOutput,
+                    entry
+                );
+                return;
+            }
+
+            const $message = document.createElement("span");
+            $message.className = entry.level === "error" ? "bad" :
+                entry.level === "warn" ? "action" : "good";
+            $message.textContent = entry.message;
+            updateBattleLog($message.outerHTML);
+            const logMethod = ["debug", "info", "warn", "error"]
+                .includes(entry.level)
+                ? entry.level
+                : "log";
+            console[logMethod]("BAStard", entry);
+        }
+
+        const worldSession = new TardQuestWorldSession({
+            world: World,
+            player: playerEntity,
+            initialMap: MAP,
+            setMap(gameMap) {
+                MAP = gameMap;
+            },
+            createScriptBridge(onOutput, onAppearanceChange) {
+                return new BAStardEventBridge(
+                    onOutput,
+                    onAppearanceChange
+                );
+            },
+            onOutput: reportScriptOutput,
+            onSaveError(error) {
+                reportSaveMessage(
+                    `The game could not be saved: ${error.message}`,
+                    "error"
+                );
+            },
+            applyWorldDefinitions: async gameWorld => {
+                battlePresentationController.cancel();
+                InventoryDefinitionRepository.applyWorld(gameWorld);
+                SceneRenderer.loadBattleSpriteEffects(
+                    gameWorld.spriteEffectDefinitions
+                );
+                await Portrait.initialize(
+                    document.getElementById("portraitContainer"),
+                    Object.fromEntries(gameWorld.getPortraitDefinitions()
+                        .filter(portrait => portrait.imageId)
+                        .map(portrait => [portrait.id, portrait]))
+                );
+            },
+            configurePlayer(gameWorld, player, options) {
+                if (options.preserveState) {
+                    return;
+                }
+                const entityDefinition =
+                    gameWorld.getPlayerEntityDefinition();
+                if (entityDefinition) {
+                    MapEntityDefinitionRepository.apply(
+                        player,
+                        entityDefinition,
+                        gameWorld,
+                        { preserveType: true }
+                    );
+                }
+                const definition =
+                    gameWorld.getPlayerPartyMemberDefinition();
+                if (definition && player.leader) {
+                    PartyMemberDefinitionRepository.apply(
+                        player.leader,
+                        definition
+                    );
+                }
+            },
+            stopMovement: () => MapEntityRealtimeMovementHandler.stop(),
+            configureMap: gameMap => {
+                battlePresentationController.cancel();
+                configureGameMap(gameMap);
+            },
+            loadTextureDefinitions: definitions =>
+                SceneRenderer.loadTextureDefinitions(definitions),
+            loadSpriteDefinitions: (definitions, images) =>
+                SceneRenderer.loadSpriteDefinitions(definitions, images),
+            createEnvironmentMap: gameMap =>
+                SceneRenderer.createEnvironmentMap(gameMap),
+            setBackground: setSceneBackgroundForMap,
+            clearPlayerPose: player =>
+                SceneRenderer.clearEntityPoseOverride(player.id),
+            beginScenePresentationHold: () =>
+                SceneRenderer.suspendPresentation(),
+            endScenePresentationHold: token =>
+                SceneRenderer.resumePresentation(token),
+            refresh: refreshWorldSessionView,
+            getEngineRestriction: getTransientGameStateRestriction,
+            createPartyMember(state) {
+                return PartyMemberDefinitionRepository.createRestoreShell(
+                    state,
+                    World
+                );
+            },
+        });
+        const battleHpGate = new BattleHpPresentationGate();
+        BattleQueueSidebar.hpPresentationGate = battleHpGate;
+        const battlePresentationController = new BattlePresentationController({
+            worldProvider: () => worldSession.world,
+            renderer: SceneRenderer,
+            video: document.getElementById("battlePresentationVideo"),
+            playSound: (id, current) => scriptEventBridge.audio.playPresentationSound(id, current),
+            stopPresentationSounds: () => scriptEventBridge.audio.stopPresentationSounds(),
+        });
+        let pendingBattleTransition = Promise.resolve();
+        /** A missing World default is a valid, immediate presentation. */
+        function playWorldBattlePresentation(field, options = {}) {
+            const playback = battlePresentationController.play({
+                presentation: battlePresentationController.resolveDefault(field),
+                enabled: BattleSystem.animationsEnabled,
+                ...options,
+            });
+            pendingBattleTransition = playback;
+            return playback;
+        }
+        /** Optional World-authored presentation after stat allocation.
+         * No legacy WebVTT tracks or game-bundled videos are involved. */
+        function playStatAllocationPresentation() {
+            // Victory may still be finishing after its closing-curtain cue.
+            // Avoid cancelling its required cleanup with another playback.
+            const sourceWorld = worldSession.world;
+            const generation = battlePresentationController.generation;
+            return pendingBattleTransition.then(() => {
+                // A replaced World or retired preview must never start a
+                // deferred video after its media and controls were disposed.
+                if (editorPreviewRetired || worldSession.world !== sourceWorld ||
+                    generation !== battlePresentationController.generation) {
+                    return;
+                }
+                return beginStatAllocationPresentation();
+            });
+        }
+
+        function beginStatAllocationPresentation() {
+            const presentation = battlePresentationController.resolveDefault(
+                "statAllocationId"
+            );
+            const overlay = presentation?.overlayId
+                ? worldSession.world?.getViewportOverlayDefinition?.(
+                    presentation.overlayId
+                ) : null;
+            if (!eatRatAnimationEnabled || !overlay?.src) {
+                playerEntity.refreshStats();
+                render();
+                return Promise.resolve();
+            }
+
+            GameControl.disableControls();
+            const layers = Array.from(
+                document.querySelectorAll("#viewport .layer")
+            );
+            for (const layer of layers) {
+                layer.classList.remove("lightening", "darkening", "dark");
+                layer.classList.add("dark");
+            }
+
+            let refreshed = false;
+            const refreshStats = () => {
+                if (refreshed) {
+                    return;
+                }
+                refreshed = true;
+                playerEntity.refreshStats();
+            };
+            const complete = (cancelled = false) => {
+                refreshStats();
+                for (const layer of layers) {
+                    layer.classList.remove("dark");
+                    if (!cancelled) {
+                        layer.classList.add("lightening");
+                    }
+                }
+                const restore = () => {
+                    for (const layer of layers) {
+                        layer.classList.remove("lightening");
+                    }
+                    if (!editorPreviewRetired && !BattleSystem.isActive) {
+                        GameControl.enableControls();
+                        render();
+                    }
+                };
+                if (cancelled) {
+                    restore();
+                    return;
+                }
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        restore();
+                        resolve();
+                    }, 600);
+                });
+            };
+            return battlePresentationController.play({
+                presentation,
+                enabled: true,
+                onImpact: refreshStats,
+                onFinish: () => complete(false),
+                onCancel: () => complete(true),
+            });
+        }
+
+        const scriptEventBridge = worldSession.scriptBridge;
+        GameControl.canOpenInventory = () => scriptEventBridge.playerCapabilities.canOpenInventory;
+        scriptEventBridge.onPlayerCapabilitiesChange = () => {
+            InventorySidebar.enforceAccess();
+            InventorySidebar.setEnabled(GameControl._requestedControls && !GameControl.inputLocks.blocked("actions"));
+            GameControl.update();
+        };
+        SpeechSynthesizer.setSpatialPlayback((samples, options) =>
+            scriptEventBridge.playSpatialSpeech(samples, {
+                ...options,
+                getAcousticProfile: () =>
+                    speechAcousticProfileCache.getProfile(
+                        MAP, options.sourceEntity
+                    ),
+                onError(error) {
+                    const failure = error instanceof Error
+                        ? error
+                        : new Error("Spatial speech playback failed.");
+                    failure.code ??= "SPATIAL_SPEECH_PLAYBACK";
+                    options.onError?.(failure);
+                },
+            })
+        );
+        BattleSystem.onPersuasionAttempt = (actor, target, utterances) =>
+            scriptEventBridge.dispatchPersuade(actor, target, utterances);
+        BattleSystem.onPersuasionPhrase = (actor, target, utterances) => {
+            const spokenPhrase = utterances
+                .map(utterance => utterance.displayText)
+                .join(" ");
+            SpeechSynthesizer.speak(spokenPhrase, actor.voice, null, {
+                spatialSource: actor.parent ?? playerEntity,
+            });
+        };
+        let pendingTeleport = false;
+        scriptEventBridge.navigation = {
+            teleport(args, actor, gameMap) {
+                if (actor !== playerEntity || gameMap !== worldSession.map) {
+                    return false;
+                }
+                const [regionName, mapName, mode, x, y, entranceName,
+                    facing] = args;
+                if (pendingTeleport) {
+                    return false;
+                }
+                pendingTeleport = true;
+                queueMicrotask(() => {
+                    worldSession.teleport({
+                        regionName: regionName || undefined,
+                        mapName,
+                        ...(mode === "coordinates" ? { x, y } : {}),
+                        ...(mode === "entrance" ? {
+                            entranceName: entranceName || null,
+                        } : {}),
+                        facing: facing || undefined,
+                    }).then(result => {
+                        if (! result.success) {
+                            reportScriptOutput({ level: "warn",
+                                message: result.message });
+                        }
+                    }).catch(error => reportScriptOutput({
+                        level: "error", message: error.message,
+                    })).finally(() => {
+                        pendingTeleport = false;
+                    });
+                });
+                return true;
+            },
+        };
+
+        let editorPreviewAssetStore = null;
+        let editorPreviewRetired = false;
+        async function applyEditorPreviewWorld(payload = {}) {
+            if (! editorPreviewMode || editorPreviewRetired) {
+                return {
+                    success: false,
+                    message: "The editor preview session is unavailable.",
+                };
+            }
+            let resolved;
+            try {
+                resolved = TardQuestWorldPackage.resolvePreviewBundle(
+                    payload.worldData, payload.assets ?? []
+                );
+            } catch (error) {
+                reportScriptOutput({
+                    level: "error", code: "PREVIEW_ASSET",
+                    owner: "preview", event: "apply",
+                    message: error.message,
+                });
+                return { success: false, message: error.message };
+            }
+            let result;
+            try {
+                result = await worldSession.applyWorld({
+                    ...payload,
+                    worldData: resolved.worldData,
+                });
+            } catch (error) {
+                resolved.assetStore.close();
+                throw error;
+            }
+            if (! result.success) {
+                resolved.assetStore.close();
+                return result;
+            }
+            editorPreviewAssetStore?.close();
+            editorPreviewAssetStore = resolved.assetStore;
+            return result;
+        }
+
+        function getGameStateRestriction() {
+            return worldSession.getStateRestriction();
+        }
+
+        function getGameSaveRestriction(request = {}) {
+            return worldSession.getSaveRestriction(request);
+        }
+
+        function saveGameState(saveId, options = {}, request = {}) {
+            return worldSession.save(saveId, options, request);
+        }
+
+        function loadGameState(saveId) {
+            return worldSession.loadSave(saveId);
+        }
+
+        function quickSaveGame(source = "keyboard") {
+            return worldSession.quickSave(source);
+        }
+
+        function automaticSaveGame(trigger, source = "engine") {
+            return worldSession.automaticSave(trigger, source);
+        }
+
+        function requestAutomaticSave(trigger, source, requester) {
+            return worldSession.requestAutomaticSave(
+                trigger,
+                source,
+                requester
+            );
+        }
+
+        function flushPendingAutomaticSave() {
+            return worldSession.flushPendingAutomaticSave();
+        }
+
+        function requestSaveName(message, maxLength) {
+            return new Promise(resolve => {
+                let answer = false;
+                GameControl.openPlayerTextInputBox(
+                    value => {
+                        answer = value;
+                    },
+                    () => {
+                        answer = false;
+                    },
+                    {
+                        placeholder: message,
+                        maxLength,
+                        onClosed: () => resolve(answer),
+                    }
+                );
+            });
+        }
+
+        function reportSaveMessage(message, level) {
+            const $message = document.createElement("span");
+            $message.className = level === "error" ? "bad" :
+                level === "warn" ? "action" : "good";
+            $message.textContent = message;
+            updateBattleLog($message.outerHTML);
+        }
+
+        GameSaveMenus.configure({
+            menu,
+            list: () => worldSession.listSaves(),
+            create: (options, request) =>
+                saveGameState(null, options, request),
+            save: (saveId, options, request) =>
+                saveGameState(saveId, options, request),
+            quickSave: () => quickSaveGame("systemMenu"),
+            load: saveId => loadGameState(saveId),
+            delete: saveId => worldSession.deleteSave(saveId),
+            requestText: requestSaveName,
+            report: reportSaveMessage,
+            getSaveRestriction: getGameSaveRestriction,
+            getLoadRestriction: getGameStateRestriction,
+        });
+        const scriptSaveRequest = (context, kind, trigger = undefined) => ({
+            kind,
+            source: context.event === "use" ? "item" : "worldScript",
+            trigger,
+            requester: context.origin?.owner ?? false,
+        });
+        scriptEventBridge.saves = Object.freeze({
+            openMenu(context) {
+                const request = scriptSaveRequest(context, "manual");
+                return Promise.resolve().then(() => {
+                    const restriction = getGameSaveRestriction(request);
+                    if (restriction) {
+                        reportSaveMessage(restriction, "warn");
+                        return "failed";
+                    }
+                    return new Promise(resolve => {
+                        GameSaveMenus.openSaveMenu(
+                            request,
+                            () => resolve("closed")
+                        ).then(opened => {
+                            if (! opened) {
+                                resolve("failed");
+                            }
+                        });
+                    });
+                });
+            },
+            requestAutomatic(trigger, context) {
+                const request = scriptSaveRequest(
+                    context,
+                    "automatic",
+                    trigger
+                );
+                return requestAutomaticSave(
+                    trigger,
+                    request.source,
+                    request.requester
+                );
+            },
+        });
+
+        BattleSystem.onEncounterCancelled = () => {
+            battleExitMovementHold = null;
+            battlePresentationController.cancel();
+            battleHpGate.releaseAll();
+            PersuasionPhraseDialog.cancel();
+            if (menu.getActiveMenu()?.id === "battleMoves") menu.closeAll();
+            GameControl.CursorUi.close();
+            Portrait.hide();
+            BattleQueueSidebar.close();
+            SceneRenderer.enableMapSprites();
+            SceneRenderer.clearBattleParty();
+            SceneRenderer.highlightEntities();
+            SceneRenderer.fadeCeilingDarkness(0);
+            SceneRenderer.fadeWallDarkness(0);
+            SceneRenderer.fadeEntityDarkness(0);
+            GameControl.enablePartyButtons();
+            GameControl.enableInventorySidebarEquipmentButtons();
+            GameControl.enableControls();
+        };
+        BattleSystem.onCancelAction = ({ encounterEnded = false } = {}) => {
+            if (encounterEnded) {
+                battlePresentationController.interruptActivePresentation();
+            } else {
+                battlePresentationController.cancel();
+            }
+            battleHpGate.releaseAll();
+            scriptEventBridge.overlays.stop();
+        };
+        BattleSystem.random = () => scriptEventBridge.randomFraction();
+        BattleSystem.onMoveCanUse = (...args) => scriptEventBridge.evaluateMoveCanUse(...args);
+        BattleSystem.onMoveScript = (...args) => scriptEventBridge.dispatchMove(...args);
+        BattleSystem.onMoveCancelled = outcome =>
+            updateBattleLog(`${outcome.actor.name}: ${outcome.executionError}`);
+        BattleSystem.onLearnedMoveEnd = async outcome => {
+            const definition = outcome.actor.resolveMoveDefinition(
+                outcome.moveId
+            );
+            const authoredId = definition?.battlePresentationId;
+            const authored = authoredId
+                ? worldSession.world.getBattlePresentationDefinition(authoredId)
+                : null;
+            const action = `${outcome.actor.name} used ${definition?.name ?? outcome.moveId}`;
+            let message;
+            if (outcome.hitResult === "miss") {
+                message = `${action}, but missed ${outcome.target.name}!`;
+            } else if (outcome.hitResult === "blocked") {
+                message = `${action}, but couldn't even scratch ${outcome.target.name}!`;
+            } else {
+                const changes = [];
+                if (outcome.actualHpLost > 0) changes.push(`${outcome.actualHpLost} HP lost`);
+                if (outcome.actualHpGained > 0) changes.push(`${outcome.actualHpGained} HP restored`);
+                message = action + (changes.length ? `: ${changes.join(", ")}` : ` on ${outcome.target.name}`) +
+                    (outcome.successful ? "." : " (unsuccessful).");
+            }
+            if (outcome.executionError) message += ` ${outcome.executionError}`;
+            let logged = false;
+            const logResult = () => {
+                if (!logged) {
+                    logged = true;
+                    updateBattleLog(message);
+                }
+            };
+            const version = BattleSystem.responseVersion;
+            const isCurrent = () => BattleSystem.isActive &&
+                BattleSystem.responseVersion === version;
+            const clearLearnedMoveReaction = () => {
+                outcome.target.$stats?.classList.remove("damage-rumble");
+                document.getElementById("interface")
+                    ?.classList.remove("rumble");
+                SceneRenderer.resetBattleSpriteAnimation(outcome.target.id);
+                SceneRenderer.clearBattleSpriteEffect(outcome.target.id);
+            };
+            const presentOutcome = outcome.hitResult !== "hit" || outcome.successful || outcome.effectApplied;
+            if (authored && !outcome.cancelled && presentOutcome) {
+                await battlePresentationController.play({
+                    presentation: authored,
+                    target: outcome.target,
+                    hitResult: outcome.hitResult,
+                    enabled: BattleSystem.animationsEnabled,
+                    current: isCurrent,
+                    onImpact: () => {
+                        battleHpGate.release(outcome.target);
+                        logResult();
+                        BattleQueueSidebar.refreshPortrait(outcome.target);
+                        if (outcome.actualHpLost > 0) {
+                            outcome.target.$stats?.classList.add(
+                                "damage-rumble"
+                            );
+                            if (outcome.target.parent === playerEntity) {
+                                document.getElementById("interface")
+                                    ?.classList.add("rumble");
+                            }
+                        }
+                    },
+                    onFinish: () => {
+                        clearLearnedMoveReaction();
+                    },
+                    onCancel: () => {
+                        clearLearnedMoveReaction();
+                    },
+                });
+            }
+            if (!isCurrent()) {
+                return;
+            }
+            battleHpGate.release(outcome.target);
+            logResult();
+            BattleQueueSidebar.refreshPortraits(outcome.actor.parent);
+            BattleQueueSidebar.refreshPortraits(outcome.target.parent);
+            if (outcome.targetWasDefeated) {
+                SceneRenderer.hideBattleSprite(outcome.target.id);
+                if (BattleSystem.actorIsPlayer(outcome.actor) &&
+                    outcome.actor.parent !== outcome.target.parent) {
+                    outcome.actor.parent?.killedMonsters?.(1);
+                }
+            }
+            SceneRenderer.highlightEntities();
+
+            render();
+        };
+        BattleSystem.onBattleResponse = (name, detail, battle) =>
+            scriptEventBridge.dispatchBattleResponse(name, detail, battle);
+        BattleSystem.onEntityDefeat = (entity, actor) =>
+            scriptEventBridge.dispatchCombatDefeat(entity, actor);
+        GameControl.handleScriptInteraction = action =>
+            scriptEventBridge.dialogue.handleInput(action) ||
+            scriptEventBridge.menus?.handleInput(action);
+        scriptEventBridge.dialogue.setTextInputPresenter({
+            open({ message, submit, cancel }) {
+                let active = true;
+                const menuWasOpen = menu.isOpen();
+                if (menuWasOpen) {
+                    menu.blur();
+                }
+                const restoreFocus = () => {
+                    if (!menuWasOpen || !menu.isOpen()) {
+                        return;
+                    }
+                    menu.focus();
+                    document.querySelector(
+                        '#menu .option.selected[role="button"]'
+                    )?.focus();
+                };
+                const settle = (callback, value) => {
+                    if (!active) {
+                        return;
+                    }
+                    active = false;
+                    callback(value);
+                };
+                GameControl.openPlayerTextInputBox(
+                    value => settle(submit, value),
+                    () => settle(cancel),
+                    { placeholder: message, onClosed: restoreFocus }
+                );
+                return {
+                    submit: () => GameControl.handlePlayerTextInput(),
+                    cancel: () => GameControl.cancelPlayerTextInput(),
+                    close() {
+                        if (!active) {
+                            return;
+                        }
+                        active = false;
+                        GameControl.dismissPlayerTextInputBox();
+                    },
+                };
+            },
+        });
+        GameControl.handleScriptKeydown = event => {
+            const usingScriptMenu = scriptEventBridge.menus?.inputLocked &&
+                !scriptEventBridge.dialogue.modalInputLocked;
+            if (!usingScriptMenu || event.key === "Tab") {
+                return false;
+            }
+            const actions = {
+                ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left",
+                ArrowRight: "right", Enter: "primary", " ": "primary",
+                Escape: "cancel", w: "up", s: "down", a: "left", d: "right",
+            };
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const action = actions[event.key];
+            if (action && !event.repeat) {
+                GameControl.handleScriptInteraction(action);
+            }
+            return true;
+        };
+        GameControl.isScriptInputLocked = () =>
+            scriptEventBridge.sequences.inputLocked ||
+            scriptEventBridge.overlays.inputLocked ||
+            scriptEventBridge.dialogue.inputLocked ||
+            BattleSystem.responsePending > 0;
+        document.addEventListener("click", event => {
+            const gameplayControl = event.target.closest(
+                "#playerInput, #party, #inventory, #mouseControl, #menu, " +
+                "#playerTextInput");
+            const audioControl = event.target.closest(
+                '[data-option-id="toggleMusic"], [data-option-id="toggleSFX"]');
+            const scriptMenuLocked = scriptEventBridge.menus?.inputLocked;
+            const clickingScriptMenu = scriptMenuLocked &&
+                event.target.closest("#menu");
+            const clickingPlayerTextInput =
+                Boolean(scriptEventBridge.dialogue.modalInputLocked &&
+                    event.target.closest("#inputBox"));
+            const textInputLocked =
+                scriptEventBridge.dialogue.modalInputLocked &&
+                !clickingPlayerTextInput;
+            const presentationLocked = scriptEventBridge.overlays.inputLocked ||
+                scriptEventBridge.sequences.inputLocked && !clickingScriptMenu && !clickingPlayerTextInput ||
+                textInputLocked ||
+                !clickingScriptMenu && (scriptMenuLocked ||
+                    scriptEventBridge.dialogue.inputLocked ||
+                    BattleSystem.responsePending > 0);
+            const shouldBlock = presentationLocked &&
+                gameplayControl && !audioControl;
+            if (shouldBlock) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
+        scriptEventBridge.overlays.onEvent = detail => {
+            document.dispatchEvent(new CustomEvent(
+                "tardquest:viewport-overlay-event", { detail }));
+        };
+        const previewMapMusic = scriptEventBridge.audio.musicPlayer;
+        let previewMusicActive = false;
+        let standaloneGameActive = false;
+        function syncPreviewPresentation() {
+            const presentationActive = editorPreviewMode
+                ? previewMusicActive
+                : standaloneGameActive;
+            const soundEffectsActive = editorPreviewMode || sfxEnabled;
+            syncSpeechSynthesisState(presentationActive);
+            document.getElementById("battlePresentationVideo").muted =
+                !soundEffectsActive;
+            scriptEventBridge.overlays.setSoundEnabled(soundEffectsActive);
+            scriptEventBridge.overlays.setActive(
+                presentationActive
+            );
+            scriptEventBridge.dialogue.setActive(
+                presentationActive
+            );
+            scriptEventBridge.menus?.setActive(
+                presentationActive
+            );
+            scriptEventBridge.audio.setActive(
+                presentationActive
+            );
+            scriptEventBridge.audio.setSoundEnabled(soundEffectsActive);
+        }
+        for (const eventName of ["pointerdown", "keydown"]) {
+            document.addEventListener(eventName, () => {
+                if (previewMapMusic.active) {
+                    previewMapMusic.retry();
+                }
+            });
+        }
+        const standaloneWorldLoader = new TardQuestWorldLoader();
+        let standaloneWorldLoadPromise = null;
+        function loadStandaloneWorld() {
+            if (! standaloneWorldRequest) {
+                return Promise.reject(new Error(
+                    "No World supplied. Add ?world=<path>.tqworld to the " +
+                    "game URL."
+                ));
+            }
+            if (! standaloneWorldLoadPromise) {
+                standaloneWorldLoadPromise = standaloneWorldLoader.load(
+                    worldSession,
+                    standaloneWorldRequest
+                ).catch(error => {
+                    standaloneWorldLoadPromise = null;
+                    throw error;
+                });
+            }
+            return standaloneWorldLoadPromise;
+        }
+        window.TardQuestWorldRuntime = worldSession;
+        QuestJournal.connect(
+            worldSession.questManager,
+            worldSession.world,
+            title => {
+                const message = document.createElement("span");
+                message.className = "good";
+                message.textContent = `QUEST COMPLETED: ${title}`;
+                updateBattleLog(message.outerHTML);
+            }
+        );
+        window.TardQuestStandaloneRuntime = Object.freeze({
+            authoredWorld: standaloneWorldMode,
+            request: standaloneWorldRequest,
+            load: loadStandaloneWorld,
+            start: prepareGameStart,
+        });
+        window.TardQuestEditorPreviewRuntime = Object.freeze({
+            retire() {
+                if (! editorPreviewMode || editorPreviewRetired) return;
+                editorPreviewRetired = true;
+                this.setPresentationActive(false);
+                MapEntityRealtimeMovementHandler.stop();
+                scriptEventBridge.sequences.cancelAll();
+                battlePresentationController.cancel();
+                battleHpGate.releaseAll();
+                    PersuasionPhraseDialog.cancel();
+                if (GameControl.awaitingPlayerText) {
+                    GameControl.cancelPlayerTextInput();
+                }
+                clearTimeout(GameControl.playerTextCloseTimerId);
+                GameControl.playerTextCloseTimerId = null;
+                GameControl.playerTextClosedCallback = () => {};
+                GameControl.awaitingPlayerText = false;
+                GameControl.disableControls();
+                SceneRenderer.suspendPresentation();
+                editorPreviewAssetStore?.close();
+                editorPreviewAssetStore = null;
+            },
+            syncMusic: syncPreviewPresentation,
+            syncOverlaySound() {
+                scriptEventBridge.overlays.setSoundEnabled(
+                    editorPreviewMode || sfxEnabled);
+            },
+            setPresentationActive(active, options = {}) {
+                if (editorPreviewRetired && active) return;
+                previewMusicActive = active;
+                if (!active) MapEntityRealtimeMovementHandler.suspend();
+                if (typeof options.speechEnabled === "boolean") {
+                    editorPreviewSpeechSynthesisEnabled =
+                        options.speechEnabled;
+                }
+                syncPreviewPresentation();
+            },
+            setMusicActive(active) {
+                this.setPresentationActive(active);
+            },
+            applyWorld: applyEditorPreviewWorld,
+            captureGameState: () => worldSession.captureGameState(),
+            restoreGameState: state => worldSession.restoreGameState(state),
+            createSave: options => saveGameState(null, options, {
+                kind: "manual",
+                source: "engine",
+            }),
+            save: (saveId, options) => saveGameState(saveId, options, {
+                kind: "manual",
+                source: "engine",
+            }),
+            quickSave: () => quickSaveGame("engine"),
+            automaticSave: trigger => automaticSaveGame(trigger, "engine"),
+            requestAutomaticSave,
+            loadSave: saveId => loadGameState(saveId),
+            listSaves: () => worldSession.listSaves(),
+            deleteSave: saveId => worldSession.deleteSave(saveId),
+        });
 
         let isLevelUpAllocation = false;
         let levelUpAllocatedStats = {};
@@ -4224,54 +4920,9 @@
                     `restore your health.</span> Poor feller...`
                 );
 
-                if (eatRatAnimationEnabled) {
-                    GameControl.disableControls();
-
-                    const gameLayers =
-                        document.querySelectorAll("#viewport .layer");
-                    gameLayers.forEach(layer => {
-                        layer.classList.remove(
-                            "lightening",
-                            "darkening",
-                            "dark"
-                        );
-                        layer.classList.add("dark");
-                    });
-
-                    ViewportAnimation.play(
-                        "rat-chomp.webm",
-                        {
-                            onChomped: () => {
-                                console.log("🐁 Rat has been consumed");
-                            },
-                            onEnd: () => {
-                                console.info("Playback complete!");
-                                gameLayers.forEach(layer => {
-                                    layer.classList.remove("dark");
-                                    layer.classList.add("lightening");
-                                });
-
-                                setTimeout(() => {
-                                    gameLayers.forEach(layer => {
-                                        layer.classList.remove("lightening");
-                                    });
-
-                                    GameControl.enableControls();
-                                    render();
-                                }, 600);
-                            },
-                        }
-                    );
-                } else {
-                    // Enable controls immediately if animation is disabled
-                    // @TODO Is this needed since GameControl.disableControls()
-                    //       is called before the animation? Is this also called
-                    //       elsewhere first?
-                    GameControl.enableControls();
-                    render();
-                }
+                playStatAllocationPresentation();
             } else {
-                menu.open("statAllocation");
+                SystemMenus.openStatAllocation();
             }
         }
 
@@ -4296,57 +4947,8 @@
             }
         }
 
-        if (autoDicerollEnabled) {
-            // @TODO Fix this!
-            // rollDiceForStats();
-            updateBattleLog(
-                `<span class="gold">Stat allocation complete!</span> ` +
-                `You consume an unsuspecting rat to ensure you are ` +
-                `<span class="good">in good health</span> and ` +
-                `<span class="friendly">your adventure begins...</span>`
-            );
-            if (eatRatAnimationEnabled) {
-                GameControl.disableControls();
-
-                const gameLayers =
-                    document.querySelectorAll("#viewport .layer");
-                gameLayers.forEach(layer => {
-                    layer.classList.remove(
-                        "lightening",
-                        "darkening",
-                        "dark"
-                    );
-                    layer.classList.add("dark");
-                });
-
-                ViewportAnimation.play(
-                    "rat-chomp.webm",
-                    {
-                        onChomped: () => {
-                            console.log("🐁 Rat has been consumed");
-                        },
-                        onEnd: () => {
-                            console.info("Playback complete!");
-                            gameLayers.forEach(layer => {
-                                layer.classList.remove("dark");
-                                layer.classList.add("lightening");
-                            });
-
-                            setTimeout(() => {
-                                gameLayers.forEach(layer => {
-                                    layer.classList.remove("lightening");
-
-                                    GameControl.enableControls();
-                                    render();
-                                });
-                            }, 600);
-                        },
-                    }
-                );
-            }
-        } else {
-            menu.open("statAllocation");
-        }
+        // Authored Worlds begin with their configured party member stats.
+        // Character creation is not an implicit game-start action.
 
         const gambleFrames = [
     `
@@ -4560,31 +5162,90 @@
             ['▄▀▀▀ ', '█▀▀▄ ', '▀▄▄▀ '], // 6
         ];
 
-        SceneRenderer.loadSpriteDefinitions(TARDQUEST_SPRITES);
-
         // --- TITLE SCREEN LOGIC ---
         const $titleScreen = document.getElementById("titleScreen");
 
+        function clearRetiredOnlineStorage() {
+            for (const key of [
+                "tardquestApiFeaturesEnabled",
+                "tardquestAccountUser",
+                "pigeonPendingMessage",
+            ]) {
+                localStorage.removeItem(key);
+            }
+            for (const key of ["tardquestSID", "vocaguardChallengeData"]) {
+                sessionStorage.removeItem(key);
+            }
+        }
+
+        function openGameOverModal() {
+            GameControl.enableControls();
+            const restart = () => window.location.reload();
+            Modal.open(
+                "Game Over",
+                "Your run has ended.",
+                [{ text: "Start over", type: "primary", onclick: restart }],
+                { onclosebuttonclicked: restart }
+            );
+        }
+
         function hideTitleScreen() {
             music.stop();
-            TardAPI.createSession();
-            PigeonMessaging.ensurePolling();
 
-            TITLE_SCREEN.startGame(
-                $titleScreen,
-                () => {
-                    const $interface = document.getElementById("interface");
-                    $interface.classList.remove("hidden");
-                    $interface.classList.add("reveal");
+            const revealGame = () => {
+                const $interface = document.getElementById("interface");
+                $interface.classList.remove("hidden");
+                $interface.classList.add("reveal");
 
-                    setTimeout(() => {
-                        $interface.classList.remove("reveal");
-                        GameControl.enableControls();
+                setTimeout(() => {
+                    $interface.classList.remove("reveal");
+                    GameControl.enableControls();
+                    if (! standaloneWorldMode) {
                         music.playRandom("exploration");
-                        render();
-                    }, 500);
-                }
-            );
+                    }
+                    render();
+                }, 500);
+            };
+            if (! TITLE_SCREEN.isActive) {
+                revealGame();
+                return;
+            }
+            TITLE_SCREEN.startGame($titleScreen, revealGame);
+        }
+
+        function reportStandaloneWorldError(error) {
+            console.error("Could not start the authored World", error);
+            let $error = document.getElementById("standaloneWorldError");
+            if (! $error) {
+                $error = document.createElement("p");
+                $error.id = "standaloneWorldError";
+                $error.className = "bad";
+                $titleScreen.append($error);
+            }
+            $error.textContent = error.message;
+            $titleScreen.classList.remove("hidden");
+            $titleScreen.style.display = "";
+        }
+
+        let preparingGameStart = false;
+        async function prepareGameStart() {
+            if (preparingGameStart) {
+                return false;
+            }
+            preparingGameStart = true;
+            standaloneGameActive = true;
+            syncPreviewPresentation();
+            try {
+                await loadStandaloneWorld();
+            } catch (error) {
+                preparingGameStart = false;
+                standaloneGameActive = false;
+                syncPreviewPresentation();
+                reportStandaloneWorldError(error);
+                return false;
+            }
+            hideTitleScreen();
+            return true;
         }
 
         document.querySelectorAll("#inventory > div[name]").forEach(($e) => {
@@ -4603,11 +5264,13 @@
             );
         });
 
-        if (skipTitleScreen) {
-            const onGameReady = () => {
-                document.getElementById("interface").classList.remove("hidden");
-                hideTitleScreen();
-            };
+        clearRetiredOnlineStorage();
+
+        if (editorPreviewMode) {
+            document.getElementById("interface").classList.remove("hidden");
+            GameControl.enableControls();
+        } else if (skipTitleScreen) {
+            const onGameReady = () => prepareGameStart();
 
             if (! preloaderEnabled) {
                 onGameReady();
@@ -4616,11 +5279,17 @@
             }
         } else {
             music.play("title");
-            TITLE_SCREEN.initialize($titleScreen, hideTitleScreen);
+            TITLE_SCREEN.initialize($titleScreen, prepareGameStart);
+            if (! standaloneWorldRequest) {
+                reportStandaloneWorldError(new Error(
+                    "No World supplied. Add ?world=<path>.tqworld to the " +
+                    "game URL."
+                ));
+            }
         }
 
         playerEntity.initializePartySection(); // Should this be on player?
         GameControl.update();
     </script>
-    <script src="scripts/TardBoard.js"></script>
+    <script src="scripts/game/EditorPreviewBridge.js?v=demo-refinements-3"></script>
 </body></html>

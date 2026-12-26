@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TardQuest Editor</title>
+    <link rel="stylesheet" href="assets/editor/interface.css?v=demo-refinements-3">
+    <link rel="stylesheet" href="assets/editor/code-editor.css">
+</head>
+
+<body>
+    <input
+        class="tab-control"
+        id="tabWorld"
+        name="editor-tab"
+        type="radio"
+        checked
+    >
+    <input
+        class="tab-control"
+        id="tabSounds"
+        name="editor-tab"
+        type="radio"
+    >
+    <input
+        class="tab-control"
+        id="tabImages"
+        name="editor-tab"
+        type="radio"
+    >
+    <input
+        class="tab-control"
+        id="tabDefinitions"
+        name="editor-tab"
+        type="radio"
+    >
+    <input
+        class="tab-control"
+        id="tabMap"
+        name="editor-tab"
+        type="radio"
+    >
+    <input
+        class="tab-control"
+        id="tabTest"
+        name="editor-tab"
+        type="radio"
+    >
+
+    <input class="tab-control" id="tabSettings" name="editor-tab"
+        type="radio">
+
+    <header>
+        <div id="editorTitle">
+            <img src="assets/editor/images/tardquest-editor.svg" />
+        </div>
+        <nav aria-label="Editor sections">
+            <label class="tab" for="tabWorld">
+                <span class="icon">🌐</span>
+                <span class="text">World</span>
+            </label>
+            <label class="tab" for="tabImages">
+                <span class="icon">🖼️</span>
+                <span class="text">Assets</span>
+            </label>
+            <label class="tab" for="tabDefinitions">
+                <span class="icon">♟️</span>
+                <span class="text">Definitions</span>
+            </label>
+            <label class="tab" for="tabMap">
+                <span class="icon">🗺️</span>
+                <span class="text">Maps</span>
+            </label>
+            <label class="tab" for="tabTest">
+                <span class="icon">🧪</span>
+                <span class="text">Test</span>
+            </label>
+            <label class="tab" for="tabSettings">
+                <span class="icon">⚙️</span>
+                <span class="text">Settings</span>
+            </label>
+        </nav>
+    </header>
+
+    <main id="editorWorkspace">
+        <section class="section world-section">
+            <div class="editor-full-pane world-workspace form">
+                <nav
+                    class="world-workspace-tabs section-subnav"
+                    aria-label="World workspace"
+                >
+                    <div class="categories">
+                        <button
+                            id="worldTabOverview"
+                            type="button"
+                            aria-current="page"
+                            aria-controls="worldOverview"
+                            data-world-tab="overview"
+                        >
+                            Overview
+                        </button>
+                        <button
+                            id="worldTabConfiguration"
+                            type="button"
+                            aria-controls="worldConfiguration"
+                            data-world-tab="configuration"
+                            tabindex="-1"
+                        >
+                            Configuration
+                        </button>
+                        <button
+                            id="worldTabScripts"
+                            type="button"
+                            aria-controls="worldScripts"
+                            data-world-tab="scripts"
+                            tabindex="-1"
+                        >
+                            Scripts
+                        </button>
+                    </div>
+                </nav>
+
+                <section id="worldOverview" class="world-workspace-panel"
+                    aria-labelledby="worldTabOverview"
+                    data-world-panel="overview">
+                    <div class="world-overview-layout">
+                        <div class="world-overview-main">
+                            <div class="section-heading world-identity-heading">
+                                <div>
+                                    <p class="section-eyebrow">World</p>
+                                    <h1 id="worldOverviewName"></h1>
+                                </div>
+                            </div>
+                            <fieldset class="world-overview-description">
+                                <legend>Description</legend>
+                                <div id="worldOverviewDescription"
+                                    class="world-overview-description-text"></div>
+                                <div id="worldOverviewSplash"
+                                    class="world-overview-splash" hidden>
+                                    <img id="worldOverviewSplashImage" alt="">
+                                </div>
+                            </fieldset>
+                            <fieldset class="world-overview-authors">
+                                <legend>Authors</legend>
+                                <div id="worldOverviewAuthors"
+                                    class="world-overview-author-list"></div>
+                            </fieldset>
+                        </div>
+                        <aside class="world-overview-sidebar"
+                            aria-label="World actions and diagnostics">
+                            <div class="world-overview-actions">
+                                <button id="newWorldFile" type="button">
+                                    <span class="world-action-icon"
+                                        aria-hidden="true">📄</span>
+                                    <span>New<br>World</span>
+                                </button>
+                                <button id="openWorldFile" type="button">
+                                    <span class="world-action-icon"
+                                        aria-hidden="true">📂</span>
+                                    <span>Open<br>World</span>
+                                </button>
+                                <button id="saveWorldFile" type="button">
+                                    <span class="world-action-icon"
+                                        aria-hidden="true">💾</span>
+                                    <span>Save<br>World</span>
+                                </button>
+                                <button id="saveWorldFileAs" type="button">
+                                    <span class="world-action-icon"
+                                        aria-hidden="true">💾</span>
+                                    <span>Save<br>World As...</span>
+                                </button>
+                            </div>
+                            <input id="worldFileInput" type="file" hidden
+                                accept="application/zip,.tqworld">
+                            <output id="worldFileStatus" class="world-file-status"
+                                aria-live="polite">World has not been saved.</output>
+                            <div class="world-overview-inspector">
+                                <div class="world-inspector-tabs" role="tablist"
+                                    aria-label="World diagnostics">
+                                    <button id="worldProblemsTab" type="button"
+                                        role="tab" aria-selected="true"
+                                        aria-controls="worldProblems">
+                                        <span>World Problems</span>
+                                        <strong id="worldProblemCount">0</strong>
+                                    </button>
+                                    <button id="worldResourcesTab" type="button"
+                                        role="tab" aria-selected="false"
+                                        aria-controls="worldRuntimeResources"
+                                        tabindex="-1">
+                                        <span>Runtime Resources</span>
+                                        <strong id="worldResourceTotal">—</strong>
+                                    </button>
+                                </div>
+                                <section id="worldProblems"
+                                    class="world-inspector-panel problems-panel"
+                                    role="tabpanel"
+                                    aria-labelledby="worldProblemsTab">
+                                    <p id="worldProblemsEmpty" class="empty-state">
+                                        No problems found</p>
+                                    <label class="world-problem-filter">
+                                        Show problems
+                                        <select id="worldProblemFilter">
+                                            <option value="all">All</option>
+                                            <option value="scripts">Scripts and gameplay</option>
+                                            <option value="sprites">Sprites</option>
+                                        </select>
+                                    </label>
+                                    <ol id="worldProblemsList"
+                                        class="problems-list"></ol>
+                                    <p id="worldProblemNavigationStatus"
+                                        role="status" aria-live="polite"></p>
+                                </section>
+                                <section id="worldRuntimeResources"
+                                    class="world-inspector-panel"
+                                    role="tabpanel"
+                                    aria-labelledby="worldResourcesTab" hidden>
+                                    <div id="worldRuntimeResourceControls"></div>
+                                </section>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <section id="worldConfiguration" class="world-workspace-panel"
+                    aria-labelledby="worldTabConfiguration"
+                    data-world-panel="configuration" hidden>
+                    <div class="section-heading"><div>
+                        <p class="section-eyebrow">World</p><h1>Configuration</h1>
+                    </div></div>
+                    <fieldset class="world-information">
+                        <legend>World Identity</legend>
+                        <label>Title
+                            <input id="worldName" type="text" autocomplete="off">
+                        </label>
+                        <label>Description
+                            <textarea id="worldDescription" rows="5"></textarea>
+                        </label>
+                        <div class="world-identity-image">
+                            <label for="worldSplashImage">Splash image</label>
+                            <div class="world-splash-controls">
+                                <select id="worldSplashImage"></select>
+                                <button id="importWorldSplashImage"
+                                    type="button">Import image...</button>
+                                <input id="worldSplashFileInput" type="file"
+                                    hidden accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif">
+                            </div>
+                            <p class="form-help">Choose an image from Assets or
+                                import a new one. Displayed at 16:9;
+                                other proportions are cropped to fit.</p>
+                            <output id="worldSplashStatus"
+                                class="world-splash-status"
+                                aria-live="polite"></output>
+                        </div>
+                        <div class="world-authors-heading">
+                            <strong>Authors</strong>
+                            <button id="addWorldAuthor" type="button">Add author</button>
+                        </div>
+                        <div id="worldAuthors" class="world-authors"></div>
+                    </fieldset>
+                    <details open><summary>Player and Starting Location</summary>
+                        <div class="world-config-row">
+                            <label for="worldPlayerPartyMember">Player character</label>
+                            <select id="worldPlayerPartyMember"></select>
+                        </div>
+                        <div class="world-config-row">
+                            <label for="worldPlayerEntity">Player entity</label>
+                            <select id="worldPlayerEntity"></select>
+                        </div>
+                        <div class="world-config-row">
+                            <span>Inventory access</span>
+                            <label class="world-config-toggle">
+                                <input id="worldInventoryAccess" type="checkbox">
+                                Allow opening inventory at the start
+                            </label>
+                        </div>
+                        <p class="form-help">Scripts can change inventory access during play. Inventory contents are preserved.</p>
+                        <div class="world-config-row">
+                            <label for="worldStartMap">Starting map</label>
+                            <select id="worldStartMap"></select>
+                        </div>
+                        <div class="world-config-row">
+                            <label for="worldStartEntrance">Starting entrance</label>
+                            <select id="worldStartEntrance"></select>
+                        </div>
+                        <p class="form-help">Used when a new game starts without
+                            a map override.</p>
+                    </details>
+                    <details open>
+                        <summary>Combat Rules</summary>
+                        <p class="form-help">Natural miss chance is capped before equipment, status and Move modifiers are applied.</p>
+                        <div id="worldCombatRules"></div>
+                    </details>
+                    <details>
+                        <summary>Battle Presentation Defaults</summary>
+                        <p class="form-help">Optional fallback presentations
+                            for combat actions. Individual party members,
+                            weapons, and moves may override the basic attack
+                            presentation. These selections will be used by
+                            the runtime in Stage 3.</p>
+                        <div id="worldBattlePresentationDefaults"></div>
+                    </details>
+                    <details open><summary>Gameplay Saving</summary>
+                        <div class="world-config-row">
+                            <span>Manual saving</span>
+                            <label class="world-config-toggle">
+                                <input id="worldSaveManual" type="checkbox">
+                                Allow manual saves
+                            </label>
+                        </div>
+                        <div class="world-config-row">
+                            <span>Quick saving</span>
+                            <label class="world-config-toggle">
+                                <input id="worldSaveQuick" type="checkbox">
+                                Allow quick saves
+                            </label>
+                        </div>
+                        <div class="world-config-row">
+                            <label for="worldSaveAutomaticSlots">
+                                Automatic save slots
+                            </label>
+                            <input id="worldSaveAutomaticSlots" type="number"
+                                min="0" max="10" step="1">
+                        </div>
+                        <p class="form-help">Zero disables automatic saves.
+                            Save Plan may impose additional restrictions on
+                            enabled save types.</p>
+                    </details>
+                    <details open><summary>Minimap Defaults</summary>
+                        <div id="worldMinimapControls"></div>
+                        <p class="form-help">Maps → Properties can override
+                            these World defaults.</p>
+                    </details>
+                    <details open><summary>Sensory Settings</summary>
+                        <fieldset><legend>Sight</legend>
+                            <div class="world-config-row">
+                                <label for="worldSightDetectableThreshold">
+                                    Detectable threshold
+                                </label>
+                                <input id="worldSightDetectableThreshold"
+                                    type="number" min="0" max="1" step="0.01">
+                            </div>
+                            <div class="world-config-row">
+                                <label for="worldSightClearThreshold">
+                                    Clear threshold
+                                </label>
+                                <input id="worldSightClearThreshold"
+                                    type="number" min="0" max="1" step="0.01">
+                            </div>
+                            <p class="form-help">Sight is hidden below the
+                                detectable threshold, ambiguous below clear,
+                                and clear at or above it.</p>
+                        </fieldset>
+                        <fieldset><legend>Hearing</legend>
+                            <div id="worldHearingControls"></div>
+                        </fieldset>
+                    </details>
+                </section>
+
+                <section id="worldScripts" class="world-workspace-panel"
+                    aria-labelledby="worldTabScripts"
+                    data-world-panel="scripts" hidden>
+                    <div class="section-heading"><div>
+                        <p class="section-eyebrow">World</p><h1>Scripts</h1>
+                    </div></div>
+                    <div id="worldScriptEditors"></div>
+                </section>
+            </div>
+        </section>
+
+        <div class="assets-workspace">
+            <nav
+                id="assetNavigation"
+                class="section-subnav asset-subnav"
+                aria-label="Assets navigation"
+            >
+                <div class="categories">
+                    <button type="button" data-editor-tab="tabImages">
+                        Visuals
+                    </button>
+                    <button type="button" data-editor-tab="tabSounds">
+                        Audio
+                    </button>
+                </div>
+
+                <!-- Visuals subsections -->
+                <div class="editor-choice-group" data-asset-category="visual"
+                    role="radiogroup" aria-label="Visuals subsections">
+                    <label class="editor-choice">
+                        <input type="radio" name="texture-type" value="image"
+                            checked>
+                        <span>Images</span>
+                    </label>
+
+                    <label class="editor-choice">
+                        <input
+                            type="radio"
+                            name="texture-type"
+                            value="surface"
+                        >
+                        <span>Textures</span>
+                    </label>
+
+                    <label class="editor-choice">
+                        <input
+                            type="radio"
+                            name="texture-type"
+                            value="background"
+                        >
+                        <span>Backgrounds</span>
+                    </label>
+
+                    <label class="editor-choice">
+                        <input type="radio" name="texture-type" value="sprite">
+                        <span>Sprites</span>
+                    </label>
+
+                    <label class="editor-choice">
+                        <input
+                            type="radio"
+                            name="texture-type"
+                            value="portrait"
+                        >
+                        <span>Portraits</span>
+                    </label>
+                    <label class="editor-choice">
+                        <input type="radio" name="texture-type"
+                            value="viewportOverlay">
+                        <span>Viewport Overlays</span>
+                    </label>
+                </div>
+
+                <!-- Audio subsections -->
+                <div class="editor-choice-group" data-asset-category="audio"
+                    role="radiogroup" aria-label="Audio subsections">
+                    <label class="editor-choice">
+                        <input type="radio" name="sound-type"
+                            value="soundEffect" checked>
+                        <span>Sound Effects</span>
+                    </label>
+                    <label class="editor-choice">
+                        <input type="radio" name="sound-type"
+                            value="music">
+                        <span>Music</span>
+                    </label>
+                </div>
+            </nav>
+
+            <section class="section sounds-section">
+                <div class="editor-full-pane form">
+                    <div class="definitions-header">
+                        <div>
+                            <p class="section-eyebrow" id="audioSectionBreadcrumb">Assets &gt; Audio</p>
+                            <h1 id="audioSectionHeading">Sound Effects</h1>
+                        </div>
+                    </div>
+                    <div class="definitions-workspace">
+                        <aside class="definitions-list form">
+                            <input id="soundSearch" type="search"
+                                placeholder="Search..." aria-label="Search sounds">
+                            <select id="soundList" size="12"
+                                aria-label="Sounds"></select>
+                            <div class="sound-import-actions">
+                                <button id="loadSoundFiles" type="button">
+                                    📂 Load Sound Files
+                                </button>
+                                <button id="scanSoundDirectory" type="button">
+                                    🔎 Scan Folder for Sounds
+                                </button>
+                                <button id="deleteSound" type="button" disabled>
+                                    🗑️ Delete Sound
+                                </button>
+                            </div>
+                            <output id="soundStatus" aria-live="polite"></output>
+                        </aside>
+                        <div id="soundEditor" class="definitions-editor form"></div>
+                    </div>
+                    <input id="soundFileInput" type="file" accept="audio/*"
+                        multiple hidden>
+                    <input id="soundDirectoryInput" type="file" accept="audio/*"
+                        multiple webkitdirectory hidden>
+                </div>
+            </section>
+
+            <section class="section images-section">
+                <div class="editor-full-pane form">
+
+                    <div class="definitions-header">
+                        <div>
+                            <p class="section-eyebrow" id="visualSectionBreadcrumb">Assets &gt; Visuals</p>
+                            <h1 id="visualSectionHeading">Images</h1>
+                        </div>
+                    </div>
+
+                    <div data-texture-type-panel="image" hidden>
+                        <p class="textures-introduction">
+                            Import reusable images into the World. Unassigned
+                            images appear by default; choose All Images to
+                            reuse an image already assigned elsewhere.
+                        </p>
+                        <div class="textures-workspace image-pool-workspace">
+                            <aside class="textures-list form">
+                                <div class="texture-import-actions">
+                                    <button id="newPoolImage" type="button">
+                                        ＋ New Image…
+                                    </button>
+                                    <button id="loadPoolImages" type="button">
+                                        📂 Import Images
+                                    </button>
+                                    <button id="scanPoolImages" type="button">
+                                        🔎 Scan Folder
+                                    </button>
+                                    <button id="extractPoolSheet" type="button">
+                                        Extract Sprite Sheet…
+                                    </button>
+                                </div>
+                                <input id="imagePoolSearch" type="search"
+                                    placeholder="Search images..."
+                                    aria-label="Search World images">
+                                <label for="imagePoolFilter">Show images</label>
+                                <select id="imagePoolFilter">
+                                    <option value="unassigned">Unassigned</option>
+                                    <option value="all">All Images</option>
+                                    <option value="assigned">Assigned</option>
+                                </select>
+                                <div id="imagePoolList"
+                                    class="image-pool-list"
+                                    role="listbox" tabindex="0"
+                                    aria-label="World image pool"></div>
+                                <button id="deletePoolImage" type="button"
+                                    disabled>🗑️ Delete Image</button>
+                            </aside>
+                            <div id="imagePoolEditor"
+                                class="textures-editor form"></div>
+                        </div>
+                        <output id="imagePoolStatus" role="status"
+                            aria-live="polite"></output>
+                        <input type="file" id="imagePoolFiles"
+                            accept="image/*" multiple hidden>
+                        <input type="file" id="imagePoolDirectory"
+                            accept="image/*" webkitdirectory multiple hidden>
+                        <input type="file" id="imagePoolSheetFile"
+                            accept="image/png,image/webp,image/jpeg"
+                            hidden>
+                        <dialog id="imagePoolSheetDialog"
+                            class="image-pool-sheet-dialog">
+                            <form method="dialog" class="image-sheet-dialog-header">
+                                <h2>Extract Sprite Sheet</h2>
+                                <button type="submit" aria-label="Close">×</button>
+                            </form>
+                            <p>Select the frames to import. Only the selected
+                                PNG frames are added to the World; the sheet
+                                itself is discarded.</p>
+                            <div id="imagePoolSheetControls"
+                                class="image-sheet-controls"></div>
+                            <output id="imagePoolSheetStatus"
+                                role="status"></output>
+                            <div id="imagePoolSheetGrid"
+                                class="image-sheet-grid"></div>
+                            <div class="image-sheet-actions">
+                                <button id="imagePoolSheetSelectAll"
+                                    type="button">Select All</button>
+                                <button id="imagePoolSheetSelectNone"
+                                    type="button">Select None</button>
+                                <button id="imagePoolSheetImport" type="button"
+                                    disabled>Import Selected Frames</button>
+                            </div>
+                        </dialog>
+                    </div>
+
+                    <div data-texture-type-panel="surface">
+                        <div class="textures-header">
+                            <p class="textures-introduction">
+                                Load individual image tiles or scan a directory.
+                                Labels make large texture collections easier to
+                                search and browse.
+                            </p>
+
+                            <div class="texture-import-actions">
+                                <button id="loadTextureFiles" type="button">
+                                    📂 Load Texture Images
+                                </button>
+                                <button id="scanTextureDirectory" type="button">
+                                   🔎 Scan Directory for Textures
+                                </button>
+                                <button id="addStarterTextures" type="button">
+                                    ✨ Add Starter Textures
+                                </button>
+                            </div>
+                        </div>
+
+                        <input
+                            id="textureFileInput"
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            hidden
+                        >
+                        <input
+                            id="textureDirectoryInput"
+                            type="file"
+                            accept="image/*"
+                            webkitdirectory
+                            multiple
+                            hidden
+                        >
+                        <input
+                            id="textureRefreshInput"
+                            type="file"
+                            accept="image/*"
+                            hidden
+                        >
+
+                        <div class="textures-workspace">
+                            <aside class="textures-list form">
+                                <input
+                                    id="textureSearch"
+                                    type="search"
+                                    placeholder="Name, ID, or label..."
+                                    autocomplete="off"
+                                >
+
+                                <select
+                                    id="textureList"
+                                    size="14"
+                                    aria-label="Available surface textures"
+                                ></select>
+
+                                <button id="deleteTexture" type="button" disabled>
+                                    🗑️ Delete Texture
+                                </button>
+                            </aside>
+
+                            <div id="textureEditor" class="textures-editor form">
+                                <p>Select a texture to edit</p>
+                            </div>
+                        </div>
+
+                        <output
+                            id="textureStatus"
+                            class="texture-status"
+                            role="status"
+                            aria-live="polite"
+                        ></output>
+                    </div>
+
+                    <div data-texture-type-panel="background" hidden>
+                        <input
+                            id="backgroundFileInput"
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            hidden
+                        >
+                        <input
+                            id="backgroundDirectoryInput"
+                            type="file"
+                            accept="image/*"
+                            webkitdirectory
+                            multiple
+                            hidden
+                        >
+                        <input
+                            id="backgroundRefreshInput"
+                            type="file"
+                            accept="image/*"
+                            hidden
+                        >
+
+                        <div class="textures-workspace">
+                            <aside class="textures-list form background-list-pane">
+                                <div class="background-list-actions">
+                                    <button id="loadBackgroundFiles"
+                                        type="button" title="Load background images">
+                                        📂 Load Image
+                                    </button>
+                                    <button id="scanBackgroundDirectory"
+                                        type="button" title="Scan for images">
+                                        🔎 Scan Directory
+                                    </button>
+                                    <button id="createBackground"
+                                        type="button" title="Create procedural background">
+                                        + Create
+                                    </button>
+                                </div>
+
+                                <input
+                                    id="backgroundSearch"
+                                    type="search"
+                                    placeholder="Name, ID, or source..."
+                                    autocomplete="off"
+                                >
+
+                                <select
+                                    id="backgroundList"
+                                    size="14"
+                                    aria-label="Available backgrounds"
+                                ></select>
+
+                                <button
+                                    id="deleteBackground"
+                                    type="button"
+                                    disabled
+                                >🗑️ Delete Background</button>
+                            </aside>
+
+                            <div
+                                id="backgroundEditor"
+                                class="textures-editor form"
+                            >
+                                <p>Select a background to edit</p>
+                            </div>
+                        </div>
+
+                        <output
+                            id="backgroundStatus"
+                            class="texture-status"
+                            role="status"
+                            aria-live="polite"
+                        ></output>
+                    </div>
+
+                    <div data-texture-type-panel="viewportOverlay" hidden>
+                        <div id="viewportOverlayEditor"></div>
+                    </div>
+
+                    <div data-texture-type-panel="visual" hidden>
+                        <div id="visualDefinitionWorkspaceHost"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="section definitions-section">
+            <!-- Definitions UI -->
+            <div class="editor-full-pane form">
+                <nav
+                    class="section-subnav definition-subnav"
+                    aria-label="Definition categories"
+                >
+                    <div>
+                        <button
+                            type="button"
+                            data-definition-group-button="entities"
+                            aria-current="page"
+                        >
+                            Entities &amp; Parties
+                        </button>
+                        <button
+                            type="button"
+                            data-definition-group-button="abilities"
+                        >
+                            Abilities &amp; Effects
+                        </button>
+                        <button
+                            type="button"
+                            data-definition-group-button="inventory"
+                        >
+                            Inventory
+                        </button>
+                        <button
+                            type="button"
+                            data-definition-group-button="vocabulary"
+                        >
+                            Vocabulary
+                        </button>
+                        <button
+                            type="button"
+                            data-definition-group-button="quests"
+                        >
+                            Quests
+                        </button>
+                        <button type="button"
+                            data-definition-group-button="presentations">
+                            Combat Presentation
+                        </button>
+                    </div>
+
+                    <!-- Entities Section -->
+                    <div id="entitiesDefinitionTypes"
+                        class="editor-choice-group definition-leaf-types"
+                        data-definition-group="entities"
+                        aria-label="Entity definition type">
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="entity"
+                                checked
+                            >
+                            <span>Map Entities</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="partyMember"
+                            >
+                            <span>Party Members</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="partyConfiguration"
+                            >
+                            <span>Party Configurations</span>
+                        </label>
+                    </div>
+
+                    <!-- Abilities Subsections -->
+                    <div
+                        class="editor-choice-group definition-leaf-types"
+                        data-definition-group="abilities"
+                        hidden
+                    >
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="move"
+                            >
+                            <span>Moves</span>
+                        </label>
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="statusEffect"
+                            >
+                            <span>Status Effects</span>
+                        </label>
+                    </div>
+
+                    <!-- Inventory Subsections -->
+                    <div id="inventoryDefinitionTypes"
+                        class="editor-choice-group definition-leaf-types"
+                        data-definition-group="inventory"
+                        aria-label="Inventory definition type" hidden>
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="item"
+                            >
+                            <span>Items</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="weapon"
+                            >
+                            <span>Weapons</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="armor"
+                            >
+                            <span>Armor</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-type"
+                                value="ring"
+                            >
+                            <span>Rings</span>
+                        </label>
+                    </div>
+
+                    <!-- Quest Subsection -->
+                    <div class="editor-choice-group definition-leaf-types"
+                        data-definition-group="quests" hidden>
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-type"
+                                value="quest">
+                            <span>Quests</span>
+                        </label>
+                    </div>
+
+                    <!-- Combat Presentation Subsection -->
+                    <div class="editor-choice-group definition-leaf-types"
+                        data-definition-group="presentations" hidden>
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-type"
+                                value="spriteEffect">
+                            <span>Sprite Effects</span>
+                        </label>
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-type"
+                                value="battlePresentation">
+                            <span>Battle Presentations</span>
+                        </label>
+                    </div>
+
+                    <!-- Vocabulary Subsections -->
+                    <div id="vocabularyDefinitionTypes"
+                        class="editor-choice-group definition-leaf-types"
+                        data-definition-group="vocabulary"
+                        aria-label="Vocabulary definition type" hidden>
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-type"
+                                value="vocabularyQuality">
+                            <span>Qualities</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-type"
+                                value="utterance">
+                            <span>Utterances</span>
+                        </label>
+                    </div>
+                </nav>
+                <div class="definitions-header">
+                    <div>
+                        <p class="section-eyebrow" id="definitionSectionBreadcrumb">Definitions &gt; Entities &amp; Parties</p>
+                        <h1 id="definitionGroupHeading">Map Entities</h1>
+                    </div>
+
+                    <div class="editor-choice-group definition-group-state"
+                        aria-label="Definition group">
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-group"
+                                value="entities"
+                                checked
+                            >
+                            <span>Entities</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-group"
+                                value="inventory"
+                            >
+                            <span>Inventory</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-group"
+                                value="quests">
+                            <span>Quests</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input type="radio" name="definition-group"
+                                value="presentations">
+                            <span>Combat Presentation</span>
+                        </label>
+
+                        <label class="editor-choice">
+                            <input
+                                type="radio"
+                                name="definition-group"
+                                value="vocabulary"
+                            >
+                            <span>Vocabulary</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="definitionsWorkspaceHost">
+                    <div
+                        id="definitionWorkspace"
+                        class="definitions-workspace"
+                    >
+                        <aside class="definitions-list form">
+                            <section class="sprite-sidebar-collection" aria-label="Sprites">
+                                <h2 class="sprite-sidebar-heading">Sprites</h2>
+                                <input
+                                    id="definitionSearch"
+                                    type="search"
+                                    placeholder="Search..."
+                                    autocomplete="off"
+                                >
+
+                                <select id="definitionList" size="12"></select>
+                                <div id="entityDefinitionList"
+                                    class="entity-definition-list"
+                                    role="listbox" tabindex="0"
+                                    aria-label="Map Entity definitions"
+                                    hidden></div>
+
+                                <div id="definitionLifecycleControls" class="space between">
+                                    <button id="newDefinition" type="button">
+                                        Add
+                                    </button>
+
+                                    <button id="duplicateDefinition" type="button">
+                                        Duplicate
+                                    </button>
+
+                                    <button id="deleteDefinition" type="button">
+                                        Delete
+                                    </button>
+                                </div>
+                            </section>
+                        </aside>
+
+                        <div
+                            id="definitionEditor"
+                            class="definitions-editor form"
+                        >
+                            <p>Select a definition to edit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section map-section">
+            <!-- Map UI -->
+            <div id="editorLayout">
+                <div class="left pane">
+                    <div id="map" tabindex="0"
+                        aria-label="Map editing grid"></div>
+                </div>
+
+                <div
+                    id="paneResizer"
+                    class="pane-resizer"
+                    role="separator"
+                    aria-orientation="vertical"
+                    tabindex="0"
+                ></div>
+
+                <div class="right pane form">
+                    <div class="map-context-header">
+                        <nav id="mapContextBreadcrumb" class="breadcrumb"
+                            aria-label="Current region">No region selected</nav>
+                    </div>
+                    <section class="map-browser"
+                        aria-labelledby="mapBrowserHeading">
+                        <h2 id="mapBrowserHeading">Map browser</h2>
+                        <input id="mapBrowserSearch" type="search"
+                            placeholder="Filter maps..."
+                            aria-label="Filter maps" data-editor-state-only>
+                        <select id="mapBrowserList" size="5"
+                            aria-label="Maps" data-editor-state-only></select>
+                        <p id="mapBrowserEmpty" class="empty-state" hidden>
+                            No maps match this filter.
+                        </p>
+                    </section>
+                    <fieldset class="space between">
+                        <legend>Region</legend>
+                        <div>
+                            <select id="regionSelect"></select>
+                            <button id="renameRegion" type="button">
+                                Rename...
+                            </button>
+                        </div>
+                        <div>
+                            <button id="newRegion" type="button">
+                                Add Region...
+                            </button>
+                            <button id="deleteRegion" type="button">
+                                Delete Region
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="space between">
+                        <legend>Map</legend>
+                        <div>
+                            <select id="mapSelect"></select>
+                            <button id="renameMap" type="button">
+                                Rename...
+                            </button>
+                        </div>
+
+                        <div>
+                            <button id="moveMap" type="button">
+                                Move to Region...
+                            </button>
+                            <button id="newMap" type="button"
+                                aria-haspopup="dialog"
+                                aria-controls="mapGeneratorDialog">
+                                Add Map...
+                            </button>
+                            <button id="deleteMap" type="button">
+                                Delete Map
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    <h2 class="map-panel-heading">Map properties</h2>
+                    <fieldset id="mapBackgroundControls">
+                        <legend>Appearance</legend>
+
+                        <button id="mapBackgroundPreview" type="button"
+                            class="map-background-preview"
+                            title="Choose a background"
+                            aria-label="Choose a background"
+                            aria-haspopup="dialog" aria-controls="mapBackgroundPicker"
+                            disabled>
+                            <img id="mapBackgroundPreviewImage" alt="" hidden>
+                            <span id="mapBackgroundPreviewEmpty">No background selected</span>
+                        </button>
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapBackground">
+                                Background
+                            </label>
+                            <select id="mapBackground"></select>
+                        </div>
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCeilingHeight">
+                                Ceiling Height
+                            </label>
+                            <input
+                                id="mapCeilingHeight"
+                                type="number"
+                                min="1"
+                                max="8"
+                                step="1"
+                                value="1"
+                            >
+                        </div>
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapRenderPixelSize">
+                                Render Pixel Size
+                            </label>
+                            <input
+                                id="mapRenderPixelSize"
+                                aria-describedby="mapRenderPixelSizeHint"
+                                type="number"
+                                min="1"
+                                max="20"
+                                step="1"
+                                value="8"
+                            >
+                            <small id="mapRenderPixelSizeHint" class="editor-field-hint">1 = highest detail; 20 = lowest detail.</small>
+                        </div>
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapMusic">Music</label>
+                            <select id="mapMusic"></select>
+                        </div>
+                    </fieldset>
+
+                    <fieldset id="mapMinimapControls">
+                        <legend>Minimap Overrides</legend>
+                        <p class="form-help">
+                            Override individual settings; unchecked values keep
+                            following the World defaults.
+                        </p>
+                        <div id="mapMinimapOverrideControls"></div>
+                    </fieldset>
+
+                    <fieldset class="space between" id="mapContentActions">
+                        <button id="clearMap" type="button">Clear Map</button>
+                        <button id="importMap" type="button">Import Map</button>
+                        <button id="exportMap" type="button">Export Map</button>
+                    </fieldset>
+
+                    <details>
+                        <summary>BAStard map scripts</summary>
+                        <div id="mapScriptEditors"></div>
+                    </details>
+
+                    <h2 class="map-panel-heading">Map tools</h2>
+                    <fieldset class="map-editing-controls">
+                        <legend>Editing</legend>
+
+                        <div class="editor-control-group">
+                            <span class="editor-control-label">Layer</span>
+
+                            <div class="editor-choice-group">
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-layer"
+                                        value="terrain"
+                                        checked
+                                    >
+                                    <span>
+                                        <div class="surfaces tool icon"></div>
+                                        <span class="map-choice-text">Terrain</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-layer"
+                                        value="lighting"
+                                    >
+                                    <span>
+                                        <div class="lighting tool icon"></div>
+                                        <span class="map-choice-text">Lighting</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-layer"
+                                        value="fog"
+                                    >
+                                    <span>
+                                        <div class="fog tool icon"></div>
+                                        <span class="map-choice-text">Fog</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-layer"
+                                        value="particles"
+                                    >
+                                    <span>
+                                        <div class="particles tool icon"></div>
+                                        <span class="map-choice-text">Particles</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-layer"
+                                        value="entities"
+                                    >
+                                    <span>
+                                        <div class="entity tool icon"></div>
+                                        <span class="map-choice-text">Entities</span>
+                                    </span>
+                                </label>
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-layer"
+                                        value="waypoints"
+                                    >
+                                    <span>
+                                        <span class="waypoint tool icon" aria-hidden="true"></span>
+                                        <span class="map-choice-text">Waypoints</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="editor-control-group">
+                            <span class="editor-control-label">Tool</span>
+
+                            <div class="editor-choice-group">
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-tool"
+                                        value="select"
+                                    >
+                                    <span>
+                                        <div class="select tool icon"></div>
+                                        <span class="map-choice-text">Select</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-tool"
+                                        value="eyedropper"
+                                    >
+                                    <span>
+                                        <div class="eyedropper tool icon"></div>
+                                        <span class="map-choice-text">Eyedropper</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-tool"
+                                        value="brush"
+                                        checked
+                                    >
+                                    <span>
+                                        <div class="brush tool icon"></div>
+                                        <span class="map-choice-text">Brush</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-tool"
+                                        value="eraser"
+                                    >
+                                    <span>
+                                        <div class="eraser tool icon"></div>
+                                        <span class="map-choice-text">Eraser</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-tool"
+                                        value="bucket"
+                                    >
+                                    <span>
+                                        <div class="bucket tool icon"></div>
+                                        <span class="map-choice-text">Paint Bucket</span>
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-edit-tool"
+                                        value="wand"
+                                    >
+                                    <span>
+                                        <div class="wand tool icon"></div>
+                                        <span class="map-choice-text">Magic Wand</span>
+                                    </span>
+                                </label>
+
+                            </div>
+                        </div>
+
+                        <div data-map-region-controls hidden>
+                            <label class="editor-control-group"
+                                data-terrain-bucket-boundary hidden>
+                                <span class="editor-control-label">Boundary</span>
+                                <select id="terrainBucketBoundary">
+                                    <option value="matching">Matching Texture</option>
+                                    <option value="selected-textures">Until Selected Textures</option>
+                                </select>
+                            </label>
+                            <label class="editor-control-group">
+                                <span class="editor-control-label">Mode</span>
+                                <select id="mapRegionMode">
+                                    <option value="contiguous">Contiguous</option>
+                                    <option value="global">Global</option>
+                                </select>
+                            </label>
+                            <label class="editor-control-group">
+                                <span class="editor-control-label">Match by</span>
+                                <select id="mapRegionMatchBy"></select>
+                            </label>
+                            <label class="editor-control-group">
+                                <span class="editor-control-label">Neighbors</span>
+                                <select id="mapRegionConnectivity">
+                                    <option value="4" selected>4-way</option>
+                                    <option value="8">8-way</option>
+                                </select>
+                            </label>
+                            <div class="editor-control-group map-region-walls"
+                                data-map-region-walls>
+                                <span class="editor-control-label">Walls</span>
+                                <label class="editor-choice map-region-stop-at-walls">
+                                    <input id="mapRegionStopAtWalls"
+                                        type="checkbox" checked>
+                                    <span>Stop at walls</span>
+                                </label>
+                            </div>
+                            <label class="editor-control-group"
+                                data-map-region-tolerance>
+                                <span class="editor-control-label">Tolerance</span>
+                                <input id="mapRegionTolerance" type="range"
+                                    min="0" max="1" step="0.01" value="0.10">
+                                <output id="mapRegionToleranceValue">10%</output>
+                            </label>
+                            <p id="mapRegionHelp" class="map-region-help">
+                                Click once to match a region. Right-click Paint
+                                Bucket to erase or reset it.
+                            </p>
+                        </div>
+
+                        <div
+                            class="editor-control-group"
+                            data-map-brush-controls
+                        >
+                            <span class="editor-control-label">Shape</span>
+
+                            <div class="editor-choice-group">
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-brush-shape"
+                                        value="circle"
+                                        checked
+                                    >
+                                    <span>
+                                        <div class="circle tool icon"></div>
+                                        Circle
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="map-brush-shape"
+                                        value="square"
+                                    >
+                                    <span>
+                                        <div class="square tool icon"></div>
+                                        Square
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <label
+                            class="editor-control-group"
+                            data-map-brush-controls
+                        >
+                            <span class="editor-control-label">Radius</span>
+
+                            <input
+                                id="mapBrushRadius"
+                                type="range"
+                                min="0"
+                                max="10"
+                                step="1"
+                                value="0"
+                            >
+
+                            <output id="mapBrushRadiusValue">0</output>
+                        </label>
+
+                        <label
+                            class="editor-control-group"
+                            data-map-brush-controls
+                            data-map-lighting-fog-brush-controls
+                        >
+                            <span class="editor-control-label">Strength</span>
+
+                            <input
+                                id="mapBrushStrength"
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                value="1"
+                            >
+
+                            <output id="mapBrushStrengthValue">1.00</output>
+                        </label>
+
+                        <label
+                            class="editor-control-group"
+                            data-map-brush-controls
+                            data-map-lighting-fog-brush-controls
+                        >
+                            <span class="editor-control-label">Hardness</span>
+
+                            <input
+                                id="mapBrushHardness"
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                value="1"
+                            >
+
+                            <output id="mapBrushHardnessValue">1.00</output>
+                        </label>
+                    </fieldset>
+
+                    <fieldset
+                        class="particle-controls"
+                        data-map-layer-controls="particles"
+                        data-map-brush-only-layer-controls
+                        hidden
+                    >
+                        <legend>Atmospheric Particles</legend>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Density</span>
+                            <input id="particleDensity" type="range" min="0"
+                                max="1" step="0.01" value="0.10">
+                            <output id="particleDensityValue">0.10</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Color</span>
+                            <span class="map-color-pair">
+                                <input id="particleColor" type="color"
+                                    value="#3584e4">
+                                <input id="particleColorHex" type="text"
+                                    class="map-color-hex" value="#3584e4"
+                                    maxlength="7" spellcheck="false"
+                                    aria-label="Color hex code"
+                                    autocomplete="off">
+                            </span>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Opacity</span>
+                            <input id="particleOpacity" type="range" min="0"
+                                max="1" step="0.01" value="0.50"
+                                title="Base opacity before visibility and fog attenuation.">
+                            <output id="particleOpacityValue">0.50</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Size</span>
+                            <input id="particleSize" type="range" min="1"
+                                max="16" step="0.1" value="8"
+                                title="Approximate native-pixel size when viewed up close.">
+                            <output id="particleSizeValue">8.0</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Vertical speed</span>
+                            <input id="particleVerticalSpeed" type="range"
+                                min="-8" max="8" step="0.1" value="4">
+                            <output id="particleVerticalSpeedValue">4.0</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">
+                                Horizontal direction
+                            </span>
+                            <span class="map-direction-picker">
+                                <direction-dial id="particleDirectionDial"
+                                    value="45" aria-label="Horizontal direction"
+                                    title="0° north, 90° east, 180° south, 270° west">
+                                </direction-dial>
+                                <input id="particleHorizontalDirection"
+                                    type="number" min="0" max="359" step="1"
+                                    value="45" aria-label="Horizontal direction in degrees">
+                                <span aria-hidden="true">°</span>
+                            </span>
+                            <output id="particleHorizontalDirectionValue"
+                                class="map-visually-hidden">45°</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">
+                                Horizontal speed
+                            </span>
+                            <input id="particleHorizontalSpeed" type="range"
+                                min="0" max="8" step="0.1" value="3">
+                            <output id="particleHorizontalSpeedValue">3.0</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Sway amount</span>
+                            <input id="particleSwayAmplitude" type="range"
+                                min="0" max="0.5" step="0.01" value="0">
+                            <output id="particleSwayAmplitudeValue">0.00</output>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Sway frequency</span>
+                            <input id="particleSwayFrequency" type="range"
+                                min="0" max="8" step="0.1" value="0">
+                            <output id="particleSwayFrequencyValue">0.0</output>
+                        </label>
+                    </fieldset>
+
+                    <fieldset
+                        class="surface-controls"
+                        data-map-layer-controls="terrain"
+                    >
+                        <legend>Terrain</legend>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="surfaceTextureId">Texture</label>
+                            <div class="surface-texture-selection">
+                                <button
+                                    id="surfaceTexturePreview"
+                                    type="button"
+                                    class="surface-texture-swatch"
+                                    aria-label="Choose texture visually"
+                                    aria-haspopup="dialog"
+                                    aria-controls="surfaceTexturePicker"
+                                ></button>
+                                <select id="surfaceTextureId"></select>
+                            </div>
+                        </div>
+
+                        <div class="editor-control-group">
+                            <span class="editor-control-label">Surface</span>
+
+                            <div class="editor-choice-group">
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="surface-target"
+                                        value="floor"
+                                        checked
+                                    >
+                                    <span>
+                                        <span class="structure-swatch floor"></span>
+                                        Floor
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="surface-target"
+                                        value="wall"
+                                    >
+                                    <span>
+                                        <span
+                                            class="structure-swatch wall"
+                                        ></span>
+                                        Wall
+                                    </span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="surface-target"
+                                        value="ceiling"
+                                    >
+                                    <span>
+                                        <span
+                                            class="structure-swatch ceiling"
+                                        ></span>
+                                        Ceiling
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div
+                            class="editor-control-group"
+                            data-wall-face-controls
+                            hidden
+                        >
+                            <span class="editor-control-label">Face</span>
+
+                            <div class="editor-choice-group">
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="wall-face"
+                                        value="all"
+                                        checked
+                                    >
+                                    <span>All</span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="wall-face"
+                                        value="north"
+                                    >
+                                    <span>North</span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="wall-face"
+                                        value="east"
+                                    >
+                                    <span>East</span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="wall-face"
+                                        value="south"
+                                    >
+                                    <span>South</span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        type="radio"
+                                        name="wall-face"
+                                        value="west"
+                                    >
+                                    <span>West</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="editor-control-group">
+                            <span class="editor-control-label">Flip</span>
+
+                            <div class="editor-choice-group">
+                                <label class="editor-choice">
+                                    <input
+                                        id="surfaceFlipHorizontal"
+                                        type="checkbox"
+                                    >
+                                    <span>Horizontal</span>
+                                </label>
+
+                                <label class="editor-choice">
+                                    <input
+                                        id="surfaceFlipVertical"
+                                        type="checkbox"
+                                    >
+                                    <span>Vertical</span>
+                                </label>
+                                <label class="editor-choice">
+                                    <input id="surfaceRandomizeFlips" type="checkbox"
+                                        aria-label="Randomize flips">
+                                    <span>Random</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="editor-control-group surface-rotation-row">
+                            <span id="surfaceRotationLabel"
+                                class="editor-control-label">Rotation</span>
+                            <select id="surfaceRotation" hidden tabindex="-1"
+                                aria-hidden="true">
+                                <option value="north">North</option>
+                                <option value="east">East</option>
+                                <option value="south">South</option>
+                                <option value="west">West</option>
+                            </select>
+                            <div class="editor-choice-group surface-rotation-choices"
+                                role="group" aria-label="Surface rotation">
+                                <button type="button" data-surface-rotation="west"
+                                    aria-pressed="false" title="90° counterclockwise">↶ 90°</button>
+                                <button type="button" data-surface-rotation="east"
+                                    aria-pressed="false" title="90° clockwise">↷ 90°</button>
+                                <button type="button" data-surface-rotation="south"
+                                    aria-pressed="false" title="180°">↻ 180°</button>
+                                <button type="button" data-surface-rotation="random"
+                                    aria-pressed="false" title="Randomize rotation">Random</button>
+                            </div>
+                        </div>
+
+                        <div hidden>
+                            <input id="surfaceRandomizeRotation" type="checkbox"
+                                tabindex="-1" aria-hidden="true">
+                        </div>
+
+
+                    </fieldset>
+
+                    <fieldset
+                        class="lighting-controls"
+                        data-map-layer-controls="lighting"
+                        data-map-brush-only-layer-controls
+                        hidden
+                    >
+                        <legend>Lighting</legend>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Color</span>
+                            <span class="map-color-pair">
+                                <input id="lightingColor" type="color"
+                                    value="#ffffff">
+                                <input id="lightingColorHex" type="text"
+                                    class="map-color-hex" value="#ffffff"
+                                    maxlength="7" spellcheck="false"
+                                    aria-label="Color hex code"
+                                    autocomplete="off">
+                            </span>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Intensity</span>
+                            <input
+                                id="lightingIntensity"
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                value="1"
+                            >
+                            <output id="lightingIntensityValue">1.00</output>
+                        </label>
+                    </fieldset>
+
+                    <fieldset
+                        class="fog-controls"
+                        data-map-layer-controls="fog"
+                        data-map-brush-only-layer-controls
+                        hidden
+                    >
+                        <legend>Fog</legend>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Color</span>
+                            <span class="map-color-pair">
+                                <input id="fogColor" type="color"
+                                    value="#000000">
+                                <input id="fogColorHex" type="text"
+                                    class="map-color-hex" value="#000000"
+                                    maxlength="7" spellcheck="false"
+                                    aria-label="Color hex code"
+                                    autocomplete="off">
+                            </span>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Density</span>
+                            <input
+                                id="fogDensity"
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                value="0.50"
+                            >
+                            <output id="fogDensityValue">0.00</output>
+                        </label>
+                    </fieldset>
+
+                    <fieldset
+                        class="entity-controls"
+                        data-map-layer-controls="entities"
+                        data-map-brush-only-layer-controls
+                        hidden
+                    >
+                        <legend>Entities</legend>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Find</span>
+
+                            <input
+                                id="entityDefinitionSearch"
+                                type="search"
+                                placeholder="Name or tag..."
+                                autocomplete="off"
+                            >
+                        </label>
+
+                        <div
+                            id="entityDefinitionPalette"
+                            class="entity-definition-palette"
+                            role="radiogroup"
+                            aria-label="Map entity definition"
+                        ></div>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">
+                                Party Configuration
+                            </span>
+                            <select id="entityBrushPartyConfiguration"></select>
+                        </label>
+
+                        <label class="editor-control-group">
+                            <span class="editor-control-label">Variant</span>
+                            <select id="entityBrushPartyVariant"></select>
+                        </label>
+
+                        <small class="editor-control-hint">
+                            Choose a definition, configure its Brush Template
+                            in the inspector below, and paint it onto the map.
+                            Each painted entity receives a unique ID. The Eraser
+                            removes every entity from a cell.
+                        </small>
+                    </fieldset>
+
+                    <fieldset id="mapEntranceControls" hidden>
+                        <legend>Entrance</legend>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntranceStatus">Current</label>
+                            <output id="mapEntranceStatus"></output>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntranceSelection">Entrance</label>
+                            <select id="mapEntranceSelection"></select>
+                        </div>
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label"
+                                for="mapEntranceNewLabel">New entrance label</label>
+                            <div class="editor-field-actions">
+                                <input id="mapEntranceNewLabel" type="text"
+                                    placeholder="New entrance label">
+                                <button id="addMapEntrance" type="button">
+                                    Add
+                                </button>
+                                <button id="removeMapEntrance" type="button">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntranceDirection">Facing</label>
+
+                            <select id="mapEntranceDirection">
+                                <option value="" hidden>Preserve facing</option>
+                                <option value="0">North</option>
+                                <option value="1">East</option>
+                                <option value="2">South</option>
+                                <option value="3">West</option>
+                            </select>
+                        </div>
+
+                        <button
+                            id="setMapEntrance"
+                            type="button"
+                            aria-pressed="false"
+                        >Set Entrance</button>
+
+                        <small
+                            id="mapEntranceHint"
+                            class="editor-control-hint"
+                        ></small>
+                    </fieldset>
+
+                    <fieldset id="mapCellInspector" hidden>
+                        <legend>Cell</legend>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellPosition">Position</label>
+                            <output id="mapCellPosition"></output>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellType">Type</label>
+                            <output id="mapCellType"></output>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellFloorTexture">Floor</label>
+                            <output id="mapCellFloorTexture"></output>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellCeilingTexture">Ceiling</label>
+                            <output id="mapCellCeilingTexture"></output>
+                        </div>
+
+                        <div
+                            id="mapCellWallTextures"
+                            hidden
+                        >
+                            <div class="editor-control-group editor-field-row">
+                                <label class="editor-control-label" for="mapCellWallNorth">North</label>
+                                <output id="mapCellWallNorth" data-wall-texture="north"></output>
+                            </div>
+
+                            <div class="editor-control-group editor-field-row">
+                                <label class="editor-control-label" for="mapCellWallEast">East</label>
+                                <output id="mapCellWallEast" data-wall-texture="east"></output>
+                            </div>
+
+                            <div class="editor-control-group editor-field-row">
+                                <label class="editor-control-label" for="mapCellWallSouth">South</label>
+                                <output id="mapCellWallSouth" data-wall-texture="south"></output>
+                            </div>
+
+                            <div class="editor-control-group editor-field-row">
+                                <label class="editor-control-label" for="mapCellWallWest">West</label>
+                                <output id="mapCellWallWest" data-wall-texture="west"></output>
+                            </div>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellAmbientLight">Lighting</label>
+                            <span class="editor-color-value">
+                                <span id="mapCellAmbientLightSwatch"
+                                    class="editor-color-swatch"
+                                    aria-hidden="true"></span>
+                                <output id="mapCellAmbientLight"></output>
+                            </span>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellFog">Fog</label>
+                            <span class="editor-color-value">
+                                <span id="mapCellFogSwatch"
+                                    class="editor-color-swatch checkerboard"
+                                    aria-hidden="true"><span></span></span>
+                                <output id="mapCellFog"></output>
+                            </span>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapCellAtmosphericParticles">
+                                Atmospheric Particles
+                            </label>
+                            <output id="mapCellAtmosphericParticles"></output>
+                        </div>
+                    </fieldset>
+
+                    <fieldset id="mapEntityInspector" hidden>
+                        <legend>Entity</legend>
+
+                        <div
+                            id="mapEntityPlacementControl"
+                            class="editor-control-group editor-field-row"
+                            hidden
+                        >
+                            <label class="editor-control-label" for="mapEntityPlacement">On Cell</label>
+
+                            <select id="mapEntityPlacement"></select>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntityName">Name</label>
+                            <input id="mapEntityName" type="text">
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label id="mapEntityIdLabel" class="editor-control-label" for="mapEntityId">ID</label>
+                            <input id="mapEntityId" type="text">
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntityDefinitionId">Definition</label>
+                            <output id="mapEntityDefinitionId"></output>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row entity-tags-field">
+                            <span class="editor-control-label">Tags</span>
+                            <div class="entity-tags-editor">
+                                <input id="mapEntityTags" type="hidden">
+                                <div id="mapEntityTagChips" class="entity-tag-chips"
+                                    aria-label="Assigned entity tags"></div>
+                                <div class="entity-tag-add">
+                                    <input id="mapEntityNewTag" type="text"
+                                        list="mapEntityTagSuggestions"
+                                        placeholder="New tag" aria-label="New entity tag">
+                                    <datalist id="mapEntityTagSuggestions"></datalist>
+                                    <button id="mapEntityAddTag" type="button"
+                                        aria-label="Add tag">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <details id="mapEntityMovement" class="entity-movement-settings">
+                            <summary>Movement</summary>
+                            <div class="editor-control-group editor-field-row">
+                                <label class="editor-control-label"
+                                    for="mapEntityMovementAllowance">Steps per turn</label>
+                                <input id="mapEntityMovementAllowance" type="number"
+                                    min="0" step="1"
+                                    title="Blank inherits the definition allowance. BAStard Movement Allowance may override this dynamically.">
+                            </div>
+                            <div class="editor-control-group editor-field-row">
+                                <label class="editor-control-label"
+                                    for="mapEntityMovementTiming">Timing</label>
+                                <select id="mapEntityMovementTiming">
+                                    <option value="inherit">Inherit definition</option>
+                                    <option value="turn">Turn-based</option>
+                                    <option value="realtime">Real-time</option>
+                                </select>
+                            </div>
+                            <div id="mapEntityMovementIntervalRow"
+                                class="editor-control-group editor-field-row" hidden>
+                                <label class="editor-control-label"
+                                    for="mapEntityMovementInterval">Interval (ms)</label>
+                                <input id="mapEntityMovementInterval" type="number"
+                                    min="50" max="60000" step="1">
+                            </div>
+                            <p class="form-help">Timing schedules movement opportunities;
+                                BAStard scripts decide movement behavior.</p>
+                        </details>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntityDirection">Direction</label>
+
+                            <select id="mapEntityDirection">
+                                <option value="0">North</option>
+                                <option value="1">East</option>
+                                <option value="2">South</option>
+                                <option value="3">West</option>
+                            </select>
+                        </div>
+
+                        <div class="editor-control-group editor-field-row">
+                            <label class="editor-control-label" for="mapEntitySprite">Sprites</label>
+                            <select id="mapEntitySprite" multiple size="5" aria-label="Entity sprites"></select>
+                        </div>
+
+                        <button id="useSelectedEntityAsBrush" type="button"
+                            hidden>Use as Brush</button>
+
+                        <button id="resetEntityDetails" type="button">
+                            Use Definition Details
+                        </button>
+
+                        <section class="entity-script-editor"
+                            aria-labelledby="entityScriptHeading">
+                            <h3 id="entityScriptHeading">BAStard scripts</h3>
+                            <p>Override this instance's definition scripts here.
+                                Leave a field empty or comment-only to use its
+                                definition's code. Common functions replace the
+                                entire common section; each event overrides its
+                                definition event independently.
+                            </p>
+                            <label for="entityScriptCommon">Common functions</label>
+                            <textarea id="entityScriptCommon" spellcheck="false"
+                                autocapitalize="off"></textarea>
+                            <p class="entity-script-help">Map Load and Map Unload run synchronously when this entity's map is activated or retired, not when the editor or renderer refreshes.</p>
+                            <label for="entitySource_mapLoad">Map Load</label>
+                            <textarea id="entitySource_mapLoad" spellcheck="false"></textarea>
+                            <label for="entitySource_mapUnload">Map Unload</label>
+                            <textarea id="entitySource_mapUnload" spellcheck="false"></textarea>
+                            <label for="entitySource_act">Act</label>
+                            <textarea id="entitySource_act" spellcheck="false"
+                                autocapitalize="off"></textarea>
+                            <p>Runs once whenever this entity gets an opportunity
+                                to act. The entity does not need to move. Act
+                                runs synchronously and cannot pause.</p>
+                            <label for="entitySource_sequence">Scripted Sequence</label>
+                            <textarea id="entitySource_sequence" spellcheck="false"></textarea>
+                            <label for="entitySource_childEnded">Spawned Child Ended</label>
+                            <textarea id="entitySource_childEnded" spellcheck="false"></textarea>
+
+                            <label for="entitySource_movePlan">
+                                Movement Destination
+                            </label>
+                            <textarea id="entitySource_movePlan"
+                                spellcheck="false" autocapitalize="off"></textarea>
+                            <p>Movement Destination is a pure planning callback;
+                                it cannot perform commands or side effects.</p>
+                            <label for="entitySource_movementAllowance">Movement Allowance</label>
+                            <textarea id="entitySource_movementAllowance" spellcheck="false"></textarea>
+                            <label for="entitySource_movementBlocked">Movement Blocked</label>
+                            <textarea id="entitySource_movementBlocked" spellcheck="false"></textarea>
+                            <label for="entitySource_destinationReached">Destination Reached</label>
+                            <textarea id="entitySource_destinationReached" spellcheck="false"></textarea>
+                            <label for="entitySource_pathUnavailable">Path Unavailable</label>
+                            <textarea id="entitySource_pathUnavailable" spellcheck="false"></textarea>
+
+                            <label for="entitySource_beforeMove">Before Move</label>
+                            <textarea id="entitySource_beforeMove"
+                                spellcheck="false" autocapitalize="off"></textarea>
+                            <label for="entitySource_afterMove">After Move</label>
+                            <textarea id="entitySource_afterMove"
+                                spellcheck="false" autocapitalize="off"></textarea>
+                            <label for="entitySource_touch">Touch</label>
+                            <textarea id="entitySource_touch" spellcheck="false"
+                                autocapitalize="off"></textarea>
+                            <label for="entitySource_enter">Enter</label>
+                            <textarea id="entitySource_enter" spellcheck="false"
+                                autocapitalize="off"></textarea>
+                            <p>Use <code>return</code> to override an event with
+                                no action. An active Touch event still blocks
+                                movement. Enter runs after a step onto a
+                                walk-through entity. Before Move and After Move
+                                surround a committed step and cannot pause.</p>
+                            <label for="entitySource_collision">Realtime collision</label>
+                            <textarea id="entitySource_collision" spellcheck="false"></textarea>
+                            <label for="entitySource_wallImpact">Realtime wall impact</label>
+                            <textarea id="entitySource_wallImpact" spellcheck="false"></textarea>
+                            <label for="entitySource_explode">Explosion</label>
+                            <textarea id="entitySource_explode" spellcheck="false"></textarea>
+                            <label for="entitySource_sightEnter">Sight Enter</label>
+                            <textarea id="entitySource_sightEnter" spellcheck="false"></textarea>
+                            <label for="entitySource_sightChange">Sight Change</label>
+                            <textarea id="entitySource_sightChange" spellcheck="false"></textarea>
+                            <label for="entitySource_sightLeave">Sight Leave</label>
+                            <textarea id="entitySource_sightLeave" spellcheck="false"></textarea>
+                            <label for="entitySource_hear">Hear</label>
+                            <textarea id="entitySource_hear" spellcheck="false"></textarea>
+                            <label for="entitySource_remove">Before removal</label>
+                            <textarea id="entitySource_remove" spellcheck="false"></textarea>
+                            <label for="entitySource_defeat">Before defeat</label>
+                            <textarea id="entitySource_defeat" spellcheck="false"></textarea>
+                            <pre id="entityScriptDiagnostics" role="status"
+                                aria-live="polite"></pre>
+                        </section>
+
+                        <section
+                            class="map-entity-section"
+                            aria-labelledby="mapEntityPartyHeading"
+                        >
+                            <h3 id="mapEntityPartyHeading">Party</h3>
+
+                            <div class="editor-control-group editor-field-row"
+                                for="mapEntityPartyConfiguration">
+                                <label class="editor-control-label" for="mapEntityPartyConfiguration">
+                                    Configuration
+                                </label>
+                                <select id="mapEntityPartyConfiguration"></select>
+                            </div>
+
+                            <div class="editor-control-group editor-field-row"
+                                for="mapEntityPartyVariant">
+                                <label class="editor-control-label" for="mapEntityPartyVariant">Variant</label>
+                                <select id="mapEntityPartyVariant"></select>
+                            </div>
+
+                            <label class="editor-choice">
+                                <input id="mapEntityOverrideParty"
+                                    type="checkbox">
+                                <span>Override Party</span>
+                            </label>
+
+                            <button id="editMapEntityPartyConfiguration"
+                                type="button">Edit Party Configuration</button>
+
+                            <button id="copyMapEntityPartyVariant"
+                                type="button">Copy Selected Variant to Override</button>
+
+                            <div id="mapEntityPartyAdd"
+                                class="map-entity-party-add">
+                                <div
+                                    class="editor-control-group editor-field-row"
+                                    for="mapEntityPartyMemberDefinition"
+                                >
+                                    <label class="editor-control-label" for="mapEntityPartyMemberDefinition">
+                                        Member
+                                    </label>
+
+                                    <select
+                                        id="mapEntityPartyMemberDefinition"
+                                    ></select>
+                                </div>
+
+                                <button
+                                    id="addMapEntityPartyMember"
+                                    type="button"
+                                >
+                                    Add
+                                </button>
+                            </div>
+
+                            <ol
+                                id="mapEntityParty"
+                                class="map-entity-party"
+                            ></ol>
+
+                            <p id="mapEntityPartyEmpty" class="empty-message">
+                                This entity has no party members.
+                            </p>
+                        </section>
+
+                        <section
+                            class="map-entity-section"
+                            aria-labelledby="mapEntityInventoryHeading"
+                        >
+                            <h3 id="mapEntityInventoryHeading">Inventory</h3>
+
+                            <p class="form-help">
+                                Inventories inherit from the Entity Definition or
+                                selected party variant. Override individual
+                                categories for this placement only.
+                            </p>
+                            <div id="mapEntityInventory"></div>
+                        </section>
+
+                        <div class="editor-control-group">
+                            <button id="removeMapEntity" type="button">
+                                Remove
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset id="mapDimensions">
+                        <legend>Current map dimensions</legend>
+                        <div class="map-dimension-values">
+                            <div class="editor-control-group">
+                                <span class="editor-control-label">Width</span>
+                                <output id="mapCurrentWidth">—</output>
+                            </div>
+                            <div class="editor-control-group">
+                                <span class="editor-control-label">Height</span>
+                                <output id="mapCurrentHeight">—</output>
+                            </div>
+                        </div>
+                        <p class="form-help">
+                            Map dimensions are set when a map is created or
+                            generated.
+                        </p>
+                    </fieldset>
+                </div>
+            </div>
+        </section>
+
+        <section class="section test-section">
+            <!-- Test UI -->
+            <div class="test-preview-layout">
+                <div id="testPreviewPane" class="test-preview-pane"
+                    tabindex="0" aria-label="Focus game preview">
+                    <output
+                        id="testPreviewStatus"
+                        role="status"
+                        aria-live="polite"
+                    >Preview has not started.</output>
+                    <div id="testPreviewStage" hidden>
+                        <iframe
+                            id="testPreviewFrame"
+                            title="TardQuest test preview"
+                            src="about:blank"
+                            hidden
+                        ></iframe>
+                    </div>
+                </div>
+                <aside class="test-debug-sidebar" aria-label="Preview debugging">
+                    <details id="entityKnowledgeDebug" open>
+                        <summary>NPC Belief Map</summary>
+                        <div class="knowledge-debug-content">
+                            <label id="knowledgeDebugSelection" hidden>
+                                <span>NPC</span>
+                                <select id="knowledgeDebugEntity"
+                                    aria-label="NPC belief map"></select>
+                            </label>
+                            <p id="knowledgeDebugStatus" role="status"
+                                aria-live="polite">Waiting for game preview…</p>
+                            <div id="knowledgeMapAndLegend" class="knowledge-map-and-legend" hidden>
+                                <div class="knowledge-map-view">
+                                    <canvas id="knowledgeDebugCanvas"
+                                        aria-label="Selected NPC's belief map" hidden></canvas>
+                                </div>
+                                <section id="knowledgeDebugLegend"
+                                    aria-label="Belief map legend" hidden>
+                                    <h3>Legend</h3>
+                                    <ul></ul>
+                                </section>
+                            </div>
+                            <section id="knowledgeDebugInfo"
+                                aria-label="NPC diagnostics" hidden></section>
+                        </div>
+                    </details>
+                    <section class="script-preview-log"
+                        aria-label="BAStard Output">
+                        <div class="script-preview-log-header">
+                            <strong>BAStard Output</strong>
+                            <button id="clearScriptPreviewOutput" type="button">
+                                Clear
+                            </button>
+                        </div>
+                        <div id="scriptPreviewOutput" role="log" tabindex="0"
+                            aria-label="BAStard Output" aria-live="polite"
+                            aria-relevant="additions" aria-atomic="false"></div>
+                    </section>
+                </aside>
+            </div>
+        </section>
+        <section class="section settings-section">
+            <div class="editor-full-pane form">
+                <h2>Settings</h2>
+                <div class="editor-form-grid settings-form-grid">
+                    <label class="editor-form-row">
+                        <span class="editor-form-label">Map music</span>
+                        <span class="editor-form-value">
+                            <input id="playEditorMapMusic" type="checkbox" checked>
+                            Play the current map's music while editing
+                        </span>
+                    </label>
+                    <label class="editor-form-row">
+                        <span class="editor-form-label">Speech synthesis</span>
+                        <span class="editor-form-value">
+                            <input id="editorSpeechSynthesisEnabled"
+                                type="checkbox" checked>
+                            Speak party-member dialogue during Test previews.
+                        </span>
+                    </label>
+                </div>
+                <fieldset class="editor-appearance-settings">
+                    <legend>BAStard Output</legend>
+                    <div class="editor-form-row">
+                        <label class="editor-form-label"
+                            for="editorBAStardOutputOrder">Display Order</label>
+                        <span class="editor-form-value">
+                            <select id="editorBAStardOutputOrder">
+                                <option value="newest-first">Newest First</option>
+                                <option value="newest-last">Newest Last</option>
+                            </select>
+                        </span>
+                    </div>
+                    <div class="editor-form-row">
+                        <label class="editor-form-label"
+                            for="editorBAStardTimeFormat">Timestamp Format</label>
+                        <span class="editor-form-value">
+                            <select id="editorBAStardTimeFormat">
+                                <option value="12-hour">12-hour (h:mm:ss AM/PM)</option>
+                                <option value="24-hour">24-hour (HH:mm:ss)</option>
+                            </select>
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="editor-appearance-settings">
+                    <legend>BAStard code editor</legend>
+                    <div class="editor-form-grid settings-form-grid">
+                        <div class="editor-form-row">
+                            <label class="editor-form-label"
+                                for="editorBAStardAutocomplete">Autocomplete</label>
+                            <span class="editor-form-value">
+                                <input id="editorBAStardAutocomplete"
+                                    type="checkbox" checked>
+                                Offer code completions while typing.
+                            </span>
+                        </div>
+                        <div class="editor-form-row">
+                            <label class="editor-form-label"
+                                for="editorBAStardTheme">Syntax theme</label>
+                            <span class="editor-form-value">
+                                <select id="editorBAStardTheme">
+                                    <option value="noctis">Noctis</option>
+                                    <option value="light">Light</option>
+                                    <option value="contrast">High Contrast</option>
+                                    <optgroup label="Modern">
+                                        <option value="monokai">Monokai</option>
+                                        <option value="cobalt">Cobalt</option>
+                                        <option value="doki">Doki</option>
+                                        <option value="deepdark-material">Deepdark Material</option>
+                                        <option value="matrix">Matrix</option>
+                                        <option value="amethyst">Amethyst</option>
+                                    </optgroup>
+                                    <optgroup label="Light palettes">
+                                        <option value="solarized-light">Solarized Light</option>
+                                        <option value="gruvbox-light">Gruvbox Light</option>
+                                        <option value="eclipse-classic">Eclipse Classic</option>
+                                        <option value="tiny-light">Tiny Light</option>
+                                        <option value="hello-kitty">Hello Kitty</option>
+                                    </optgroup>
+                                    <optgroup label="Retro">
+                                        <option value="turbo-cpp">Borland Turbo C++ 3.0</option>
+                                        <option value="ansi">ANSI Colors</option>
+                                        <option value="hot-dog-stand">Windows 3.11 Hot Dog Stand</option>
+                                    </optgroup>
+                                </select>
+                            </span>
+                        </div>
+                        <div class="editor-form-row">
+                            <label class="editor-form-label"
+                                for="editorBAStardFont">Font</label>
+                            <span class="editor-form-value">
+                                <select id="editorBAStardFont">
+                                    <option value="dejavu">DejaVu Sans Mono</option>
+                                    <option value="smilebasic">SmileBASIC</option>
+                                </select>
+                                <select id="editorBAStardFontSize"
+                                    class="editor-font-size-select"
+                                    aria-label="Font size" title="Font size">
+                                    <option value="10">10 px</option>
+                                    <option value="12">12 px</option>
+                                    <option value="14" selected>14 px</option>
+                                    <option value="16">16 px</option>
+                                    <option value="18">18 px</option>
+                                    <option value="20">20 px</option>
+                                    <option value="22">22 px</option>
+                                    <option value="24">24 px</option>
+                                </select>
+                            </span>
+                        </div>
+                    </div>
+                    <div id="editorBAStardThemePreview"
+                        class="bastard-code-editor editor-code-theme-preview"
+                        data-theme="noctis" data-font="dejavu"
+                        aria-label="Syntax theme preview">
+                        <pre><span class="bce-keyword">function</span> <span class="bce-reference">greet</span>
+    <span class="bce-keyword">print</span> <span class="bce-string">"Hello, dungeon!"</span>
+    <span class="bce-keyword">return</span> <span class="bce-number">42</span> <span class="bce-comment"># Example</span>
+<span class="bce-keyword">end</span></pre>
+                    </div>
+                </fieldset>
+                <fieldset class="editor-appearance-settings">
+                    <legend>TardQuest editor</legend>
+                    <div class="editor-form-row">
+                        <label class="editor-form-label" for="editorTheme">
+                            Editor theme
+                        </label>
+                        <span class="editor-form-value">
+                            <select id="editorTheme" disabled>
+                                <option value="classic">Classic (current)</option>
+                            </select>
+                        </span>
+                    </div>
+                    <p class="form-help">Additional editor themes will be
+                        available in a future update.</p>
+                </fieldset>
+            </div>
+        </section>
+    </main>
+
+    <div id="mapSelectionContextMenu" class="map-selection-context-menu"
+        role="menu" hidden>
+        <button type="button" role="menuitem" data-selection-command="all">
+            Select All
+        </button>
+        <button id="clearMapRegionSelection" type="button" role="menuitem"
+            data-selection-command="deselect">Deselect</button>
+        <hr>
+        <button id="cutMapSelection" type="button" role="menuitem"
+            data-selection-command="cut">
+            Cut
+        </button>
+        <button id="copyMapSelection" type="button" role="menuitem"
+            data-selection-command="copy">
+            Copy
+        </button>
+        <button id="pasteMapSelection" type="button" role="menuitem"
+            data-selection-command="paste">
+            Paste
+        </button>
+        <hr>
+        <span class="map-selection-context-heading">
+            Selection Contents
+        </span>
+        <button type="button" role="menuitemradio" aria-checked="false"
+            data-selection-command="scope-all">All Layers</button>
+        <button type="button" role="menuitemradio" aria-checked="true"
+            data-selection-command="scope-current">Current Layer Only</button>
+    </div>
+
+    <footer id="editorStatus" class="form">
+        <div id="editorStatusPosition">&nbsp;</div>
+
+        <div class="editor-status-map">
+            <button id="editorStatusContext" type="button" disabled
+                >No map selected</button>
+            <span aria-hidden="true">·</span>
+            <output id="editorStatusDimensions">--</output>
+            <span id="editorStatusSelectionSeparator" aria-hidden="true"
+                hidden>·</span>
+            <output id="mapRegionSelectionCount" hidden></output>
+        </div>
+        <div id="editorStatusSave" class="editor-status-save"
+            role="group" aria-label="World file actions" tabindex="0">
+            <output id="editorStatusSaveState" class="save-state"
+                aria-live="polite">No changes</output>
+            <div class="editor-status-save-actions">
+                <button id="editorStatusSaveWorld" type="button">Save</button>
+                <button id="editorStatusSaveWorldAs" type="button">
+                    Save As...
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <dialog id="mapGeneratorDialog" class="map-generator-dialog"
+        aria-labelledby="mapGeneratorDialogTitle">
+        <div class="map-generator-dialog-header">
+            <h2 id="mapGeneratorDialogTitle">Add Map</h2>
+            <p>Choose an empty map or generate a layout before creating it.</p>
+        </div>
+
+        <div class="map-generator-dialog-body">
+            <section class="map-generator-preview-pane"
+                aria-label="Generated map preview">
+                <h3>Preview</h3>
+                <div class="map-generator-preview-frame">
+                    <canvas
+                        id="mapGeneratorPreview"
+                        width="30"
+                        height="11"
+                        aria-label="Generated map preview"
+                    ></canvas>
+                </div>
+                <p id="mapGeneratorStatus" role="status"
+                    aria-live="polite"></p>
+            </section>
+
+            <section class="map-generator-controls form"
+                aria-label="Map generation options">
+                <label class="editor-control-group">
+                    <span class="editor-control-label">Name</span>
+                    <input
+                        id="mapGeneratorName"
+                        type="text"
+                        placeholder="Map name (optional)"
+                        autocomplete="off"
+                    >
+                </label>
+
+                <div class="map-generator-dimensions">
+                    <label class="editor-control-group">
+                        <span class="editor-control-label">Width</span>
+                        <input id="mapGeneratorWidth" type="number"
+                            min="5" max="200" value="30" inputmode="numeric">
+                    </label>
+                    <label class="editor-control-group">
+                        <span class="editor-control-label">Height</span>
+                        <input id="mapGeneratorHeight" type="number"
+                            min="5" max="200" value="11" inputmode="numeric">
+                    </label>
+                </div>
+
+                <div class="map-generator-algorithm">
+                    <label class="editor-control-group">
+                        <span class="editor-control-label">Algorithm</span>
+                        <select id="mapGeneratorAlgorithm"></select>
+                    </label>
+                    <p id="mapGeneratorDescription"
+                        class="form-help"></p>
+                </div>
+
+                <label id="mapGeneratorStyleControl"
+                    class="editor-control-group" hidden>
+                    <span class="editor-control-label">Style</span>
+                    <select id="mapGeneratorStyle"></select>
+                </label>
+
+                <label id="mapGeneratorTownVariantControl"
+                    class="editor-control-group" hidden>
+                    <span class="editor-control-label">
+                        Town Variant
+                    </span>
+                    <select id="mapGeneratorTownVariant"></select>
+                </label>
+
+                <label id="mapGeneratorSeedControl"
+                    class="editor-control-group">
+                    <span class="editor-control-label">Seed</span>
+                    <input
+                        id="mapGeneratorSeed"
+                        type="text"
+                        autocomplete="off"
+                    >
+                    <button
+                        id="newMapGeneratorSeed"
+                        type="button"
+                        title="Create a new random seed"
+                    >
+                        Randomize
+                    </button>
+                </label>
+
+                <div id="mapGeneratorSettings"
+                    class="map-generator-settings"></div>
+
+                <div class="map-generator-texture-palettes"
+                    aria-label="Generated map textures">
+                    <h3>Textures</h3>
+                    <p class="form-help">Selected textures are mixed and
+                        randomly rotated and flipped using the map seed.</p>
+                    <div class="map-generator-palette-row">
+                        <label for="mapGeneratorCeilingChoose">Ceiling</label>
+                        <output id="mapGeneratorCeilingSummary"></output>
+                        <button type="button" id="mapGeneratorCeilingChoose">
+                            Choose…
+                        </button>
+                    </div>
+                    <div class="map-generator-palette-row">
+                        <label for="mapGeneratorWallChoose">Wall</label>
+                        <output id="mapGeneratorWallSummary"></output>
+                        <button type="button" id="mapGeneratorWallChoose">
+                            Choose…
+                        </button>
+                    </div>
+                    <div class="map-generator-palette-row">
+                        <label for="mapGeneratorFloorChoose">Floor</label>
+                        <output id="mapGeneratorFloorSummary"></output>
+                        <button type="button" id="mapGeneratorFloorChoose">
+                            Choose…
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="map-generator-dialog-footer">
+            <button id="cancelMapGenerator" type="button">Cancel</button>
+            <button id="applyGeneratedMap" type="button">Create Map</button>
+        </div>
+    </dialog>
+
+    <dialog id="mapGeneratorTexturePicker" class="surface-texture-picker"
+        aria-labelledby="mapGeneratorTexturePickerTitle">
+        <h2 id="mapGeneratorTexturePickerTitle">Choose textures</h2>
+        <label class="map-generator-picker-search">
+            Filter textures
+            <input id="mapGeneratorTexturePickerSearch" type="search"
+                placeholder="Name or ID…" autocomplete="off">
+        </label>
+        <div id="mapGeneratorTexturePickerInventory"
+            class="surface-texture-tile-grid map-generator-texture-grid"></div>
+        <div class="surface-texture-picker-footer">
+            <button id="mapGeneratorTexturePickerDone" type="button">
+                Done
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="newRegionDialog">
+        <form id="newRegionForm" method="dialog" class="form">
+            <fieldset>
+                <legend>Add Region</legend>
+
+                <label>
+                    Name
+                    <input
+                        id="newRegionName"
+                        type="text"
+                        required
+                        autocomplete="off"
+                    >
+                </label>
+            </fieldset>
+
+            <div class="space between">
+                <button type="button" data-dialog-cancel>
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Add
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="renameRegionDialog">
+        <form id="renameRegionForm" method="dialog" class="form">
+            <fieldset>
+                <legend>Rename Region</legend>
+
+                <label>
+                    Name
+                    <input
+                        id="renameRegionName"
+                        type="text"
+                        required
+                        autocomplete="off"
+                    >
+                </label>
+            </fieldset>
+
+            <div class="space between">
+                <button type="button" data-dialog-cancel>
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Rename
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="deleteRegionDialog">
+        <form id="deleteRegionForm" method="dialog" class="form">
+            <fieldset>
+                <legend>Delete Region</legend>
+
+                <p>
+                    Delete
+                    <strong id="deleteRegionName"></strong>?
+                </p>
+            </fieldset>
+
+            <div class="space between">
+                <button type="button" data-dialog-cancel>
+                    Cancel
+                </button>
+
+                <button type="submit" id="confirmDeleteRegion">
+                    Delete
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="renameMapDialog">
+        <form id="renameMapForm" method="dialog" class="form">
+            <fieldset>
+                <legend>Rename Map</legend>
+
+                <label>
+                    Name
+                    <input
+                        id="renameMapName"
+                        type="text"
+                        required
+                        autocomplete="off"
+                    >
+                </label>
+            </fieldset>
+
+            <div class="space between">
+                <button type="button" data-dialog-cancel>
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Rename
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="moveMapDialog">
+        <form id="moveMapForm" method="dialog" class="form">
+            <fieldset>
+                <legend>Move Map</legend>
+
+                <p>
+                    Move <strong id="moveMapName"></strong> to:
+                </p>
+
+                <label>
+                    Region
+                    <select id="moveMapRegion"></select>
+                </label>
+            </fieldset>
+
+            <div class="space between">
+                <button type="button" data-dialog-cancel>
+                    Cancel
+                </button>
+
+                <button type="submit">
+                    Move
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="deleteMapDialog">
+        <form id="deleteMapForm" method="dialog" class="form">
+            <fieldset>
+                <legend>Delete Map</legend>
+
+                <p>
+                    Delete
+                    <strong id="deleteMapName"></strong>?
+                </p>
+            </fieldset>
+
+            <div class="space between">
+                <button type="button" data-dialog-cancel>
+                    Cancel
+                </button>
+
+                <button type="submit" id="confirmDeleteMap">
+                    Delete
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="surfaceTexturePicker" class="surface-texture-picker"
+        aria-labelledby="surfaceTexturePickerHeading"
+        aria-describedby="surfaceTexturePickerTarget">
+        <h2 id="surfaceTexturePickerHeading">Choose texture</h2>
+        <p id="surfaceTexturePickerTarget"></p>
+        <div class="surface-texture-picker-search">
+            <input id="surfaceTexturePickerSearch" type="search"
+                aria-label="Search textures" placeholder="ID, name, or label"
+                autocomplete="off" autofocus>
+            <button id="surfaceTexturePickerClear" type="button"
+                aria-label="Clear Search" title="Clear Search">❌️</button>
+        </div>
+        <div id="surfaceTexturePickerInventory" class="surface-texture-picker-inventory"></div>
+        <p id="surfaceTexturePickerEmpty" role="status" hidden>No textures match your search.</p>
+        <div class="surface-texture-picker-footer">
+            <output id="surfaceTexturePickerSelection" aria-live="polite"></output>
+            <button id="surfaceTexturePickerDone" type="button">Done</button>
+        </div>
+    </dialog>
+
+    <dialog id="mapBackgroundPicker" class="map-background-picker"
+        aria-labelledby="mapBackgroundPickerTitle">
+        <h2 id="mapBackgroundPickerTitle">Choose background</h2>
+        <div id="mapBackgroundPickerList" class="map-background-picker-list"></div>
+        <div class="map-background-picker-footer">
+            <button type="button" id="mapBackgroundPickerDone">Done</button>
+        </div>
+    </dialog>
+
+    <dialog id="imagePixelEditorDialog" class="pixel-image-editor-dialog"
+        aria-labelledby="pixelEditorTitle">
+        <div class="pixel-editor-window">
+            <header class="pixel-editor-header">
+                <h2 id="pixelEditorTitle" class="pixel-editor-title">Edit Image</h2>
+                <label id="pixelEditorImageNameLabel"
+                    class="pixel-editor-image-name" hidden>
+                    <input id="pixelEditorImageName" type="text"
+                        maxlength="128" aria-label="Image name" value="Untitled Image"
+                        title="Image name">
+                </label>
+                <div class="pixel-editor-history">
+                    <button id="pixelEditorUndo" type="button"
+                        title="Undo (Ctrl+Z)">↶ Undo</button>
+                    <button id="pixelEditorRedo" type="button"
+                        title="Redo (Ctrl+Shift+Z or Ctrl+Y)">↷ Redo</button>
+                </div>
+            </header>
+            <div class="pixel-editor-workspace">
+                <aside class="pixel-editor-tools" aria-label="Drawing tools">
+                    <button data-pixel-tool="select"
+                        title="Select (M); Ctrl adds, Shift extends; drag inside to move">
+                        <span class="icon tool select" aria-hidden="true"></span>
+                        Select</button>
+                    <button data-pixel-tool="lasso"
+                        title="Lasso (Q); drag or click points, Enter to close">
+                        <span class="pixel-editor-tool-symbol"
+                            aria-hidden="true">〰</span> Lasso</button>
+                    <button data-pixel-tool="brush"
+                        title="Brush (B); Shift-click for lines, Ctrl+Shift for 45°">
+                        <span class="icon tool brush" aria-hidden="true"></span>
+                        Brush</button>
+                    <button data-pixel-tool="eraser"
+                        title="Eraser (E); hardness, force and 45° Shift-lines">
+                        <span class="icon tool eraser" aria-hidden="true"></span>
+                        Eraser</button>
+                    <button data-pixel-tool="fill" title="Paint Bucket (G)">
+                        <span class="icon tool bucket" aria-hidden="true"></span>
+                        Paint Bucket</button>
+                    <button data-pixel-tool="eyedropper"
+                        title="Eyedropper (I); Alt-click with another tool">
+                        <span class="icon tool eyedropper" aria-hidden="true"></span>
+                        Eyedropper</button>
+                    <button data-pixel-tool="rectangle" title="Rectangle (R)">
+                        <span class="icon tool square" aria-hidden="true"></span>
+                        Rectangle</button>
+                    <button data-pixel-tool="ellipse" title="Ellipse (O)">
+                        <span class="icon tool circle" aria-hidden="true"></span>
+                        Ellipse</button>
+                </aside>
+                <div class="pixel-editor-center">
+                    <div class="pixel-editor-options">
+                        <div id="pixelEditorCanvasDimensions"
+                            class="pixel-editor-dimensions" hidden>
+                            <label>Width <input id="pixelEditorWidth"
+                                type="number" min="1" max="4096" step="1"
+                                value="32"></label>
+                            <label>Height <input id="pixelEditorHeight"
+                                type="number" min="1" max="4096" step="1"
+                                value="32"></label>
+                        </div>
+                        <div class="pixel-editor-color-stack"
+                            aria-label="Foreground and background colors">
+                            <label class="pixel-editor-swatch-background"
+                                title="Background color (right click)">
+                                <input id="pixelEditorBackgroundColor"
+                                    type="color" value="#ffffff"
+                                    aria-label="Background color">
+                            </label>
+                            <label class="pixel-editor-swatch-foreground"
+                                title="Foreground color (left click)">
+                                <input id="pixelEditorColor" type="color"
+                                    value="#292929" aria-label="Foreground color">
+                            </label>
+                            <button id="pixelEditorSwapColors" type="button"
+                                title="Swap colors (X)" aria-label="Swap colors">⇄</button>
+                            <details class="pixel-editor-alpha-menu">
+                                <summary title="Set color opacity (0–255)"
+                                    aria-label="Set foreground and background opacity">α</summary>
+                                <div class="pixel-editor-alpha-options">
+                                    <label>Foreground opacity
+                                        <input id="pixelEditorForegroundAlpha"
+                                            type="range" min="0" max="255"
+                                            value="255" aria-label="Foreground opacity">
+                                        <output id="pixelEditorForegroundAlphaValue">255</output>
+                                    </label>
+                                    <label>Background opacity
+                                        <input id="pixelEditorBackgroundAlpha"
+                                            type="range" min="0" max="255"
+                                            value="255" aria-label="Background opacity">
+                                        <output id="pixelEditorBackgroundAlphaValue">255</output>
+                                    </label>
+                                </div>
+                            </details>
+                        </div>
+                        <label>Size <input id="pixelEditorBrushSize" type="number"
+                            min="1" max="32" value="1"></label>
+                        <div id="pixelEditorBrushSettings"
+                            class="pixel-editor-brush-settings" hidden>
+                        <label id="pixelEditorHardnessControl" hidden>
+                            Hardness <input id="pixelEditorHardness"
+                                type="range" min="0" max="100" value="70">
+                        </label>
+                        <label id="pixelEditorForceControl" hidden>
+                            Force <input id="pixelEditorForce"
+                                type="range" min="0" max="100" value="100">
+                        </label>
+                        </div>
+                        <label id="pixelEditorEraserShapeControl" hidden>
+                            Eraser shape <select id="pixelEditorEraserShape">
+                                <option value="square">Square</option>
+                                <option value="circle">Circle</option>
+                            </select>
+                        </label>
+                        <label id="pixelEditorFilledControl" hidden>
+                            <input id="pixelEditorFilled" type="checkbox">
+                            Filled shapes</label>
+                        <label><input id="pixelEditorGrid" type="checkbox"
+                            checked> Grid</label>
+                        <div id="pixelEditorTransformActions"
+                            class="pixel-editor-transform-actions" hidden>
+                            <button data-pixel-transform="rotate-left"
+                                type="button" title="Rotate selection left 90°"
+                                aria-label="Rotate selection left 90°">↶</button>
+                            <button data-pixel-transform="rotate-right"
+                                type="button" title="Rotate selection right 90°"
+                                aria-label="Rotate selection right 90°">↷</button>
+                            <button data-pixel-transform="flip-horizontal"
+                                type="button" title="Flip selection horizontally"
+                                aria-label="Flip selection horizontally">⇋</button>
+                            <button data-pixel-transform="flip-vertical"
+                                type="button" title="Flip selection vertically"
+                                aria-label="Flip selection vertically">⇅</button>
+                        </div>
+                        <div class="pixel-editor-zoom">
+                            <button id="pixelEditorZoomOut" type="button"
+                                title="Zoom out">−</button>
+                            <output id="pixelEditorZoomValue">100%</output>
+                            <button id="pixelEditorZoomIn" type="button"
+                                title="Zoom in">+</button>
+                            <button id="pixelEditorZoomFit" type="button">Fit</button>
+                        </div>
+                    </div>
+                    <div class="pixel-editor-viewport">
+                        <div class="pixel-editor-stage">
+                            <canvas id="pixelEditorCanvas" tabindex="0"
+                                aria-label="Pixel editing canvas"></canvas>
+                            <canvas id="pixelEditorOverlay"
+                                aria-hidden="true"></canvas>
+                            <div id="pixelEditorPixelGrid"
+                                aria-hidden="true"></div>
+                            <div id="pixelEditorBrushCursor"
+                                aria-hidden="true" hidden></div>
+                            <div id="pixelEditorSelectionBounds"
+                                class="pixel-editor-selection-bounds" hidden>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="pixelEditorToolHint" class="pixel-editor-shortcuts"
+                        aria-live="polite"></p>
+                </div>
+                <aside class="pixel-editor-layer-sidebar">
+                    <h3>Layers</h3>
+                    <div id="pixelEditorLayers" class="pixel-editor-layers"
+                        aria-label="Image layers"></div>
+                    <div class="pixel-editor-layer-actions">
+                        <div class="pixel-editor-layer-action-row">
+                            <button id="pixelEditorAddLayer" type="button">Add</button>
+                            <button id="pixelEditorDuplicateLayer"
+                                type="button">Duplicate</button>
+                            <button id="pixelEditorDeleteLayer"
+                                type="button">Delete</button>
+                        </div>
+                        <div class="pixel-editor-layer-action-row">
+                            <button id="pixelEditorLayerUp" type="button"
+                                title="Bring layer forward">Bring Forward</button>
+                            <button id="pixelEditorLayerDown" type="button"
+                                title="Send layer backward">Send Backward</button>
+                        </div>
+                        <div class="pixel-editor-layer-action-row">
+                            <button id="pixelEditorMergeDown" type="button">
+                                Merge Down</button>
+                            <button id="pixelEditorFlatten" type="button">
+                                Flatten Image</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            <footer class="pixel-editor-footer">
+                <output id="pixelEditorCoordinates"
+                    aria-label="Cursor position and selection size"></output>
+                <output id="pixelEditorStatus" aria-live="polite"></output>
+                <button id="pixelEditorCancel" type="button">Discard / Close</button>
+                <button id="pixelEditorSave" type="button">Save Image</button>
+            </footer>
+        </div>
+    </dialog>
+
+    <script src="scripts/custom-elements/direction-dial.js"></script>
+    <script src="scripts/custom-elements/progress-bar.js"></script>
+    <script src="scripts/engine/Resources/ResourceAccounting.js"></script>
+    <script src="scripts/engine/Resources/RuntimeResourceManager.js"></script>
+    <script src="scripts/CorridorTagger.js"></script>
+    <script src="scripts/EntityMovementPlanner.js?v=mole-performance-restore-1"></script>
+    <script src="scripts/engine/Scripting/BAStard.js?v=trade-menu-1"></script>
+    <script src="scripts/GameSaveIndexedDBStorage.js?v=indexed-db-1"></script>
+    <script src="scripts/GameSaveRepository.js?v=indexed-db-1"></script>
+    <script src="scripts/engine/Scripting/ObjectScripts.js"></script>
+    <script src="scripts/engine/Perception/EnvironmentPerception.js"></script>
+    <script src="scripts/engine/Perception/SightPerceptionService.js?v=mole-performance-restore-1"></script>
+    <script src="scripts/engine/Perception/HearingPerceptionService.js"></script>
+    <script src="scripts/engine/Perception/SoundPropagationService.js"></script>
+    <script src="scripts/engine/Perception/SensoryEventTracker.js"></script>
+    <script src="scripts/engine/Persuasion/PersuasionEvaluator.js"></script>
+    <script src="scripts/engine/Entities/Party/PartyMemberVoice.js"></script>
+    <script src="scripts/ItemEffectService.js?v=item-policy-1"></script>
+    <script src="scripts/ItemUseCoordinator.js?v=item-policy-1"></script>
+    <script src="scripts/engine/Scripting/BAStardProgramCache.js?v=explicit-battles-1"></script>
+    <script src="scripts/Minimap.js?v=demo-refinements-3"></script>
+    <script src="scripts/Map.js?v=mole-performance-restore-1"></script>
+    <script src="scripts/MapCellMutationService.js?v=terrain-runtime-1"></script>
+    <script src="scripts/engine/Battle/BattleAccuracy.js"></script>
+    <script src="scripts/engine/StatusEffectDefinitions.js"></script>
+    <script src="scripts/engine/GameplayClock.js"></script>
+    <script src="scripts/engine/StatusEffectService.js"></script>
+    <script src="scripts/engine/Entities/Party/PartyMemberMoves.js"></script>
+    <script src="scripts/SpriteDefinitionSchema.js?v=shared-images-7"></script>
+    <script src="scripts/QuestDefinitionSchema.js"></script>
+    <script src="scripts/BattlePresentationSchema.js?v=sprite-effect-controls-1"></script>
+    <script src="scripts/ImageAssetSchema.js?v=world-overview-1"></script>
+    <script src="scripts/World.js?v=world-overview-1"></script>
+    <script src="scripts/sam.js"></script>
+    <script src="scripts/SpeechSynthesizer.js"></script>
+    <script src="scripts/TardQuestZipArchive.js?v=world-package-2"></script>
+    <script src="scripts/TardQuestAssetStore.js?v=world-package-2"></script>
+    <script src="scripts/TardQuestWorldPackage.js?v=shared-images-7"></script>
+    <script src="scripts/EditorPreviewProtocol.js?v=demo-refinements-3"></script>
+    <script src="scripts/editor/MapLayoutGenerator.js"></script>
+    <script src="scripts/editor/MapRegionMatcher.js"></script>
+    <script src="scripts/editor/TextureMixer.js"></script>
+    <script src="scripts/editor/SurfaceTransformRandomizer.js"></script>
+    <script src="scripts/editor/MapAppearanceGenerator.js"></script>
+    <script src="scripts/editor/WorldResourceAnalyzer.js"></script>
+    <script src="scripts/Tooltip.js"></script>
+    <script src="scripts/editor/Editor.js?v=test-footer-core-1"></script>
+    <script src="scripts/SceneRenderer.js?v=shared-images-7"></script>
+    <script src="scripts/editor/SpriteEffectPreview.js?v=battle-animation-preview-1"></script>
+    <script src="scripts/editor/SpriteEffectTimeline.js?v=battle-effect-timeline-1"></script>
+    <script src="scripts/editor/BattlePresentationPreview.js?v=battle-feedback-preview-1"></script>
+    <script src="scripts/editor/EditorBattlePresentations.js?v=battle-feedback-preview-1"></script>
+    <script src="scripts/editor/EditorTestPanel.js?v=test-footer-core-1"></script>
+    <script src="scripts/editor/EditorStatusEffects.js"></script>
+    <script src="scripts/editor/EditorMapGenerator.js"></script>
+    <script src="scripts/editor/BAStardCodeEditor.js?v=trade-menu-1"></script>
+    <script src="scripts/editor/BAStardScriptSectionWorkspace.js"></script>
+    <script src="scripts/editor/EditorEntityScripts.js?v=explicit-battles-1"></script>
+    <script src="scripts/editor/TextureRepository.js?v=image-pool-2"></script>
+    <script src="scripts/editor/StarterTextureGenerator.js?v=terrain-1"></script>
+    <script src="scripts/editor/StarterBackgroundPresets.js"></script>
+    <script src="scripts/editor/BackgroundRepository.js?v=shared-images-7b"></script>
+    <script src="scripts/editor/PortraitImageSource.js?v=shared-images-7"></script>
+    <script src="scripts/SpriteSheetExtraction.js?v=image-pool-3"></script>
+    <script src="scripts/editor/ImagePoolRepository.js?v=pixel-editor-9a"></script>
+    <script src="scripts/editor/PixelImageDocument.js?v=pixel-editor-clipboard-1"></script>
+    <script src="scripts/editor/PixelImageEditor.js?v=pixel-editor-clipboard-1"></script>
+    <script src="scripts/editor/ImagePoolSheetImport.js?v=shared-images-7"></script>
+    <script src="scripts/editor/SpriteEditorSupport.js?v=shared-images-7"></script>
+    <script src="scripts/editor/SpriteRendererPreview.js"></script>
+    <script src="scripts/SpriteFrameEditing.js?v=shared-images-5"></script>
+    <script src="scripts/SpriteImageExport.js?v=shared-images-6"></script>
+    <script src="scripts/editor/SpriteCompositionEditor.js?v=shared-images-7b"></script>
+    <script src="scripts/editor/SoundRepository.js"></script>
+
+    <script src="scripts/VideoFrameTimings.js?v=explicit-battles-1"></script>
+    <script
+        src="scripts/editor/ViewportOverlayRepository.js?v=overlay-layout-restored-1"
+    ></script>
+    <script src="scripts/MapMusicPlayer.js?v=explicit-battles-1"></script>
+    <script src="scripts/engine/Scripting/BAStardAudioAdapter.js"></script>
+    <script src="scripts/editor/EditorMusic.js"></script>
+    <script src="scripts/editor/EditorWorldFiles.js?v=world-overview-1"></script>
+    <script src="scripts/editor/EditorInformationArchitecture.js?v=test-footer-core-1"></script>
+    <script src="scripts/editor/EditorAssetWorkspace.js?v=shared-images-7"></script>
+    <script src="scripts/editor/EditorSpatialResources.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            Editor.initialize();
+            Editor.initializeAssetWorkspace();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1011 @@
+{
+  "sprites": {
+    "stupidDog": {
+      "type": "billboard",
+      "directional": false,
+      "worldWidth": 1,
+      "worldHeight": 1,
+      "depthOffset": 0,
+      "animations": {
+        "idle": {
+          "frameDurationMs": 100,
+          "loop": true
+        },
+        "hurt": {
+          "frameDurationMs": 100,
+          "loop": true
+        }
+      },
+      "lods": [
+        {
+          "frames": {
+            "idle": [
+              {
+                "imageId": "sprite-stupidDog-612x612-r0-v0"
+              }
+            ],
+            "hurt": [
+              {
+                "imageId": "sprite-stupidDog-612x612-r1-v0"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "stupidDog",
+      "name": "stupidDog",
+      "defaultAnimation": "idle"
+    },
+    "vampire": {
+      "type": "billboard",
+      "directional": false,
+      "worldWidth": 1,
+      "worldHeight": 1,
+      "depthOffset": 0,
+      "animations": {
+        "idle": {
+          "frameDurationMs": 100,
+          "loop": true
+        },
+        "hurt": {
+          "frameDurationMs": 100,
+          "loop": true
+        }
+      },
+      "lods": [
+        {
+          "frames": {
+            "idle": [
+              {
+                "imageId": "sprite-gayCocksuckingVampire-612x612-r0-v0"
+              }
+            ],
+            "hurt": [
+              {
+                "imageId": "sprite-gayCocksuckingVampire-612x612-r1-v0"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "vampire",
+      "name": "vampire",
+      "defaultAnimation": "idle"
+    },
+    "bouldingBall": {
+      "type": "billboard",
+      "directional": true,
+      "worldWidth": 1,
+      "worldHeight": 1,
+      "depthOffset": 0,
+      "animations": {
+        "idle": {
+          "frameDurationMs": 500,
+          "loop": true
+        }
+      },
+      "lods": [
+        {
+          "frames": {
+            "idle": [
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r0-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r1-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r2-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r3-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r4-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r5-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r6-v7"
+                  }
+                ]
+              },
+              {
+                "directions": [
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v0"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v1"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v2"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v3"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v4"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v5"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v6"
+                  },
+                  {
+                    "imageId": "sprite-bouldingBall-34x34-r7-v7"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "id": "bouldingBall",
+      "name": "bouldingBall",
+      "defaultAnimation": "idle"
+    },
+    "sigil": {
+      "type": "surface",
+      "plane": "floor",
+      "worldWidth": 1,
+      "worldHeight": 1,
+      "depthOffset": 0,
+      "animations": {
+        "idle": {
+          "frameDurationMs": 250,
+          "loop": true
+        }
+      },
+      "lods": [
+        {
+          "frames": {
+            "idle": [
+              {
+                "imageId": "sprite-sigil-20x20-r0-v0"
+              },
+              {
+                "imageId": "sprite-sigil-20x20-r1-v0"
+              },
+              {
+                "imageId": "sprite-sigil-20x20-r2-v0"
+              },
+              {
+                "imageId": "sprite-sigil-20x20-r3-v0"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "sigil",
+      "name": "sigil",
+      "directional": false,
+      "defaultAnimation": "idle"
+    }
+  },
+  "images": {
+    "sprite-bouldingBall-34x34-r0-v0": {
+      "id": "sprite-bouldingBall-34x34-r0-v0",
+      "name": "boulding-ball.png frame 1 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v0.png",
+      "byteSize": 312
+    },
+    "sprite-bouldingBall-34x34-r0-v1": {
+      "id": "sprite-bouldingBall-34x34-r0-v1",
+      "name": "boulding-ball.png frame 1 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v1.png",
+      "byteSize": 319
+    },
+    "sprite-bouldingBall-34x34-r0-v2": {
+      "id": "sprite-bouldingBall-34x34-r0-v2",
+      "name": "boulding-ball.png frame 1 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v2.png",
+      "byteSize": 306
+    },
+    "sprite-bouldingBall-34x34-r0-v3": {
+      "id": "sprite-bouldingBall-34x34-r0-v3",
+      "name": "boulding-ball.png frame 1 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v3.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r0-v4": {
+      "id": "sprite-bouldingBall-34x34-r0-v4",
+      "name": "boulding-ball.png frame 1 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r0-v5": {
+      "id": "sprite-bouldingBall-34x34-r0-v5",
+      "name": "boulding-ball.png frame 1 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v5.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r0-v6": {
+      "id": "sprite-bouldingBall-34x34-r0-v6",
+      "name": "boulding-ball.png frame 1 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v6.png",
+      "byteSize": 305
+    },
+    "sprite-bouldingBall-34x34-r0-v7": {
+      "id": "sprite-bouldingBall-34x34-r0-v7",
+      "name": "boulding-ball.png frame 1 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r0-v7.png",
+      "byteSize": 323
+    },
+    "sprite-bouldingBall-34x34-r1-v0": {
+      "id": "sprite-bouldingBall-34x34-r1-v0",
+      "name": "boulding-ball.png frame 2 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v0.png",
+      "byteSize": 326
+    },
+    "sprite-bouldingBall-34x34-r1-v1": {
+      "id": "sprite-bouldingBall-34x34-r1-v1",
+      "name": "boulding-ball.png frame 2 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v1.png",
+      "byteSize": 315
+    },
+    "sprite-bouldingBall-34x34-r1-v2": {
+      "id": "sprite-bouldingBall-34x34-r1-v2",
+      "name": "boulding-ball.png frame 2 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v2.png",
+      "byteSize": 323
+    },
+    "sprite-bouldingBall-34x34-r1-v3": {
+      "id": "sprite-bouldingBall-34x34-r1-v3",
+      "name": "boulding-ball.png frame 2 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v3.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r1-v4": {
+      "id": "sprite-bouldingBall-34x34-r1-v4",
+      "name": "boulding-ball.png frame 2 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r1-v5": {
+      "id": "sprite-bouldingBall-34x34-r1-v5",
+      "name": "boulding-ball.png frame 2 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v5.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r1-v6": {
+      "id": "sprite-bouldingBall-34x34-r1-v6",
+      "name": "boulding-ball.png frame 2 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v6.png",
+      "byteSize": 324
+    },
+    "sprite-bouldingBall-34x34-r1-v7": {
+      "id": "sprite-bouldingBall-34x34-r1-v7",
+      "name": "boulding-ball.png frame 2 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r1-v7.png",
+      "byteSize": 317
+    },
+    "sprite-bouldingBall-34x34-r2-v0": {
+      "id": "sprite-bouldingBall-34x34-r2-v0",
+      "name": "boulding-ball.png frame 3 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v0.png",
+      "byteSize": 295
+    },
+    "sprite-bouldingBall-34x34-r2-v1": {
+      "id": "sprite-bouldingBall-34x34-r2-v1",
+      "name": "boulding-ball.png frame 3 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v1.png",
+      "byteSize": 295
+    },
+    "sprite-bouldingBall-34x34-r2-v2": {
+      "id": "sprite-bouldingBall-34x34-r2-v2",
+      "name": "boulding-ball.png frame 3 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v2.png",
+      "byteSize": 307
+    },
+    "sprite-bouldingBall-34x34-r2-v3": {
+      "id": "sprite-bouldingBall-34x34-r2-v3",
+      "name": "boulding-ball.png frame 3 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v3.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r2-v4": {
+      "id": "sprite-bouldingBall-34x34-r2-v4",
+      "name": "boulding-ball.png frame 3 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r2-v5": {
+      "id": "sprite-bouldingBall-34x34-r2-v5",
+      "name": "boulding-ball.png frame 3 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v5.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r2-v6": {
+      "id": "sprite-bouldingBall-34x34-r2-v6",
+      "name": "boulding-ball.png frame 3 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v6.png",
+      "byteSize": 308
+    },
+    "sprite-bouldingBall-34x34-r2-v7": {
+      "id": "sprite-bouldingBall-34x34-r2-v7",
+      "name": "boulding-ball.png frame 3 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r2-v7.png",
+      "byteSize": 295
+    },
+    "sprite-bouldingBall-34x34-r3-v0": {
+      "id": "sprite-bouldingBall-34x34-r3-v0",
+      "name": "boulding-ball.png frame 4 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v0.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r3-v1": {
+      "id": "sprite-bouldingBall-34x34-r3-v1",
+      "name": "boulding-ball.png frame 4 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v1.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r3-v2": {
+      "id": "sprite-bouldingBall-34x34-r3-v2",
+      "name": "boulding-ball.png frame 4 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v2.png",
+      "byteSize": 322
+    },
+    "sprite-bouldingBall-34x34-r3-v3": {
+      "id": "sprite-bouldingBall-34x34-r3-v3",
+      "name": "boulding-ball.png frame 4 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v3.png",
+      "byteSize": 298
+    },
+    "sprite-bouldingBall-34x34-r3-v4": {
+      "id": "sprite-bouldingBall-34x34-r3-v4",
+      "name": "boulding-ball.png frame 4 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r3-v5": {
+      "id": "sprite-bouldingBall-34x34-r3-v5",
+      "name": "boulding-ball.png frame 4 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v5.png",
+      "byteSize": 299
+    },
+    "sprite-bouldingBall-34x34-r3-v6": {
+      "id": "sprite-bouldingBall-34x34-r3-v6",
+      "name": "boulding-ball.png frame 4 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v6.png",
+      "byteSize": 322
+    },
+    "sprite-bouldingBall-34x34-r3-v7": {
+      "id": "sprite-bouldingBall-34x34-r3-v7",
+      "name": "boulding-ball.png frame 4 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r3-v7.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r4-v0": {
+      "id": "sprite-bouldingBall-34x34-r4-v0",
+      "name": "boulding-ball.png frame 5 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v0.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r4-v1": {
+      "id": "sprite-bouldingBall-34x34-r4-v1",
+      "name": "boulding-ball.png frame 5 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v1.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r4-v2": {
+      "id": "sprite-bouldingBall-34x34-r4-v2",
+      "name": "boulding-ball.png frame 5 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v2.png",
+      "byteSize": 310
+    },
+    "sprite-bouldingBall-34x34-r4-v3": {
+      "id": "sprite-bouldingBall-34x34-r4-v3",
+      "name": "boulding-ball.png frame 5 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v3.png",
+      "byteSize": 309
+    },
+    "sprite-bouldingBall-34x34-r4-v4": {
+      "id": "sprite-bouldingBall-34x34-r4-v4",
+      "name": "boulding-ball.png frame 5 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r4-v5": {
+      "id": "sprite-bouldingBall-34x34-r4-v5",
+      "name": "boulding-ball.png frame 5 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v5.png",
+      "byteSize": 308
+    },
+    "sprite-bouldingBall-34x34-r4-v6": {
+      "id": "sprite-bouldingBall-34x34-r4-v6",
+      "name": "boulding-ball.png frame 5 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v6.png",
+      "byteSize": 305
+    },
+    "sprite-bouldingBall-34x34-r4-v7": {
+      "id": "sprite-bouldingBall-34x34-r4-v7",
+      "name": "boulding-ball.png frame 5 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r4-v7.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r5-v0": {
+      "id": "sprite-bouldingBall-34x34-r5-v0",
+      "name": "boulding-ball.png frame 6 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v0.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r5-v1": {
+      "id": "sprite-bouldingBall-34x34-r5-v1",
+      "name": "boulding-ball.png frame 6 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v1.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r5-v2": {
+      "id": "sprite-bouldingBall-34x34-r5-v2",
+      "name": "boulding-ball.png frame 6 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v2.png",
+      "byteSize": 327
+    },
+    "sprite-bouldingBall-34x34-r5-v3": {
+      "id": "sprite-bouldingBall-34x34-r5-v3",
+      "name": "boulding-ball.png frame 6 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v3.png",
+      "byteSize": 320
+    },
+    "sprite-bouldingBall-34x34-r5-v4": {
+      "id": "sprite-bouldingBall-34x34-r5-v4",
+      "name": "boulding-ball.png frame 6 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r5-v5": {
+      "id": "sprite-bouldingBall-34x34-r5-v5",
+      "name": "boulding-ball.png frame 6 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v5.png",
+      "byteSize": 323
+    },
+    "sprite-bouldingBall-34x34-r5-v6": {
+      "id": "sprite-bouldingBall-34x34-r5-v6",
+      "name": "boulding-ball.png frame 6 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v6.png",
+      "byteSize": 324
+    },
+    "sprite-bouldingBall-34x34-r5-v7": {
+      "id": "sprite-bouldingBall-34x34-r5-v7",
+      "name": "boulding-ball.png frame 6 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r5-v7.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r6-v0": {
+      "id": "sprite-bouldingBall-34x34-r6-v0",
+      "name": "boulding-ball.png frame 7 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v0.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r6-v1": {
+      "id": "sprite-bouldingBall-34x34-r6-v1",
+      "name": "boulding-ball.png frame 7 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v1.png",
+      "byteSize": 305
+    },
+    "sprite-bouldingBall-34x34-r6-v2": {
+      "id": "sprite-bouldingBall-34x34-r6-v2",
+      "name": "boulding-ball.png frame 7 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v2.png",
+      "byteSize": 304
+    },
+    "sprite-bouldingBall-34x34-r6-v3": {
+      "id": "sprite-bouldingBall-34x34-r6-v3",
+      "name": "boulding-ball.png frame 7 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v3.png",
+      "byteSize": 303
+    },
+    "sprite-bouldingBall-34x34-r6-v4": {
+      "id": "sprite-bouldingBall-34x34-r6-v4",
+      "name": "boulding-ball.png frame 7 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r6-v5": {
+      "id": "sprite-bouldingBall-34x34-r6-v5",
+      "name": "boulding-ball.png frame 7 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v5.png",
+      "byteSize": 302
+    },
+    "sprite-bouldingBall-34x34-r6-v6": {
+      "id": "sprite-bouldingBall-34x34-r6-v6",
+      "name": "boulding-ball.png frame 7 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v6.png",
+      "byteSize": 301
+    },
+    "sprite-bouldingBall-34x34-r6-v7": {
+      "id": "sprite-bouldingBall-34x34-r6-v7",
+      "name": "boulding-ball.png frame 7 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r6-v7.png",
+      "byteSize": 306
+    },
+    "sprite-bouldingBall-34x34-r7-v0": {
+      "id": "sprite-bouldingBall-34x34-r7-v0",
+      "name": "boulding-ball.png frame 8 view 1",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v0.png",
+      "byteSize": 298
+    },
+    "sprite-bouldingBall-34x34-r7-v1": {
+      "id": "sprite-bouldingBall-34x34-r7-v1",
+      "name": "boulding-ball.png frame 8 view 2",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v1.png",
+      "byteSize": 307
+    },
+    "sprite-bouldingBall-34x34-r7-v2": {
+      "id": "sprite-bouldingBall-34x34-r7-v2",
+      "name": "boulding-ball.png frame 8 view 3",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v2.png",
+      "byteSize": 316
+    },
+    "sprite-bouldingBall-34x34-r7-v3": {
+      "id": "sprite-bouldingBall-34x34-r7-v3",
+      "name": "boulding-ball.png frame 8 view 4",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v3.png",
+      "byteSize": 296
+    },
+    "sprite-bouldingBall-34x34-r7-v4": {
+      "id": "sprite-bouldingBall-34x34-r7-v4",
+      "name": "boulding-ball.png frame 8 view 5",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v4.png",
+      "byteSize": 291
+    },
+    "sprite-bouldingBall-34x34-r7-v5": {
+      "id": "sprite-bouldingBall-34x34-r7-v5",
+      "name": "boulding-ball.png frame 8 view 6",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v5.png",
+      "byteSize": 292
+    },
+    "sprite-bouldingBall-34x34-r7-v6": {
+      "id": "sprite-bouldingBall-34x34-r7-v6",
+      "name": "boulding-ball.png frame 8 view 7",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v6.png",
+      "byteSize": 318
+    },
+    "sprite-bouldingBall-34x34-r7-v7": {
+      "id": "sprite-bouldingBall-34x34-r7-v7",
+      "name": "boulding-ball.png frame 8 view 8",
+      "width": 34,
+      "height": 34,
+      "mimeType": "image/png",
+      "sourceName": "sprite-bouldingBall-34x34-r7-v7.png",
+      "byteSize": 303
+    },
+    "sprite-gayCocksuckingVampire-612x612-r0-v0": {
+      "id": "sprite-gayCocksuckingVampire-612x612-r0-v0",
+      "name": "vampire.png frame 1",
+      "width": 612,
+      "height": 612,
+      "mimeType": "image/png",
+      "sourceName": "sprite-gayCocksuckingVampire-612x612-r0-v0.png",
+      "byteSize": 7960
+    },
+    "sprite-gayCocksuckingVampire-612x612-r1-v0": {
+      "id": "sprite-gayCocksuckingVampire-612x612-r1-v0",
+      "name": "vampire.png frame 2",
+      "width": 612,
+      "height": 612,
+      "mimeType": "image/png",
+      "sourceName": "sprite-gayCocksuckingVampire-612x612-r1-v0.png",
+      "byteSize": 7632
+    },
+    "sprite-sigil-20x20-r0-v0": {
+      "id": "sprite-sigil-20x20-r0-v0",
+      "name": "sigil.png frame 1",
+      "width": 20,
+      "height": 20,
+      "mimeType": "image/png",
+      "sourceName": "sprite-sigil-20x20-r0-v0.png",
+      "byteSize": 653
+    },
+    "sprite-sigil-20x20-r1-v0": {
+      "id": "sprite-sigil-20x20-r1-v0",
+      "name": "sigil.png frame 2",
+      "width": 20,
+      "height": 20,
+      "mimeType": "image/png",
+      "sourceName": "sprite-sigil-20x20-r1-v0.png",
+      "byteSize": 833
+    },
+    "sprite-sigil-20x20-r2-v0": {
+      "id": "sprite-sigil-20x20-r2-v0",
+      "name": "sigil.png frame 3",
+      "width": 20,
+      "height": 20,
+      "mimeType": "image/png",
+      "sourceName": "sprite-sigil-20x20-r2-v0.png",
+      "byteSize": 859
+    },
+    "sprite-sigil-20x20-r3-v0": {
+      "id": "sprite-sigil-20x20-r3-v0",
+      "name": "sigil.png frame 4",
+      "width": 20,
+      "height": 20,
+      "mimeType": "image/png",
+      "sourceName": "sprite-sigil-20x20-r3-v0.png",
+      "byteSize": 831
+    },
+    "sprite-stupidDog-612x612-r0-v0": {
+      "id": "sprite-stupidDog-612x612-r0-v0",
+      "name": "stupidDog.png frame 1",
+      "width": 612,
+      "height": 612,
+      "mimeType": "image/png",
+      "sourceName": "sprite-stupidDog-612x612-r0-v0.png",
+      "byteSize": 2539
+    },
+    "sprite-stupidDog-612x612-r1-v0": {
+      "id": "sprite-stupidDog-612x612-r1-v0",
+      "name": "stupidDog.png frame 2",
+      "width": 612,
+      "height": 612,
+      "mimeType": "image/png",
+      "sourceName": "sprite-stupidDog-612x612-r1-v0.png",
+      "byteSize": 3135
+    }
+  }
+}

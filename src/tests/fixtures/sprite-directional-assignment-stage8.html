@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Directional Sprite assignment regression</title>
+</head>
+<body>
+    <output id="result">RUNNING</output>
+    <div id="workspace"></div>
+    <script src="../../scripts/SpriteFrameEditing.js"></script>
+    <script>
+        "use strict";
+        const images = [
+            "near-0", "near-1", "near-2", "far-0", "far-1",
+            "far-2", "replacement-a", "replacement-b",
+            "replacement-c", "replacement-d",
+        ].map(id => ({
+            id, name: id, src: "data:image/gif;base64,R0lGODlhAQABAAD/" +
+                "/wAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+            width: 1, height: 1,
+        }));
+        const imageMap = new Map(images.map(image => [image.id, image]));
+        const frame = (prefix, index) => ({
+            directions: Array.from({ length: 8 }, (_, directionIndex) => ({
+                imageId: `${prefix}-${index}`,
+            })),
+        });
+        const source = {
+            id: "demo", directional: true, defaultAnimation: "idle",
+            animations: { idle: { frameDurationMs: 100, loop: true } },
+            lods: [
+                { frames: { idle: [frame("near", 0), frame("near", 1)] } },
+                { frames: { idle: [frame("far", 0), frame("far", 1)] } },
+            ],
+        };
+        const calls = [];
+        const Editor = window.Editor = {
+            world: {
+                getImageDefinitions: () => images,
+                getImageDefinition: id => imageMap.get(id),
+                getImageUsages: () => [],
+                getSpriteDefinition: id => id === "demo" ? source : null,
+            },
+            spriteDrafts: new Map(),
+            spritePreviewView: {
+                setAnimation: value => calls.push(["animation", value]),
+                setFacing: value => calls.push(["facing", value]),
+            },
+            spriteButton(label, action) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = label;
+                button.onclick = action;
+                return button;
+            },
+            saveDefinitionChange(definition, change) {
+                const next = structuredClone(
+                    this.spriteDrafts.get(definition.id) ?? source);
+                change(next);
+                this.spriteDrafts.set(definition.id, next);
+            },
+        };
+    </script>
+    <script src="../../scripts/editor/SpriteCompositionEditor.js"></script>
+    <script>
+        "use strict";
+        const result = document.getElementById("result");
+        try {
+            const assert = (condition, message) => {
+                if (!condition) {
+                    throw new Error(message);
+                }
+            };
+            const state = {
+                id: "demo", sprite: source,
+                inspector: document.getElementById("workspace"),
+            };
+            Editor.spriteDirectionalActiveTarget = {
+                spriteId: "demo", lodIndex: 0,
+                animationName: "idle", frameIndex: 0,
+                directionIndex: 0,
+            };
+            const library = document.createElement("fieldset");
+            Editor.appendSpriteImageLibrary(library, state, source);
+            state.inspector.append(library);
+            const nearGroup = document.createElement("fieldset");
+            const nearEditor = Editor.renderDirectionalSpriteFrameEditor(
+                state, source, 0, "idle", 1,
+                source.lods[0].frames.idle[1]);
+            nearGroup.append(nearEditor);
+            // Attach the formerly dangerous parent handler deliberately.
+            Editor.spriteFrameDropTarget(nearGroup, state, "idle", 2, 0);
+            state.inspector.append(nearGroup);
+            const farGroup = document.createElement("fieldset");
+            const farEditor = Editor.renderDirectionalSpriteFrameEditor(
+                state, source, 1, "idle", 0,
+                source.lods[1].frames.idle[0]);
+            farGroup.append(farEditor);
+            state.inspector.append(farGroup);
+            const initial = structuredClone(source);
+            const west = nearEditor.querySelector('[data-direction="west"]');
+            west.click();
+            assert(Editor.spriteDirectionalActiveTarget.frameIndex === 1,
+                "Click did not choose frame 2");
+            assert(Editor.spriteDirectionalActiveTarget.directionIndex === 6,
+                "West did not choose the right direction index");
+            assert(calls.some(([kind, value]) =>
+                kind === "facing" && value === 6),
+                "Preview did not switch to West");
+            assert(state.libraryTargetLabel.textContent.includes("Frame 2"),
+                "Library did not show targeted frame");
+            const libraryCurrent = () => Array.from(
+                library.querySelectorAll(
+                    '.sprite-image-library-item.is-current-assignment'));
+            assert(libraryCurrent().length === 1 &&
+                libraryCurrent()[0].dataset.imageId === "near-1",
+                "Selected West Image was not highlighted in the library");
+            assert(libraryCurrent()[0].getAttribute("aria-current") ===
+                "true", "Current Image has no accessible marker");
+            assert(libraryCurrent()[0].querySelector(
+                ".sprite-image-library-current").hidden === false,
+                "Current Image does not have a visible label");
+            const highlighted = () =>
+                state.inspector.querySelectorAll(
+                    '.sprite-direction-slot[data-selected="true"]');
+            assert(highlighted().length === 1,
+                "Multiple directional slots are highlighted");
+            assert(highlighted()[0] === west,
+                "The selected direction is not West");
+            const libraryImage = Array.from(
+                library.querySelectorAll(".sprite-image-library-item"))
+                .find(tile => tile.dataset.imageId === "replacement-a");
+            libraryImage.click();
+            let saved = Editor.spriteDrafts.get("demo");
+            assert(saved.lods[0].frames.idle.length === 2,
+                "Library click unexpectedly appended a frame");
+            assert(saved.lods[0].frames.idle[1].directions[6].imageId ===
+                "replacement-a", "Library click missed the selected view");
+            assert(saved.lods[0].frames.idle[1].directions[1].imageId ===
+                "near-1", "Library click changed the adjacent view");
+            assert(JSON.stringify(saved.lods[1]) ===
+                JSON.stringify(initial.lods[1]),
+                "Library click altered a different LOD");
+            assert(JSON.stringify(saved.lods[0].frames.idle[0]) ===
+                JSON.stringify(initial.lods[0].frames.idle[0]),
+                "Library click altered a different frame");
+
+            const east = nearEditor.querySelector('[data-direction="east"]');
+            const dropEvent = new Event("drop", {
+                bubbles: true, cancelable: true,
+            });
+            const transfer = {
+                types: ["application/x-tardquest-image"],
+                getData: kind => kind === "application/x-tardquest-image"
+                    ? "replacement-b" : "",
+            };
+            Object.defineProperty(dropEvent, "dataTransfer", {
+                value: transfer,
+            });
+            east.dispatchEvent(dropEvent);
+            saved = Editor.spriteDrafts.get("demo");
+            assert(saved.lods[0].frames.idle.length === 2,
+                "Directional drop bubbled into the append-frame handler");
+            assert(saved.lods[0].frames.idle[1].directions[2].imageId ===
+                "replacement-b", "Drop missed East");
+            assert(saved.lods[0].frames.idle[1].directions[6].imageId ===
+                "replacement-a", "Drop unexpectedly changed West");
+            assert(saved.lods[1].frames.idle.length === 2,
+                "Directional drop appended another LOD frame");
+
+            const farSouth = farEditor.querySelector(
+                '[data-direction="south"]');
+            farSouth.click();
+            assert(libraryCurrent().length === 1 &&
+                libraryCurrent()[0].dataset.imageId === "far-0",
+                "Switching frames did not move the library highlight");
+            assert(highlighted().length === 1 &&
+                highlighted()[0] === farSouth,
+                "Previous frame kept its directional selection");
+            const farPicker = farEditor.querySelector(
+                ".sprite-directional-picker-host .sprite-image-picker");
+            const selects = farPicker.querySelectorAll("select");
+            const options = selects[selects.length - 1];
+            options.value = "replacement-c";
+            options.dispatchEvent(new Event("change", { bubbles: true }));
+            saved = Editor.spriteDrafts.get("demo");
+            assert(saved.lods[1].frames.idle[0].directions[0].imageId ===
+                "replacement-c", "Picker did not edit far South");
+            assert(saved.lods[1].frames.idle[0].directions[1].imageId ===
+                "far-0", "Picker changed another far direction");
+            assert(saved.lods[0].frames.idle[1].directions[6].imageId ===
+                "replacement-a", "Picker lost earlier near edits");
+            assert(saved.lods[0].frames.idle.length === 2,
+                "Picker changed animation length");
+            // Exercise the real frame header controls in a complete
+            // workspace without invoking the iframe preview.
+            source.name = "Directional Test Sprite";
+            source.worldWidth = 1;
+            source.worldHeight = 1;
+            source.depthOffset = 0;
+            Editor.clearDefinitionPreviews = () => {};
+            Editor.world.getSpriteDefinitionErrors = () => [];
+            Editor.createDefinitionControl = (label, input) => {
+                const row = document.createElement("label");
+                row.textContent = label;
+                row.append(input);
+                return row;
+            };
+            Editor.appendSpriteExport = () => {};
+            Editor.appendSpriteRendererPreview = () => {
+                Editor.spritePreviewView = {
+                    setAnimation: value => calls.push(["animation", value]),
+                    setFacing: value => calls.push(["facing", value]),
+                };
+            };
+            const fullHost = document.createElement("div");
+            document.body.append(fullHost);
+            Editor.renderSpriteWorkspace(fullHost, source);
+            const rows = fullHost.querySelectorAll(
+                '.sprite-image-frame-row');
+            assert(rows.length === 4, "Expected two frames in each LOD");
+            const header = rows[0].querySelector('.sprite-frame-toggle');
+            const body = rows[0].querySelector('.sprite-frame-body');
+            assert(header.getAttribute("aria-expanded") === "true",
+                "The first frame should initially be expanded");
+            header.click();
+            assert(body.hidden, "The frame title did not collapse the body");
+            assert(header.getAttribute("aria-expanded") === "false",
+                "Collapse did not update aria-expanded");
+            assert(Editor.spriteDirectionalActiveTarget === null,
+                "Collapsing the active frame kept its hidden selection");
+            assert(!fullHost.querySelector(
+                ".sprite-image-library-item.is-current-assignment"),
+                "Collapsing the active frame kept the library highlight");
+            assert(Array.from(fullHost.querySelectorAll(
+                '.sprite-image-library-item')).every(tile =>
+                    tile.disabled),
+                "Image Library stayed active without a selected frame");
+            header.click();
+            assert(!body.hidden, "The frame title did not reopen the body");
+            const secondWest = rows[1].querySelector(
+                '[data-direction="west"]');
+            secondWest.click();
+            const fullSelected = () => fullHost.querySelectorAll(
+                '.sprite-direction-slot[data-selected="true"]');
+            assert(fullSelected().length === 1 &&
+                fullSelected()[0] === secondWest,
+                "Selecting another frame retained multiple highlights");
+            const secondHeader = rows[1].querySelector(
+                '.sprite-frame-toggle');
+            secondHeader.click();
+            assert(fullSelected().length === 0,
+                "Collapsing a selected frame kept its highlight");
+            assert(Array.from(fullHost.querySelectorAll(
+                '.sprite-image-library-item')).every(tile =>
+                    tile.disabled),
+                "Collapsing a selected frame left the library editable");
+            result.textContent = "PASS: directional assignment, single " +
+                "selection, collapse, and isolated replacement";
+            result.dataset.success = "true";
+        } catch (error) {
+            result.textContent = `FAIL: ${error.message}`;
+            result.dataset.success = "false";
+        }
+    </script>
+</body>
+</html>

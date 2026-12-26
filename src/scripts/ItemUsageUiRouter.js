@@ -17,7 +17,8 @@ const ItemUsageUiRouter = {
             if (BattleSystem.isActive) {
                 // We can't check if the item was used successfully since this
                 // just queues the item's use for the battle's action phase
-                BattleSystem.useItem(actor, itemId, target, context);
+                itemUsedSuccessfully = BattleSystem.useItem(
+                    actor, itemId, target, context);
             } else {
                 itemUsedSuccessfully =
                     await actor.useItem(itemId, target, context);
@@ -31,12 +32,20 @@ const ItemUsageUiRouter = {
             menu.focus();
         };
 
-        console.log(
-            "🎒 Using item",
-            { itemId, actor, path: item.usage.uiRoute?.path || null }
-        );
+        const policy = ItemUseCoordinator.normalizePolicy(item);
+        const context = {
+            name: BattleSystem.isActive ? "battle" : "exploration",
+        };
+        let routePath = item.usage.uiRoute?.path ?? null;
+        if (policy.target.kind === "member") {
+            routePath = policy.target.allegiance === "enemy"
+                ? BattleSystem.isActive ? "enemyPartyPicker" : null
+                : "playerPartyPicker";
+        }
 
-        switch (item.usage.uiRoute?.path) {
+        console.log("🎒 Using item", { itemId, actor, path: routePath });
+
+        switch (routePath) {
             case "inputBox":
                 GameControl.openPlayerTextInputBox(
                     playerMessage => usageFunction(
@@ -51,12 +60,19 @@ const ItemUsageUiRouter = {
                 break;
 
             case "playerPartyPicker":
-                const canOpenPartyPicker = Boolean(document.querySelector(
-                    "#playerParty .party-members [data-party-member-id]" +
-                    ":not(.dead):not(.placeholder)"
-                ));
+                const eligibleTargets = ItemUseCoordinator.eligibleTargets(
+                    item,
+                    actor,
+                    actor.parent?.party,
+                    context,
+                    itemId
+                );
+                const canOpenPartyPicker = eligibleTargets.length > 0;
 
                 if (! canOpenPartyPicker) {
+                    if (! policy.target.required && ! BattleSystem.isActive) {
+                        usageFunction(itemId, actor, null, {});
+                    }
                     break;
                 }
 
@@ -64,7 +80,29 @@ const ItemUsageUiRouter = {
                 GameControl.CursorUi.initialize("player party", true);
                 GameControl.showPlayerPartySection(selectedTarget =>
                     usageFunction(itemId, actor, selectedTarget, {}),
-                    true
+                    true,
+                    eligibleTargets
+                );
+                break;
+
+            case "enemyPartyPicker":
+                const eligibleEnemies = ItemUseCoordinator.eligibleTargets(
+                    item,
+                    actor,
+                    BattleSystem.enemyEntity?.party,
+                    context,
+                    itemId
+                );
+                if (eligibleEnemies.length === 0) {
+                    break;
+                }
+
+                menu.blur();
+                GameControl.CursorUi.initialize("enemy party", true);
+                GameControl.showEnemyPartySection(selectedTarget =>
+                    usageFunction(itemId, actor, selectedTarget, {}),
+                    true,
+                    eligibleEnemies
                 );
                 break;
 

@@ -1,5 +1,5 @@
 // Definitions for all rings in the game
-const RINGS = Object.freeze({
+let RINGS = Object.freeze({
     // Persuasion boosters
     ringOfSexyUnderwear: {
         article: "a",
@@ -13,8 +13,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 60,
-        merchantStockChance: 0.5,
-        chestDrop: true,
         weight: 1,
     },
 
@@ -30,8 +28,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 100,
-        merchantStockChance: 0.3,
-        chestDrop: true,
         weight: 1,
     },
 
@@ -48,8 +44,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 60,
-        merchantStockChance: 0.5,
-        chestDrop: true,
         weight: 1,
     },
     ringBloodstream: {
@@ -63,8 +57,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 100,
-        merchantStockChance: 0.3,
-        chestDrop: true,
         weight: 1,
     },
 
@@ -81,8 +73,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 60,
-        merchantStockChance: 0.4,
-        chestDrop: true,
         weight: 1,
     },
     ringPectoralPiercing: {
@@ -96,8 +86,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 100,
-        merchantStockChance: 0.3,
-        chestDrop: true,
         weight: 1,
     },
 
@@ -115,8 +103,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 60,
-        merchantStockChance: 0.4,
-        chestDrop: true,
         weight: 1,
     },
     ringCrack: {
@@ -130,8 +116,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 100,
-        merchantStockChance: 0.3,
-        chestDrop: true,
         weight: 1,
     },
 
@@ -147,8 +131,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 150,
-        merchantStockChance: 0.1,
-        chestDrop: true,
         weight: 1,
     },
     ringEscobar: {
@@ -163,8 +145,6 @@ const RINGS = Object.freeze({
         },
         coreTraitModifiers: {},
         price: 200,
-        merchantStockChance: 0.07,
-        chestDrop: true,
         weight: 1,
     },
 
@@ -182,22 +162,18 @@ const RINGS = Object.freeze({
             sightSensitivity: 2,
         },
         price: 180,
-        merchantStockChance: 0.2,
-        chestDrop: false,
         weight: 2,
     },
     ringOfStinky: {
         article: "a",
         name: "RING OF STINKY",
         description:
-            "A ring so stinky, SO putrid, that even monsters will reconsider " +
-            "confronting you. Causes enemies to move away from you more often.",
+            "A ring so putrid that it surrounds its wearer with a visible " +
+            "stink cloud.",
         coreStatRequirements: {},
         coreStatModifiers: {},
         coreTraitModifiers: {},
         price: 200,
-        merchantStockChance: 0.2,
-        chestDrop: false,
         weight: 2,
         environmentDynamics: [{
             fog: {
@@ -230,15 +206,13 @@ const RINGS = Object.freeze({
         name: "RING OF AMPLIFIED AUDIO",
         description:
             "A ring with a tiny, yet deceptively loud megaphone. Miniphone? " +
-            "idk. Grants an additional persuasion attempt in battles.",
+            "idk. Improves persuasion.",
         coreStatRequirements: {},
         coreStatModifiers: {
             persuasion: 10,
         },
         coreTraitModifiers: {},
         price: 130,
-        merchantStockChance: 0.2,
-        chestDrop: false,
         weight: 2,
     },
 });

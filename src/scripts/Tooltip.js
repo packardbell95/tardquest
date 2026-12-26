@@ -100,18 +100,39 @@ const Tooltip = {
         }
 
         $element.dataset.tooltipid = `tq_tooltip_${crypto.randomUUID()}`;
-        $element.addEventListener(
-            "mouseenter",
-            e => Tooltip._show(e?.target)
-        );
+        $element.addEventListener("mouseenter", e => {
+            Tooltip._dismissedTooltipIds.delete(
+                e.currentTarget.dataset.tooltipid
+            );
+            Tooltip._show(e.currentTarget);
+        });
         $element.addEventListener(
             "click",
-            e => Tooltip._checkInteraction(e?.target)
+            e => Tooltip._checkInteraction(e.currentTarget)
         );
         $element.addEventListener(
             "mouseleave",
-            e => Tooltip._hide(e?.target)
+            e => Tooltip._hide(e.currentTarget)
         );
+        $element.addEventListener("focusin", e => {
+            if (Tooltip._suppressRestoredFocus) {
+                return;
+            }
+            Tooltip._dismissedTooltipIds.delete(
+                e.currentTarget.dataset.tooltipid
+            );
+            Tooltip._show(e.currentTarget);
+        });
+        $element.addEventListener("focusout", e => {
+            const $target = e.currentTarget;
+            queueMicrotask(() => Tooltip._hide($target));
+        });
+        $element.addEventListener("keydown", e => {
+            if (e.key !== "Escape") {
+                return;
+            }
+            Tooltip.dismiss(e.currentTarget);
+        });
 
         Tooltip._uiActiveState.set(
             $element,
@@ -164,10 +185,39 @@ const Tooltip = {
         }
     },
 
+    /**
+     * Dismiss one trigger's tooltip, or every open tooltip when omitted.
+     * A focused or hovered trigger stays dismissed until it is left and
+     * activated again.
+     */
+    dismiss: ($element = null) => {
+        if ($element instanceof Element) {
+            const tooltipId = $element.dataset?.tooltipid;
+            if (tooltipId) {
+                Tooltip._dismissedTooltipIds.add(tooltipId);
+                Tooltip._hideById(
+                    tooltipId,
+                    $element.dataset?.tooltipgroupid
+                );
+            }
+            return;
+        }
+
+        // A focused radio/label can stay active after the window loses focus.
+        // Suppress its tooltip until the user explicitly hovers or focuses it.
+        for (const $trigger of document.querySelectorAll("[data-tooltipid]")) {
+            Tooltip._dismissedTooltipIds.add($trigger.dataset.tooltipid);
+        }
+        for (const tooltipId of [...Tooltip._openTooltipIds]) {
+            Tooltip._hideById(tooltipId);
+        }
+    },
+
     /** Private properties/methods. Don't hook into or call these directly **/
 
     _dismissalMs: 200,
-    _dismissedGroups: {},
+    _dismissedTooltipIds: new Set(),
+    _suppressRestoredFocus: false,
     _lastElementForGroup: {},
     _lastGroupDisplayMs: {},
     _lastGroupHideMs: {},
@@ -191,6 +241,10 @@ const Tooltip = {
 
             Tooltip._uiActiveState.set($element, isActive);
 
+            if (isActive && ! Tooltip._suppressRestoredFocus) {
+                // Explicit application activations are normally a fresh cycle.
+                Tooltip._dismissedTooltipIds.delete($element.dataset.tooltipid);
+            }
             isActive ? Tooltip._show($element) : Tooltip._hide($element);
         }
     }),
@@ -266,6 +320,8 @@ const Tooltip = {
         Tooltip._lastElementForGroup[groupId] = tooltipId;
 
         if (lastTooltipId && lastTooltipId !== tooltipId) {
+            Tooltip._openTooltipIds.delete(lastTooltipId);
+            Tooltip._removeDescriptionReference(lastTooltipId);
             document.getElementById(lastTooltipId)?.remove();
             return true;
         }
@@ -273,38 +329,45 @@ const Tooltip = {
         return false;
     },
 
-    _groupDismissed: (groupId) => {
-        if (! groupId || ! Tooltip._dismissedGroups?.[groupId]) {
-            return false;
-        }
-
-        const lastDismissedMs =
-            performance.now() - (Tooltip._lastGroupHideMs[groupId] || 0);
-        return lastDismissedMs < Tooltip._dismissalMs;
-    },
-
     _isActive: ($e) => $e instanceof Element && (
         Tooltip._uiActiveState.get($e) ||
-        $e.matches(":hover")
+        $e.matches(":hover") ||
+        $e === document.activeElement ||
+        $e.contains(document.activeElement)
     ),
 
     _show: $e => {
-        if (! ($e instanceof Element) || ! Tooltip._isActive($e)) {
+        if (! ($e instanceof Element) || ! Tooltip._isActive($e) ||
+            Tooltip._dismissedTooltipIds.has($e.dataset?.tooltipid)) {
             return;
         }
 
         const groupId = $e.dataset?.tooltipgroupid;
 
-        if (groupId) {
-            // Block the display if the group has been dismissed
-            if (Tooltip._groupDismissed(groupId)) {
-                return;
+        // Only one tooltip may be visible at a time, even across groups.
+        // We remove the previous one immediately instead of leaving its
+        // dismissal animation on screen while another tooltip opens.
+        for (const tooltipId of [...Tooltip._openTooltipIds]) {
+            if (tooltipId === $e.dataset.tooltipid) {
+                continue;
             }
-
-            delete Tooltip._dismissedGroups[groupId];
+            Tooltip._dismissedTooltipIds.add(tooltipId);
+            Tooltip._openTooltipIds.delete(tooltipId);
+            Tooltip._removeDescriptionReference(tooltipId);
+            const $previous = document.getElementById(tooltipId);
+            $previous?.getAnimations().forEach(animation =>
+                animation.cancel()
+            );
+            $previous?.remove();
         }
 
         const $tooltip = Tooltip._getTooltip($e);
+        const describedBy = new Set(
+            ($e.getAttribute("aria-describedby") ?? "")
+                .split(/\s+/).filter(Boolean)
+        );
+        describedBy.add($tooltip.id);
+        $e.setAttribute("aria-describedby", [...describedBy].join(" "));
         Tooltip._openTooltipIds.add($tooltip.id);
         if (Tooltip._orphanedTooltipIntervalId) {
             clearInterval(Tooltip._orphanedTooltipIntervalId);
@@ -352,11 +415,16 @@ const Tooltip = {
         }
 
         const groupId = $e.dataset?.tooltipgroupid;
-        if (groupId) {
-            Tooltip._dismissedGroups[groupId] = true;
+        const $triggers = groupId
+            ? [...document.querySelectorAll("[data-tooltipid]")].filter(
+                $trigger => $trigger.dataset.tooltipgroupid === groupId)
+            : [$e];
+        for (const $trigger of $triggers) {
+            // Suppress both the previous member and the clicked/focused one
+            // until a later mouseenter or focusin, regardless of retained focus.
+            Tooltip.dismiss($trigger);
+            document.getElementById($trigger.dataset.tooltipid)?.remove();
         }
-
-        Tooltip._hide($e);
     },
 
     _shouldHideAfterInteraction: ($e) => {
@@ -376,6 +444,21 @@ const Tooltip = {
         Tooltip._hideById($e.dataset?.tooltipid, $e.dataset?.tooltipgroupid);
     },
 
+    _removeDescriptionReference: tooltipId => {
+        for (const $trigger of document.querySelectorAll("[data-tooltipid]")) {
+            if ($trigger.dataset.tooltipid !== tooltipId) {
+                continue;
+            }
+            const describedBy = ($trigger.getAttribute("aria-describedby") ?? "")
+                .split(/\s+/).filter(id => id && id !== tooltipId);
+            if (describedBy.length > 0) {
+                $trigger.setAttribute("aria-describedby", describedBy.join(" "));
+            } else {
+                $trigger.removeAttribute("aria-describedby");
+            }
+        }
+    },
+
     _hideById: (tooltipId, groupId = null) => {
         Tooltip._openTooltipIds.delete(tooltipId);
         if (Tooltip._openTooltipIds.size < 1) {
@@ -389,6 +472,8 @@ const Tooltip = {
             );
             return;
         }
+
+        Tooltip._removeDescriptionReference(tooltipId);
 
         if (groupId) {
             Tooltip._lastGroupHideMs[groupId] = performance.now();
@@ -582,3 +667,22 @@ const Tooltip = {
         }
     }
 };
+
+// Window switches do not reliably dispatch mouseleave to the old trigger.
+// Dismiss active and focused tooltips until the next real user interaction.
+window.addEventListener("blur", () => {
+    Tooltip._suppressRestoredFocus = true;
+    Tooltip.dismiss();
+});
+document.addEventListener("pointerdown", () => {
+    Tooltip._suppressRestoredFocus = false;
+}, true);
+document.addEventListener("keydown", () => {
+    Tooltip._suppressRestoredFocus = false;
+}, true);
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        Tooltip._suppressRestoredFocus = true;
+        Tooltip.dismiss();
+    }
+});

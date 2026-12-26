@@ -1,5 +1,5 @@
 // Definitions for all armor in the game
-const ARMOR = Object.freeze({
+let ARMOR = Object.freeze({
     pectoralMass: {
         article: "a",
         name: "PECTORAL MASS",
