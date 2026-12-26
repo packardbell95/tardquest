@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Sprite authoring Stage 5 smoke test</title>
+    <link rel="stylesheet" href="../../assets/editor/interface.css">
+    <style>
+        body { background: #bbb; padding: 14px; }
+        #host { max-width: 960px; margin-inline: auto; }
+    </style>
+</head>
+<body>
+    <div id="host"></div>
+    <output id="result" aria-live="polite">Checking…</output>
+    <script>
+        const asset = id => ({
+            id, name: id, src: "data:image/png;base64," +
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lE" +
+                "QVQYV2NgYAAAAAMAAWgmWQ0AAAAASUVORK5CYII=",
+            width: 1, height: 1,
+        });
+        const images = [asset("near-a"), asset("near-b"),
+            asset("far-a"), asset("far-b"), asset("new-frame")];
+        let sprite = {
+            id: "test", name: "Test Sprite", type: "billboard",
+            directional: false, worldWidth: 1, worldHeight: 1,
+            depthOffset: 0, defaultAnimation: "idle",
+            animations: {
+                idle: { frameDurationMs: 100, loop: true },
+                hurt: { frameDurationMs: 150, loop: false },
+            },
+            lods: [
+                { frames: {
+                    idle: [{ imageId: "near-a" },
+                        { imageId: "near-b" }],
+                    hurt: [{ imageId: "near-a" }],
+                } },
+                { frames: {
+                    idle: [{ imageId: "far-a" },
+                        { imageId: "far-b" }],
+                    hurt: [{ imageId: "far-a" }],
+                } },
+            ],
+        };
+        const world = {
+            getSpriteDefinitionErrors: () => [],
+            getSpriteDefinition: () => sprite,
+            getImageDefinitions: () => images,
+            getImageDefinition: id => images.find(image => image.id === id),
+            getImageUsages: id => id === "new-frame" ? [] : [{
+                type: "Sprite", name: "Test Sprite",
+            }],
+        };
+        const Editor = {
+            world, spriteDrafts: new Map(),
+            clearDefinitionPreviews() {},
+            getSpriteDefinition: () => sprite,
+            spriteButton(label, callback) {
+                const button = document.createElement("button");
+                button.textContent = label;
+                button.type = "button";
+                button.onclick = callback;
+                return button;
+            },
+            createDefinitionControl(label, input) {
+                const container = document.createElement("label");
+                container.className = "editor-form-row";
+                container.append(label, input);
+                return container;
+            },
+            saveDefinitionChange(definition, change) {
+                sprite = structuredClone(sprite);
+                change(sprite);
+                this.renderSpriteWorkspace(document.getElementById("host"),
+                    sprite);
+                return true;
+            },
+            appendSpriteRendererPreview(preview) {
+                preview.textContent = "Sprite Preview";
+            },
+        };
+        const ImageAssetSchema = {
+            filter(entries, world, options) {
+                return entries.filter(image => {
+                    const assigned = world.getImageUsages(image.id).length > 0;
+                    const matched = image.name.includes(options.query);
+                    return matched && (options.filter === "all" ||
+                        (options.filter === "assigned" ? assigned :
+                            !assigned));
+                });
+            },
+        };
+        window.Editor = Editor;
+        window.ImageAssetSchema = ImageAssetSchema;
+    </script>
+    <script src="../../scripts/SpriteFrameEditing.js"></script>
+    <script src="../../scripts/editor/SpriteCompositionEditor.js"></script>
+    <script>
+        const checks = [];
+        const check = (condition, label) => {
+            checks.push({ condition, label });
+        };
+        Editor.renderSpriteWorkspace(document.getElementById("host"), sprite);
+        check(document.querySelectorAll(".sprite-animation-row").length === 2,
+            "separate animation rows");
+        check(document.querySelector(".sprite-animation-row")
+            .querySelector("input[type=number]").value === "100",
+            "duration in named row");
+        check(document.querySelector(".sprite-animation-delete")
+            .title === "Delete animation idle", "explicit delete title");
+        document.querySelector('[aria-label="Move down frame 1 of idle"]')
+            .click();
+        check(sprite.lods[0].frames.idle[0].imageId === "near-b" &&
+            sprite.lods[1].frames.idle[0].imageId === "far-b",
+            "LOD synchronized move");
+        document.querySelector('[aria-label="Duplicate frame 1 of idle"]')
+            .click();
+        check(sprite.lods.every(lod => lod.frames.idle.length === 3),
+            "LOD synchronized duplicate");
+        const destination = document.querySelector(
+            '[aria-label="Add image to animation"]');
+        destination.value = "hurt";
+        destination.dispatchEvent(new Event("change"));
+        document.querySelector(".sprite-image-library-item").click();
+        check(sprite.lods.every(lod => lod.frames.hurt.length === 2),
+            "image library appends to chosen animation");
+        check(sprite.lods[0].frames.hurt[1].imageId === "new-frame",
+            "library Image ID stored");
+        const result = document.getElementById("result");
+        result.dataset.pass = String(checks.every(check => check.condition));
+        result.textContent = checks.map(check =>
+            `${check.condition ? "PASS" : "FAIL"}: ${check.label}`).join("; ");
+    </script>
+</body>
+</html>

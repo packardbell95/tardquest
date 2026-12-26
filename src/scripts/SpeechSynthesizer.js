@@ -8,6 +8,14 @@
 const SpeechSynthesizer = {
     enabled: true,
     isSpeaking: false,
+    neutralAcousticProfile: Object.freeze({
+        wetGain: 0,
+        dryGain: 1,
+        delayTimeSeconds: 0,
+        decay: 0,
+        totalDelays: 0,
+        lowpassFilterCutoffHz: 22050,
+    }),
     _speechModes: {
         ignore: {
             name: "Ignore",
@@ -24,8 +32,12 @@ const SpeechSynthesizer = {
     },
     _speechMode: "ignore",
     _speechToken: 0,
+    _isStopping: false,
     queue: [],
     activeSource: null,
+    activeOnEnded: null,
+    _activeRequest: null,
+    spatialPlayback: null,
     pronunciationOverrides: {
         "gauge": "gayge",
         "ps2": "pee ess too",
@@ -41,20 +53,112 @@ const SpeechSynthesizer = {
         "motorcycles": "motor psy culls",
     },
 
-    speak: function(sentence, voiceOptions, onEnded) {
-        if (! this.enabled) {
-            onEnded?.();
+    normalizeAcousticProfile: function(profile) {
+        const source = profile && typeof profile === "object"
+            ? profile : this.neutralAcousticProfile;
+        const number = (name, minimum, maximum) => {
+            const fallback = this.neutralAcousticProfile[name];
+            const value = Number(source[name] ?? fallback);
+            return Number.isFinite(value)
+                ? Math.max(minimum, Math.min(maximum, value))
+                : fallback;
+        };
+        const wetGain = number("wetGain", 0, 0.25);
+        const totalDelays = Math.round(number("totalDelays", 0, 4));
+        const hasReflections = wetGain > 0 && totalDelays > 0;
+        return {
+            wetGain,
+            dryGain: number("dryGain", 0.9, 1),
+            delayTimeSeconds: hasReflections
+                ? number("delayTimeSeconds", 0.006, 0.045) : 0,
+            decay: number("decay", 0, 0.5),
+            totalDelays,
+            lowpassFilterCutoffHz: number(
+                "lowpassFilterCutoffHz", 20, 22050
+            ),
+        };
+    },
+
+    _completeSafely: function(callback, label = "speech completion") {
+        if (typeof callback !== "function") return;
+        try {
+            callback();
+        } catch (error) {
+            console.error(`Failed during ${label}`, error);
+        }
+    },
+
+    _settleSpeechRequest: function(speechToken, error = null,
+        disposition = {}) {
+        const request = this._activeRequest;
+        if (! request || request.token !== speechToken || request.settled) {
+            return false;
+        }
+
+        request.settled = true;
+        const source = this.activeSource;
+        const completed = request.onEnded;
+        this._activeRequest = null;
+        this.activeSource = null;
+        this.activeOnEnded = null;
+        this.isSpeaking = false;
+
+        if (disposition.stopSource === true) {
+            // Invalidate source creation and ended notifications before stop(),
+            // since Web Audio implementations may report onended synchronously.
+            this._speechToken++;
+            if (source) {
+                try {
+                    source.stop();
+                } catch (stopError) {
+                    console.error("Failed to stop active speech source",
+                        stopError);
+                }
+            }
+        }
+
+        if (error) {
+            try {
+                request.onError?.(error);
+            } catch (reportError) {
+                console.error("Failed to report speech playback error",
+                    reportError);
+            }
+        }
+        this._completeSafely(completed);
+
+        if (disposition.advance !== false && ! this.isSpeaking &&
+            this.queue.length > 0) {
+            const [nextSentence, nextVoiceOptions, nextOnEnded,
+                nextBehavior] = this.queue.shift();
+            this.speak(nextSentence, nextVoiceOptions, nextOnEnded,
+                nextBehavior);
+        }
+        return true;
+    },
+
+    speak: function(sentence, voiceOptions, onEnded, behavior = {}) {
+        behavior ??= {};
+        // A request made by a cancellation callback belongs to the cancelled
+        // generation. Refuse it without invoking another callback, which also
+        // prevents callback-created requests from recursing without bound.
+        if (this._isStopping) {
+            return;
+        }
+        if (! this.enabled && behavior.force !== true) {
+            this._completeSafely(onEnded);
             return;
         }
 
         if (! sentence) {
+            this._completeSafely(onEnded);
             return;
         }
 
         if (this.isSpeaking) {
             switch (this._speechMode) {
                 case "ignore":
-                    onEnded?.();
+                    this._completeSafely(onEnded);
                     return;
 
                 case "interrupt":
@@ -62,7 +166,9 @@ const SpeechSynthesizer = {
                     break;
 
                 case "queue":
-                    this.queue.push([ sentence, voiceOptions, onEnded ]);
+                    this.queue.push([
+                        sentence, voiceOptions, onEnded, behavior,
+                    ]);
                     return;
             }
         }
@@ -74,20 +180,23 @@ const SpeechSynthesizer = {
 
         const speechToken = ++this._speechToken;
         this.isSpeaking = true;
-        const options = structuredClone(voiceOptions);
-        options.singmode = Math.random() < 0.5;
-        options.reverb = {
-            wetGain: 0.05,
-            dryGain: 0.85,
-            delayTimeSeconds: 0.02,
-            decay: 0.3,
-            totalDelays: 5,
-            lowpassFilterCutoffHz: 1760,
+        this.activeOnEnded = onEnded ?? null;
+        this._activeRequest = {
+            token: speechToken,
+            onEnded: onEnded ?? null,
+            onError: behavior.onError ?? null,
+            settled: false,
         };
+        const options = structuredClone(voiceOptions);
+        options.singmode = behavior.singmode ?? Math.random() < 0.5;
+        options.reverb = this.normalizeAcousticProfile(
+            behavior.acousticProfile
+        );
         options.onSourceCreated = (source) => {
             // An interrupted speech request can finish creating its source
             // after a replacement request has already started.
-            if (speechToken !== this._speechToken) {
+            if (speechToken !== this._speechToken ||
+                this._activeRequest?.token !== speechToken) {
                 try {
                     source.stop();
                 } catch (error) {
@@ -101,44 +210,111 @@ const SpeechSynthesizer = {
 
             this.activeSource = source;
         };
-        options.onEnded = () => {
-            // Ignore callbacks from speech that was interrupted or stopped.
-            if (speechToken !== this._speechToken) {
-                return;
+        options.onEnded = () =>
+            this._settleSpeechRequest(speechToken);
+
+        let sam;
+        try {
+            sam = new SamJs(options);
+        } catch (error) {
+            this._settleSpeechRequest(speechToken, error);
+            return;
+        }
+        if (typeof this.spatialPlayback === "function" &&
+            behavior.force !== true && behavior.spatialSource) {
+            const fail = error => this._settleSpeechRequest(
+                speechToken,
+                error ?? new Error("Spatial speech playback failed.")
+            );
+            try {
+                const samples = sam.buf32(normalizedSentence);
+                if (!(samples instanceof Float32Array) || ! samples.length) {
+                    throw new Error("SAM did not generate speech samples.");
+                }
+                const playback = this.spatialPlayback(samples, {
+                    sampleRate: 22050,
+                    sourceEntity: behavior.spatialSource,
+                    acousticProfile: options.reverb,
+                    getAcousticProfile: behavior.getAcousticProfile,
+                    onEnded: options.onEnded,
+                    onError: fail,
+                });
+                if (! playback) {
+                    throw new Error("Spatial speech playback could not start.");
+                }
+                if (speechToken === this._speechToken && this.isSpeaking) {
+                    this.activeSource = playback;
+                }
+            } catch (error) {
+                fail(error);
             }
-
-            this.activeSource = null;
-            this.isSpeaking = false;
-            onEnded?.();
-
-            // Play next in queue if present.
-            if (this.queue.length > 0) {
-                const [nextSentence, nextVoiceOptions, nextOnEnded] =
-                    this.queue.shift();
-                this.speak(nextSentence, nextVoiceOptions, nextOnEnded);
-            }
-        };
-
-        new SamJs(options).speak(normalizedSentence);
+            return;
+        }
+        try {
+            sam.speak(normalizedSentence);
+        } catch (error) {
+            this._settleSpeechRequest(speechToken, error);
+        }
     },
 
-    stop: function () {
+    setSpatialPlayback: function(playback) {
+        if (playback !== null && typeof playback !== "function") {
+            throw new TypeError("Spatial speech playback must be a function.");
+        }
+        this.spatialPlayback = playback;
+    },
+
+    preview: function(sentence, voiceOptions, onEnded) {
+        this.stop();
+        this.speak(sentence, voiceOptions, onEnded, {
+            force: true,
+            singmode: false,
+            acousticProfile: this.neutralAcousticProfile,
+        });
+    },
+
+    _cancelSpeech: function(queued = this.queue) {
         this.queue = [];
+        const request = this._activeRequest;
+        const source = this.activeSource;
 
-        // Invalidate callbacks/source creation from the speech being stopped.
+        // Detach and invalidate everything before stop() or a completion
+        // callback can synchronously reenter the synthesizer.
         this._speechToken++;
+        this._activeRequest = null;
+        this.activeSource = null;
+        this.activeOnEnded = null;
+        this.isSpeaking = false;
 
-        if (this.activeSource) {
+        if (source) {
             try {
-                this.activeSource.stop();
+                source.stop();
             } catch (error) {
                 console.error("Failed to stop active speech source", error);
             }
-
-            this.activeSource = null;
         }
+        if (request && ! request.settled) {
+            request.settled = true;
+            this._completeSafely(request.onEnded);
+        }
+        for (const queuedRequest of queued) {
+            this._completeSafely(queuedRequest[2], "queued speech completion");
+        }
+    },
 
-        this.isSpeaking = false;
+    _duringCancellation: function(cancel) {
+        if (this._isStopping) return false;
+        this._isStopping = true;
+        try {
+            cancel();
+        } finally {
+            this._isStopping = false;
+        }
+        return true;
+    },
+
+    stop: function () {
+        this._duringCancellation(() => this._cancelSpeech());
     },
 
     setMode: function(mode) {
@@ -171,13 +347,15 @@ const SpeechSynthesizer = {
             return;
         }
 
-        const [sentence, voiceOptions, onEnded] =
-            this.queue[this.queue.length - 1];
+        const retained = this.queue.pop();
+        const discarded = this.queue;
+        this.queue = [];
 
-        // stop() clears the queue, invalidates callbacks from the current
-        // speech, and safely stops its active source if one exists.
-        this.stop();
-        this.speak(sentence, voiceOptions, onEnded);
+        // Keep the guard active through every discarded callback. The retained
+        // request starts explicitly only after that transaction has ended.
+        this._duringCancellation(() => this._cancelSpeech(discarded));
+        const [sentence, voiceOptions, onEnded, behavior] = retained;
+        this.speak(sentence, voiceOptions, onEnded, behavior);
     },
 
     applyPronunciationOverrides: function (text) {

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="42.809418mm"
+   height="5.9795928mm"
+   viewBox="0 0 42.809418 5.9795928"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <rect
+       x="84.643967"
+       y="339.35959"
+       width="74.847206"
+       height="41.930111"
+       id="rect7" />
+    <rect
+       x="115.60171"
+       y="273.13354"
+       width="244.52701"
+       height="63.482971"
+       id="rect5" />
+    <rect
+       x="97.937981"
+       y="271.33636"
+       width="188.38344"
+       height="49.771763"
+       id="rect3" />
+    <rect
+       x="108.43653"
+       y="446.65524"
+       width="333.05505"
+       height="74.872841"
+       id="rect10" />
+    <rect
+       x="108.43653"
+       y="446.65524"
+       width="333.05505"
+       height="74.872841"
+       id="rect10-1" />
+  </defs>
+  <g
+     id="layer1"
+     transform="translate(-51.922412,-107.37377)">
+    <text
+       xml:space="preserve"
+       transform="scale(0.26458333)"
+       id="text3"
+       style="font-size:24px;line-height:125%;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:none;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect3);display:inline;fill:#1c1c1c;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1" />
+    <text
+       xml:space="preserve"
+       transform="scale(0.26458333)"
+       id="text5"
+       style="font-size:24px;line-height:125%;font-family:eufm10;-inkscape-font-specification:'eufm10, Normal';font-variant-ligatures:none;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect5);display:inline;fill:#1c1c1c;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1" />
+    <text
+       xml:space="preserve"
+       transform="scale(0.26458333)"
+       id="text7"
+       style="font-size:24px;line-height:125%;font-family:eufm10;-inkscape-font-specification:'eufm10, Normal';font-variant-ligatures:none;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect7);display:inline;fill:#1c1c1c;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1" />
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,23.522709,-11.266825)"
+       id="text10"
+       style="font-size:24px;line-height:125%;font-family:eufm10;-inkscape-font-specification:'eufm10, Normal';font-variant-ligatures:none;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect10-1);display:inline;fill:#1c1c1c;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1"><tspan
+         x="108.4375"
+         y="468.10538"
+         id="tspan2"><tspan
+           style="font-family:desonanz;-inkscape-font-specification:desonanz"
+           id="tspan1">TardQuest Editor</tspan></tspan></text>
+  </g>
+</svg>

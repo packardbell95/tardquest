@@ -1,0 +1,2836 @@
+[
+  {
+    "file": "examples/phase-d-status-effects.tqworld",
+    "owners": [
+      {
+        "path": [],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "enemy"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "apply member status entity party leader \"reflect\" start battle"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "venom"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"poison\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "might"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"add\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "doublePower"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"double\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "veil"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"blind\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "retaliate"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"reflect\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "poison"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "timeTick": {
+              "source": "queue status damage event owner 4"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "add"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "double"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "reflect"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "blind"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "hero"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "foe"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "return false"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "regions",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "0",
+          "party",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      }
+    ]
+  },
+  {
+    "file": "worlds/TardQuest-Legacy-Compatibility-Laboratory.tqworld",
+    "owners": [
+      {
+        "path": [],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "viewportOverlayDefinitions",
+          "explosion"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "explode": {
+              "source": "shake viewport 400 milliseconds 12"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "viewportOverlayDefinitions",
+          "lodeGun"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "groundImpact": {
+              "source": "shake viewport 300 milliseconds 10"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "viewportOverlayDefinitions",
+          "ballzooka"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "bouldingBallSpawned": {
+              "source": "shake viewport 250 milliseconds 6"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "player"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "merchant"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"Merchant: Welcome to the deeply suspicious shop. Buy or sell!\" trade with @player selling at 100 percent and buying at 50 percent"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity print \"The Merchant explodes. Customer service has left the building.\" defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "gambler"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "set coins to quantity of bitcoins in inventory of @player if coins is less than 200 then print \"Gambler: Come back with 200 Bitcoins, you broke bastard.\" return false end call take 200 bitcoins from @player into paid if not paid then print \"Gambler: Something ate your transaction.\" return false end roll between 1 and 6 into firstDie roll between 1 and 6 into secondDie print \"Gambler rolls {{ firstDie }} and {{ secondDie }}.\" if firstDie is 6 and secondDie is 6 then set winner to @player party leader roll between 1 and 3 into reward if reward is 1 then adjust member core stat winner \"maxHp\" 10 heal party member winner 10 print \"Jackpot: +10 maximum HP!\" end if reward is 2 then adjust member core stat winner \"defense\" 2 print \"Jackpot: +2 Defense!\" end if reward is 3 then adjust member core stat winner \"persuasion\" 2 print \"Jackpot: +2 Persuasion!\" end else print \"Gambler: House wins. Again.\" end return true"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity print \"The Gambler cashes out for the final time.\" defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "erok"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"Erok: OH BOY! OH BOY! IS IT FOOD TIME?\""
+            },
+            "explode": {
+              "source": "if actor is @player then set hero to @player party leader set luck to hero base core stat luck if luck is greater than 1 then adjust member core stat hero \"luck\" -1 end print \"Erok died. You feel permanently less lucky.\" end set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "pit"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "if entity has trait actor \"isFlying\" then return false end if actor is tagged with \"hazardImmune\" then return false end if actor is @player then play sound \"floorBreakScreamDie\" at volume 1 shake viewport 900 milliseconds 8 else play sound \"pitDrop\" at volume 1 shake viewport 300 milliseconds 4 end defeat entity actor if collapse then remove entity end return true"
+            },
+            "explode": {
+              "source": "remove entity"
+            },
+            "act": {
+              "source": "decrement turns if turns is at most 0 then remove entity end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "bloodyCrater"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "explode": {
+              "source": "remove entity"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "destroyedTreasureChest"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "explode": {
+              "source": "remove entity"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "bouldingBall"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "collision": {
+              "source": "if entity has trait contactEntity \"isFlying\" then return false end if contactEntity is tagged with \"projectileImmune\" then return false end if contactEntity is @player then play sound \"bouldingBallStrike\" at volume 1 flash viewport sprite \"bouldingBallStrike\" 400 milliseconds shake viewport 400 milliseconds 10 damage entity party fraction contactEntity 0.3333333333333333 return true end set victimX to entity x contactEntity set victimY to entity y contactEntity play sound \"bouldingBallStrike\" at volume 0.5 if contactEntity is tagged with \"treasure\" then defeat entity contactEntity spawn entity \"destroyedTreasureChest\" at cell victimX victimY facing north return true end defeat entity contactEntity spawn entity \"bloodyCrater\" at cell victimX victimY facing north return true"
+            },
+            "wallImpact": {
+              "source": "increment rebounds play sound \"bouldingBallStrike\" at volume 0.25"
+            },
+            "explode": {
+              "source": "remove entity"
+            },
+            "movePlan": {
+              "source": "set nextX to x\nset nextY to y\nif direction is 0 then decrement nextY by 1 end\nif direction is 1 then increment nextX by 1 end\nif direction is 2 then increment nextY by 1 end\nif direction is 3 then decrement nextX by 1 end\nreturn cell at nextX nextY"
+            },
+            "rebound": {
+              "source": "set faceX to x\nset faceY to y\nif direction is 0 then increment faceY by 1 end\nif direction is 1 then decrement faceX by 1 end\nif direction is 2 then decrement faceY by 1 end\nif direction is 3 then increment faceX by 1 end\nface entity toward cell faceX faceY"
+            },
+            "movementBlocked": {
+              "source": "set faceX to x\nset faceY to y\nif direction is 0 then increment faceY by 1 end\nif direction is 1 then decrement faceX by 1 end\nif direction is 2 then decrement faceY by 1 end\nif direction is 3 then increment faceX by 1 end\nface entity toward cell faceX faceY\nif event obstruction is \"terrain\" then\n trigger \"wallImpact\"\n return\nend\nif actor is not false and actor is tagged with \"projectile\" then\n trigger \"rebound\" on actor\n return\nend\nset contactEntity to actor trigger \"collision\""
+            },
+            "pathUnavailable": {
+              "source": "set faceX to x\nset faceY to y\nif direction is 0 then increment faceY by 1 end\nif direction is 1 then decrement faceX by 1 end\nif direction is 2 then decrement faceY by 1 end\nif direction is 3 then increment faceX by 1 end\nface entity toward cell faceX faceY"
+            },
+            "touch": {
+              "source": "set contactEntity to actor trigger \"collision\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "crater"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "healingTile"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "set healer to actor party leader heal party member fraction healer 0.3 if actor party count is greater than 1 then set follower to actor party member 1 heal party member fraction follower 0.1 end if actor is @player then print \"The floor heals your party.\" end remove entity"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "treasureChest"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "call give 2 \"canOfHamms\" items to @player into received if received then print \"You loot two cans of Hamm's.\" remove entity end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "sigil"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"An ugly ancient sigil. It smells like burnt soup.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "gravestone"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"Here lies QA. Killed by an undocumented edge case.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "crackedFloor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "increment visits if visits is at least 3 then set x to entity x entity set y to entity y entity print \"The cracked floor finally gives way!\" remove entity spawn entity \"pit\" at cell x y facing north else print \"A floor tile cracks ominously.\" end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "torchSconce"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"A very suspicious source of light.\""
+            },
+            "explode": {
+              "source": "remove entity"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "dummy"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"This target is for item/terrain experiments, not combat.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "labSign"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"Welcome to the Legacy Compatibility Laboratory. Examine each exhibit.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "snailSentinel"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"DON'T TOUCH THE SNAIL! >:(\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "stupidDog"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"WOOF WOOF!\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "wangRat"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"A Wang Rat draws near.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "keeperOfTheToiletBowl"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"The Keeper has been disturbed.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "mysteriousScooter"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"A Mysterious Scooter rolls up.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "badassFlamingSkeleton"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"A skeleton is looking for a fight.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "fridgeOfForgottenLeftovers"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"Something in the refrigerator has gone bad.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "lughead"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"Lughead wants to smash.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "pissedOffPoultry"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"The poultry is very pissed off.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "krampusElf"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"A Krampus Elf wants to settle a score.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "mimic"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"SURPRISE! The chest was a Mimic.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "vampire"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "touch": {
+              "source": "print \"The Vampire emerges from the shadows.\" start battle"
+            },
+            "explode": {
+              "source": "set x to entity x entity set y to entity y entity defeat entity entity spawn entity \"bloodyCrater\" at cell x y facing north"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "portal_crossroads"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "if actor is @player then teleport to map \"Crossroads\" at entrance \"arrival\" end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "portal_the_menagerie"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "if actor is @player then teleport to map \"The Menagerie\" at entrance \"arrival\" end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "portal_hall_of_hazards"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "if actor is @player then teleport to map \"Hall of Hazards\" at entrance \"arrival\" end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "portal_boss_gallery"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "enter": {
+              "source": "if actor is @player then teleport to map \"Boss Gallery\" at entrance \"arrival\" end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "entityDefinitions",
+          "roaming-enemy"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "labVenom"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"poison\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "labMend"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "heal party member event target 20 return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "labArmor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"armor\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "moveDefinitions",
+          "labRetaliation"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "apply member status event target \"reflect\" return true"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "poison"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "timeTick": {
+              "source": "queue status damage event owner 4"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "reflect"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "statusEffectDefinitions",
+          "armor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "player"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "sidekick"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "merchant"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "gambler"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "erok"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "snailSentinel"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "stupidDog"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "wangRat"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "keeperOfTheToiletBowl"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "mysteriousScooter"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "badassFlamingSkeleton"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "fridgeOfForgottenLeftovers"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "lughead"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "pissedOffPoultry"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "krampusElf"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "mimic"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyMemberDefinitions",
+          "vampire"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "battlePlan": {
+              "source": "set victim to battle member at \"opponents\" 0 return attack victim"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_merchant",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_gambler",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_erok",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_snailSentinel",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_snailSentinel",
+          "variants",
+          "1",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_snailSentinel",
+          "variants",
+          "1",
+          "members",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_snailSentinel",
+          "variants",
+          "1",
+          "members",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_stupidDog",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_stupidDog",
+          "variants",
+          "1",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_stupidDog",
+          "variants",
+          "1",
+          "members",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_stupidDog",
+          "variants",
+          "1",
+          "members",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_wangRat",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_wangRat",
+          "variants",
+          "1",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_wangRat",
+          "variants",
+          "1",
+          "members",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_wangRat",
+          "variants",
+          "1",
+          "members",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_keeperOfTheToiletBowl",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_mysteriousScooter",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_badassFlamingSkeleton",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_fridgeOfForgottenLeftovers",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_lughead",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_pissedOffPoultry",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_krampusElf",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_mimic",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "partyConfigurationDefinitions",
+          "party_vampire",
+          "variants",
+          "0",
+          "members",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "ballzooka"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "set actorEntity to entity set targetX to entity x actorEntity set targetY to entity y actorEntity set facing to entity direction actorEntity if facing is 0 then decrement targetY end if facing is 1 then increment targetX end if facing is 2 then increment targetY end if facing is 3 then decrement targetX end if cell at targetX, targetY is false or cell is wall at targetX, targetY then return false end set occupant to entity at targetX targetY if occupant exists and not occupant is tagged with \"projectile\" then return false end call play viewport overlay cue \"ballzooka\" \"bouldingBallSpawned\" into outcome spawn entity \"bouldingBall\" at cell targetX targetY facing direction facing into spawned return spawned exists"
+            },
+            "afterUse": {
+              "source": "print \"The Ballzooka launches a hungry stone projectile.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "canOfHamms"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "cupOfLean"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "afterUse": {
+              "source": "play sound \"lean\" at volume 1 if member is player character event target then pulse scene effect \"drunkenness\" 1 4800 milliseconds 20000 milliseconds 4000 milliseconds end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "glassOfToiletWater"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "alaskaRaisins"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "phialOfSeed"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "dowsingRod"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "set destination to entity tagged with \"exit\" if destination is false then return false end set destinationX to entity x destination set destinationY to entity y destination if cell is explored at destinationX, destinationY then return false end reveal cell destinationX, destinationY 1 into revealed return revealed"
+            },
+            "afterUse": {
+              "source": "print \"The destination has been revealed.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "torch"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "canUse": {
+              "source": "return active is false"
+            },
+            "use": {
+              "source": "reveal current map into revealed if revealed then set active to true return true end return false"
+            },
+            "afterUse": {
+              "source": "play sound \"torch\" at volume 1 apply entity light @player \"torch.outer\" 128 128 128 0.3 5 3 0.2 1 10 apply entity light @player \"torch.middle\" 64 64 0 0.5 4 2 0.8 2 10 apply entity light @player \"torch.inner\" 64 0 0 0.8 3 1 0.6 5 10 show viewport sprite \"heldTorch\" print \"The way has been made clear.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "tromBone"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "canUse": {
+              "source": "if sound performance is active \"trombone\" then return false end return true"
+            },
+            "use": {
+              "source": "return true"
+            },
+            "afterUse": {
+              "source": "call play sound performance \"trombone\" with viewport sprite \"playedTrombone\" into outcome if outcome is \"completed\" then print \"You play the trom-BONE. It shatters in your hands after the song.\" end"
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "brickOfC4"
+        ],
+        "scripts": {
+          "common": {
+            "source": "function queueRubble x y set cell terrain x, y \"floor\" set cell surface x, y \"floor\" false \"rubble\" set cell explored x, y true end function triggerExplosion x y trigger \"explode\" on entities at x y end"
+          },
+          "events": {
+            "use": {
+              "source": "if event context is \"battle\" then set victim to event targetEntity if victim is entity then return false end call play viewport overlay cue \"explosion\" \"explode\" into outcome damage entity party victim 25 into damaged if damaged then set craterX to entity x victim set craterY to entity y victim spawn entity \"bloodyCrater\" at cell craterX craterY facing north end return damaged end set actorEntity to entity set originX to entity x actorEntity set originY to entity y actorEntity set facing to entity direction actorEntity if facing is false then return false end set forwardX to 0 set forwardY to 0 if facing is 0 then set forwardY to -1 end if facing is 1 then set forwardX to 1 end if facing is 2 then set forwardY to 1 end if facing is 3 then set forwardX to -1 end set sideX to 0 - forwardY set sideY to forwardX set distance to 1 loop 3 times set centerX to originX + forwardX * distance set centerY to originY + forwardY * distance set leftX to centerX - sideX set leftY to centerY - sideY set rightX to centerX + sideX set rightY to centerY + sideY if cell at leftX, leftY is false or cell at centerX, centerY is false or cell at rightX, rightY is false then return false end increment distance end call play viewport overlay cue \"explosion\" \"explode\" into outcome begin terrain batch set distance to 1 loop 3 times set centerX to originX + forwardX * distance set centerY to originY + forwardY * distance set leftX to centerX - sideX set leftY to centerY - sideY set rightX to centerX + sideX set rightY to centerY + sideY call queueRubble leftX leftY call queueRubble centerX centerY call queueRubble rightX rightY increment distance end commit terrain batch into committed if committed then set distance to 1 loop 3 times set centerX to originX + forwardX * distance set centerY to originY + forwardY * distance set leftX to centerX - sideX set leftY to centerY - sideY set rightX to centerX + sideX set rightY to centerY + sideY call triggerExplosion leftX leftY call triggerExplosion centerX centerY call triggerExplosion rightX rightY increment distance end end return committed"
+            },
+            "afterUse": {
+              "source": "print \"KABOOM! The walls crumble into rubble.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "itemDefinitions",
+          "lodeGun"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "use": {
+              "source": "set actorEntity to entity set targetX to entity x actorEntity set targetY to entity y actorEntity set facing to entity direction actorEntity if facing is 0 then decrement targetY end if facing is 1 then increment targetX end if facing is 2 then increment targetY end if facing is 3 then decrement targetX end if cell at targetX, targetY is false or cell is wall at targetX, targetY then return false end set occupant to entity at targetX, targetY if occupant is not false then if occupant is tagged with \"protected\" or occupant is tagged with \"pit\" then return false end end call play viewport overlay cue \"lodeGun\" \"holeFormed\" into outcome spawn entity \"pit\" at cell targetX targetY facing direction facing into spawned return spawned exists"
+            },
+            "afterUse": {
+              "source": "print \"The Lode Gun tears open a pit in the floor.\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "fingerNail"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "pointyStick"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "wiffleBallBat"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "nunchucks"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "atlatlSpear"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "bludgeoningMace"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "danceClub"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "cathodeRayTubeMonitor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "magicPencil"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "weaponDefinitions",
+          "goldenWang"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "pectoralMass"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "graphicTee"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "barrelWithSuspenders"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "leatherArmor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "milaneseArmor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "blackPlateArmor"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "armorDefinitions",
+          "nokiaMail"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringOfSexyUnderwear"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringOfFrenchAccent"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringValentines"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringBloodstream"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringOfHardening"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringPectoralPiercing"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringPinkyToe"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringCrack"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringGamble"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringEscobar"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringOfSightliness"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringOfStinky"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {
+            "equip": {
+              "source": "apply entity fog entity \"ringOfStinky.inner\" 196 90 44 0.5 1 0 0.26 0.23 true apply entity fog entity \"ringOfStinky.outer\" 0 142 3 0.5 2 1 0.71 0.05 true"
+            },
+            "remove": {
+              "source": "if event actor has a \"ringOfStinky\" ring equipped then return true end remove entity environment dynamics entity \"ringOfStinky.inner\" remove entity environment dynamics entity \"ringOfStinky.outer\""
+            }
+          }
+        }
+      },
+      {
+        "path": [
+          "ringDefinitions",
+          "ringOfAmplifiedAudio"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "regions",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "3"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "4"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "5"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "6"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "7"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "8"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "0",
+          "entityPlacements",
+          "9"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "3"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "4"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "5"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "6"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "7"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "8"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "9"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "10"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "11"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "1",
+          "entityPlacements",
+          "12"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "3"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "4"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "5"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "6"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "7"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "8"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "9"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "2",
+          "entityPlacements",
+          "10"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "3"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "3",
+          "entityPlacements",
+          "0"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "3",
+          "entityPlacements",
+          "1"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "3",
+          "entityPlacements",
+          "2"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "3",
+          "entityPlacements",
+          "3"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      },
+      {
+        "path": [
+          "maps",
+          "3",
+          "entityPlacements",
+          "4"
+        ],
+        "scripts": {
+          "common": {
+            "source": ""
+          },
+          "events": {}
+        }
+      }
+    ]
+  }
+]

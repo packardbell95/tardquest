@@ -29,6 +29,9 @@ const Portrait = {
     tint: null,
     flipped: false,
     nextAnimation: null,
+    requestedAnimationName: null,
+    requestedTint: null,
+    requestedFlipped: false,
 
     initialize: async function ($container, animationDefinitions) {
         if (! ($container instanceof Element)) {
@@ -65,6 +68,8 @@ const Portrait = {
         }
 
         this.animationDefinitions = animationDefinitions;
+        this.images = {};
+        this.tintedImages.clear();
 
         await this.preloadImages();
     },
@@ -85,48 +90,40 @@ const Portrait = {
 
     preloadImage: function (animationName) {
         return new Promise((resolve, reject) => {
+            const definition = this.animationDefinitions[animationName];
             const image = new Image();
-
             image.onload = () => {
-                const isValid =
-                    image.naturalWidth === this.FRAME_WIDTH &&
-                    image.naturalHeight % this.FRAME_HEIGHT === 0;
-
-                if (! isValid) {
+                const frameCount = definition.frameCount ?? 1;
+                if (! image.naturalWidth || ! image.naturalHeight ||
+                    image.naturalHeight % frameCount !== 0) {
                     reject(new Error(
-                        `Invalid portrait sheet dimensions for ` +
-                        `${animationName}: ` +
-                        `${image.naturalWidth}x${image.naturalHeight}`
+                        `Invalid source dimensions for ${animationName}`
                     ));
                     return;
                 }
-
                 this.images[animationName] = image;
                 resolve();
             };
-
-            image.onerror = () => {
-                reject(new Error(
-                    `Could not load portrait animation: ${animationName}`
-                ));
-            };
-
-            image.src = `assets/sprite-sheets/portraits/${animationName}.png`;
+            image.onerror = () => reject(new Error(
+                `Could not load portrait: ${animationName}`
+            ));
+            image.src = definition.src;
         });
     },
 
     show: function(animationName, options = {}) {
-        this._show(animationName, options);
+        return this._show(animationName, options);
     },
 
     showPartyMember: function(partyMember) {
-        const portrait = partyMember.portrait;
-        if (typeof portrait !== "object") {
-            console.error("Party member has no portrait", { partyMember });
-            return;
+        const portrait = partyMember?.portrait;
+        if (!portrait?.name) {
+            // World-authored party members may omit their portrait entirely.
+            this.hide();
+            return false;
         }
 
-        this._show(portrait.name, {
+        return this._show(portrait.name, {
             text: partyMember.name,
             tint: portrait.tint,
             flipped: portrait.flipped
@@ -139,37 +136,95 @@ const Portrait = {
             text = "",
             tint = null,
             flipped = false,
-        }
+        },
+        { forceRestart = false, persistent = true } = {}
     ) {
         if (! this.$canvas) {
             console.error("Portrait has not been initialized");
-            return;
+            return false;
         }
 
         const image = this.images[portraitName];
         if (! image) {
             console.error("Portrait was not preloaded", { portraitName });
-            return;
+            return false;
         }
 
-        const started = this.startAnimation(
-            portraitName,
-            { tint, flipped }
-        );
+        const normalizedTint = tint ?? null;
+        const samePersistentPresentation =
+            persistent &&
+            ! forceRestart &&
+            this.requestedAnimationName === portraitName &&
+            this.requestedTint === normalizedTint &&
+            this.requestedFlipped === Boolean(flipped) &&
+            ! this.$container.classList.contains("hidden");
+
+        if (samePersistentPresentation) {
+            this.setHeader(text);
+            return true;
+        }
+
+        const started = this.startAnimation(portraitName, {
+            tint: normalizedTint,
+            flipped,
+        });
 
         if (! started) {
-            return;
+            return false;
+        }
+
+        if (persistent) {
+            this.requestedAnimationName = portraitName;
+            this.requestedTint = normalizedTint;
+            this.requestedFlipped = Boolean(flipped);
+        } else {
+            this.clearRequestedPresentation();
         }
 
         this.setHeader(text);
         this.onShow?.();
         this.$container.classList.remove("hidden");
+        return true;
+    },
+
+    // Play exactly one forward cycle, independent of the idle loop mode.
+    playOnce: function (name, options = {}) {
+        if (!this._show(name, options, {
+            forceRestart: true,
+            persistent: false,
+        })) {
+            return Promise.resolve("failed");
+        }
+        let resolvePlayback;
+        const playback = new Promise(resolve => { resolvePlayback = resolve; });
+        const record = { resolve: resolvePlayback };
+        this._playback = record;
+        this.nextAnimation = null;
+        playback.cancel = () => {
+            if (this._playback === record) {
+                this.stopAnimation();
+            }
+        };
+        return playback;
+    },
+
+    _finishPlayback: function (outcome) {
+        const playback = this._playback;
+        this._playback = null;
+        playback?.resolve(outcome);
     },
 
     hide: function () {
         this.stopAnimation();
+        this.clearRequestedPresentation();
         this.$container?.classList.add("hidden");
         this.onHide?.();
+    },
+
+    clearRequestedPresentation: function () {
+        this.requestedAnimationName = null;
+        this.requestedTint = null;
+        this.requestedFlipped = false;
     },
 
     setHeader: function(text) {
@@ -231,6 +286,7 @@ const Portrait = {
     },
 
     stopAnimation: function () {
+        this._finishPlayback("cancelled");
         if (this.animationRequestId !== null) {
             cancelAnimationFrame(this.animationRequestId);
             this.animationRequestId = null;
@@ -292,7 +348,8 @@ const Portrait = {
 
     advanceFrame: function (timestampMs) {
         const frameCount = this.getFrameCount();
-        const playbackMode = this.animationDefinition.playbackMode;
+        const playbackMode = this._playback
+            ? "once" : this.animationDefinition.playbackMode;
 
         if (playbackMode === "repeat") {
             this.frame = (this.frame + 1) % frameCount;
@@ -319,6 +376,12 @@ const Portrait = {
             this.frame++;
 
             return "advanced";
+        }
+
+        if (this._playback) {
+            this.running = false;
+            this._finishPlayback("completed");
+            return "finished";
         }
 
         if (this.nextAnimation) {
@@ -385,7 +448,7 @@ const Portrait = {
 
     getFrameCount: function () {
         const image = this.animationImage;
-        return (image.naturalHeight || image.height) / this.FRAME_HEIGHT;
+        return this.animationDefinition.frameCount ?? 1;
     },
 
     getFrameDelayMs: function () {
@@ -400,28 +463,34 @@ const Portrait = {
         if (! this.animationImage) {
             return;
         }
-
-        const sourceY = this.frame * this.FRAME_HEIGHT;
+        const image = this.animationImage;
+        const frameCount = this.getFrameCount();
+        const sourceWidth = image.naturalWidth || image.width;
+        const sourceHeight = (image.naturalHeight || image.height) /
+            frameCount;
+        const sourceY = this.frame * sourceHeight;
+        const widthRatio = this.FRAME_WIDTH / sourceWidth;
+        const heightRatio = this.FRAME_HEIGHT / sourceHeight;
+        const fit = this.animationDefinition.fit ?? "cover";
+        const scale = fit === "contain"
+            ? Math.min(widthRatio, heightRatio)
+            : Math.max(widthRatio, heightRatio);
+        const destinationWidth = sourceWidth * scale;
+        const destinationHeight = sourceHeight * scale;
+        const destinationX = (this.FRAME_WIDTH - destinationWidth) / 2;
+        const destinationY = (this.FRAME_HEIGHT - destinationHeight) / 2;
         this.context.clearRect(0, 0, this.FRAME_WIDTH, this.FRAME_HEIGHT);
         this.context.save();
-
+        this.context.beginPath();
+        this.context.rect(0, 0, this.FRAME_WIDTH, this.FRAME_HEIGHT);
+        this.context.clip();
         if (this.flipped) {
             this.context.translate(this.FRAME_WIDTH, 0);
             this.context.scale(-1, 1);
         }
-
-        this.context.drawImage(
-            this.animationImage,
-            0,
-            sourceY,
-            this.FRAME_WIDTH,
-            this.FRAME_HEIGHT,
-            0,
-            0,
-            this.FRAME_WIDTH,
-            this.FRAME_HEIGHT
-        );
-
+        this.context.drawImage(image, 0, sourceY, sourceWidth,
+            sourceHeight, destinationX, destinationY,
+            destinationWidth, destinationHeight);
         this.context.restore();
     },
 
@@ -506,7 +575,7 @@ const Portrait = {
     },
 
     validateDefinition: function (animationName, definition, image) {
-        const frameCount = image.naturalHeight / this.FRAME_HEIGHT;
+        const frameCount = definition.frameCount ?? 1;
         const validPlaybackModes = ["repeat", "once", "bidirectional" ];
 
         if (! validPlaybackModes.includes(definition.playbackMode)) {

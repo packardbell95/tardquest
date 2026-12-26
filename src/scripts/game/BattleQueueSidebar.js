@@ -42,10 +42,12 @@ const BattleQueueSidebar = {
         $battleQueueSection.classList.add("open");
         InventorySidebar?.open("main");
 
-        if (BattleSystem.isActive) {
-            const index = BattleSystem.playerPartyMemberIndex;
-            const activePartyMember = BattleSystem.playerEntity.party[index];
-            this.highlight(activePartyMember.id);
+        if (BattleSystem.isActive && !BattleSystem.roundCommitted) {
+            const activePartyMember =
+                BattleSystem.getActivePlayerPartyMember();
+            if (activePartyMember && !activePartyMember.isDead()) {
+                this.highlight(activePartyMember.id);
+            }
         }
     },
 
@@ -128,7 +130,11 @@ const BattleQueueSidebar = {
         const partyMembers = this.getPartyMembers();
         const orderedMoves =
             BattleSystem.getBackfilledOrderedMoves(tentativeMoves);
-        console.log({ partyMembers, orderedMoves });
+        const knownActors = new Set([...BattleSystem.queuedMoves, ...tentativeMoves].map(move => move.actor));
+        const provisional = ! BattleSystem.roundCommitted && partyMembers.some(member =>
+            BattleSystem.isActiveBattleParticipant(member) && ! knownActors.has(member));
+        $battleQueue.dataset.provisional = String(provisional);
+        $battleQueue.title = provisional ? "Provisional turn order: some actions are undecided." : "Committed action order";
 
         for (const partyMember of partyMembers) {
             const $partyMember = partyMember.$battleQueueSidebarElement;
@@ -200,7 +206,9 @@ const BattleQueueSidebar = {
             return;
         }
 
-        partyMember.isDead()
+        (this.hpPresentationGate
+            ? this.hpPresentationGate.isVisiblyDead(partyMember)
+            : partyMember.isDead())
             ? $partyMember.classList.add("dead")
             : $partyMember.classList.remove("dead");
 
@@ -226,7 +234,9 @@ const BattleQueueSidebar = {
             "portrait",
             partyMember.type,
             actorIsEnemy ? "flipped" : "",
-            partyMember.isDead() ? "dead" : "",
+            (this.hpPresentationGate
+                ? this.hpPresentationGate.isVisiblyDead(partyMember)
+                : partyMember.isDead()) ? "dead" : "",
         ].filter(e => e).join(" ");
 
         const partyMemberColor = partyMember.portrait.tint;
@@ -259,7 +269,11 @@ const BattleQueueSidebar = {
                                 data-stat-core="hp"
                                 cautionAtOrBelowPercentage="25"
                                 dangerAtOrBelowPercentage="10"
-                                value="${partyMember.stats.core.hp}"
+                                value="${this.hpPresentationGate
+                                    ? this.hpPresentationGate.getVisibleHp(
+                                        partyMember
+                                    )
+                                    : partyMember.stats.core.hp}"
                                 max="${partyMember.stats.core.maxHp}"
                                 height="16"
                             ></progress-bar>
@@ -295,7 +309,7 @@ const BattleQueueSidebar = {
             target?.isDead() ? "dead" : "",
         ].filter(e => e).join(" ");
 
-        const summaryActionHtml = this._getSummaryActionHtml(moveType);
+        const summaryActionHtml = this._getSummaryActionHtml(moveType, queuedMove);
         const targetNameHtml = target?.name
             ? `<span class="${targetIsEnemy ? "enemy" : "friendly"}">` +
                 `${target.name}</span>`
@@ -321,7 +335,7 @@ const BattleQueueSidebar = {
                 </div>
                 <div style="display: flex; flex-direction: column; margin-left: 1ch;">
                     <div style="display: flex; flex-direction: row; gap: 1ch;">
-                        <div style="width: 30px; height: 30px; image-rendering: pixelated; background-color: #f00; mask-image: url(assets/interface/ui/battle-icons/${moveType}.png); mask-size: contain; mask-position: center; mask-repeat: no-repeat;"></div>
+                        <div style="width: 30px; height: 30px; image-rendering: pixelated; background-color: #f00; mask-image: url(assets/interface/ui/battle-icons/${moveType === "learned move" ? "attack" : moveType}.png); mask-size: contain; mask-position: center; mask-repeat: no-repeat;"></div>
                         ${targetHtml}
                     </div>
                     <div>
@@ -348,8 +362,16 @@ const BattleQueueSidebar = {
         }
     },
 
-    _getSummaryActionHtml: function(moveType) {
+    _getSummaryActionHtml: function(moveType, action = null) {
         switch (moveType) {
+            case "learned move": {
+                const name = action?.actor.resolveMoveDefinition?.(action.moveId)?.name ?? "Move";
+                const safeName = name.replace(/[&<>"']/g, character =>
+                    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+                return `<span>Using ${safeName}</span>`;
+            }
+            case "wait":
+                return `<span>Waiting</span>`;
             case "attack":
                 return `<span class="action">Attacking</span>`;
             case "persuade":

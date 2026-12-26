@@ -9,6 +9,29 @@
 const InventorySidebar = {
     // Whether sidebar buttons are interactive
     enabled: true,
+    _inventoryModal: null,
+    canOpen: () => typeof GameControl === "undefined" || GameControl.canOpenInventory?.() !== false,
+    openInventoryModal(title, message, buttons) {
+        if (!this.canOpen() || !this.enabled) return false;
+        let ownModal;
+        Modal.open(title, message, buttons, {
+            onopen: () => {ownModal = Modal._$modal; this._inventoryModal = ownModal;},
+            onclose: () => {if (this._inventoryModal === ownModal) this._inventoryModal = null;},
+        });
+        return true;
+    },
+    enforceAccess() {
+        const allowed = this.canOpen();
+        const notice = document.getElementById("inventoryAccessNotice");
+        if (notice) notice.hidden = allowed;
+        if (!allowed) {
+            if (this._inventoryModal && typeof Modal !== "undefined" && Modal._$modal === this._inventoryModal) Modal.close();
+            this._inventoryModal = null;
+            if (this.getCurrentSectionElement()?.getAttribute("name") !== "main") this.open("main", true);
+            if (typeof SystemMenus !== "undefined") SystemMenus.closeInventory?.();
+            this.setEnabled(false);
+        }
+    },
 
     // Sections of the sidebar, keyed by name
     sections: {
@@ -44,7 +67,7 @@ const InventorySidebar = {
 
     // Enable/disable all buttons within the sidebar without hiding it
     setEnabled: (enabled) => {
-        InventorySidebar.enabled = Boolean(enabled);
+        InventorySidebar.enabled = Boolean(enabled) && InventorySidebar.canOpen();
 
         const buttons = [
             ...document.querySelectorAll("#inventory button"),
@@ -217,6 +240,7 @@ const InventorySidebar = {
 
     // Shows the requested section in the sidebar
     open: (sectionName, overrideSection = false) => {
+        if (sectionName !== "main" && (!InventorySidebar.canOpen() || !InventorySidebar.enabled)) return false;
         InventorySidebar.changeTitle(sectionName);
         InventorySidebar.updateCloseButton(sectionName);
         InventorySidebar.updateScrollButtons(sectionName);
@@ -293,6 +317,7 @@ const InventorySidebar = {
         if (InventorySidebar.sectionIsEmpty(sectionName)) {
             InventorySidebar.releaseTheFly(sectionName);
         }
+        return true;
     },
 
     updateRightSidebar: (sectionName) => {
@@ -477,7 +502,7 @@ const InventorySidebar = {
 
     createButton: (sectionName, id, definition, quantity) => {
         const $button = document.createElement("button");
-        $button.className = `${sectionName}-${id}`;
+        $button.className = "inventory-entry";
         $button.dataset.id = id;
         $button.dataset.cursorhorizontal = "start";
         $button.dataset.cursorvertical = "end";
@@ -494,6 +519,11 @@ const InventorySidebar = {
 
         const $icon = document.createElement("div");
         $icon.className = "icon";
+        if (typeof definition.icon?.src === "string" &&
+            definition.icon.src !== "") {
+            $icon.style.backgroundImage =
+                `url(${JSON.stringify(definition.icon.src)})`;
+        }
 
         const $label = document.createElement("div");
         $label.className = "label";
@@ -639,6 +669,7 @@ const InventorySidebar = {
         );
 
         $button.onclick = function () {
+            if (!InventorySidebar.canOpen() || !InventorySidebar.enabled) return;
             // Stop any keyboard presses from hitting the button again
             this.blur();
 
@@ -772,6 +803,7 @@ const InventorySidebar = {
         }
 
         $button.onclick = function () {
+            if (!InventorySidebar.canOpen() || !InventorySidebar.enabled) return;
             // Stop any keyboard presses from hitting the button again
             this.blur();
 
@@ -921,6 +953,7 @@ const InventorySidebar = {
         }
 
         $button.onclick = function () {
+            if (!InventorySidebar.canOpen() || !InventorySidebar.enabled) return;
             // Stop any keyboard presses from hitting the button again
             this.blur();
 
@@ -1066,6 +1099,7 @@ const InventorySidebar = {
         }
 
         $button.onclick = function () {
+            if (!InventorySidebar.canOpen() || !InventorySidebar.enabled) return;
             // Stop any keyboard presses from hitting the button again
             this.blur();
 
@@ -1157,7 +1191,7 @@ const InventorySidebar = {
                 `${partyMemberPronoun} <span class="friendly">${hand} hand` +
                 `</span>?`;
 
-            Modal.open(
+            InventorySidebar.openInventoryModal(
                 titleText,
                 modalMessageHtml,
                 [
@@ -1216,7 +1250,7 @@ const InventorySidebar = {
                     : ""
             );
 
-        Modal.open(
+        InventorySidebar.openInventoryModal(
             titleText,
             modalMessageHtml,
             [

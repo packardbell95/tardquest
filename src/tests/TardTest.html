@@ -14,10 +14,36 @@
     <script src="../data/inventory/items.js"></script>
     <script src="../data/inventory/rings.js"></script>
     <script src="../data/inventory/weapons.js"></script>
+    <script src="../scripts/ItemEffectService.js"></script>
+    <script src="../scripts/ItemUseCoordinator.js"></script>
+    <script src="../scripts/InventoryDefinitionRepository.js"></script>
+    <script src="../scripts/MapCellMutationService.js"></script>
 
     <!-- Libraries to test -->
     <script src="../scripts/CorridorTagger.js"></script>
+    <script src="../scripts/engine/Scripting/BAStard.js"></script>
+    <script src="../scripts/engine/Scripting/ObjectScripts.js"></script>
+    <script src="../scripts/engine/Scripting/BAStardProgramCache.js"></script>
+    <script src="../scripts/Minimap.js"></script>
+    <script src="../scripts/engine/Perception/EnvironmentPerception.js"></script>
+    <script src="../scripts/engine/Perception/SightPerceptionService.js"></script>
+    <script src="../scripts/engine/Perception/HearingPerceptionService.js"></script>
+    <script src="../scripts/engine/Perception/SoundPropagationService.js"></script>
+    <script src="../scripts/engine/Perception/SensoryEventTracker.js"></script>
+    <script src="../scripts/engine/Persuasion/PersuasionEvaluator.js"></script>
+    <script src="../scripts/engine/Entities/Party/PartyMemberVoice.js"></script>
+    <script src="../scripts/game/PersuasionPhraseDialog.js"></script>
     <script src="../scripts/Map.js"></script>
+    <script src="../scripts/engine/Entities/Party/PartyMemberMoves.js"></script>
+    <script src="../scripts/SpriteDefinitionSchema.js"></script>
+    <script src="../scripts/engine/Battle/BattleAccuracy.js"></script>
+    <script src="../scripts/BattlePresentationSchema.js"></script>
+    <script src="../scripts/ImageAssetSchema.js"></script>
+    <script src="../scripts/World.js"></script>
+    <script src="../scripts/SceneRenderer.js"></script>
+    <script src="../scripts/editor/Editor.js"></script>
+    <script src="../scripts/editor/EditorBattlePresentations.js"></script>
+    <script src="../scripts/editor/EditorEntityScripts.js"></script>
     <script src="../scripts/Menu.js"></script>
     <script src="../scripts/Music.js"></script>
     <script
@@ -27,7 +53,7 @@
         src="../scripts/engine/Entities/Map/Traits/Movement/Pursue.js"
     ></script>
     <script
-        src="../scripts/engine/Entities/Map/Traits/Movement/Realtime/BackAndForth.js"
+        src="../scripts/engine/Entities/Map/Traits/Movement/Realtime/RuntimeEntityRealtimeAdapter.js"
     ></script>
     <script
         src="../scripts/engine/Entities/Map/Traits/Movement/TargetAndWait.js"
@@ -36,7 +62,6 @@
     <script
         src="../scripts/engine/Entities/Party/PartyMemberBuilder.js"
     ></script>
-    <script src="../scripts/engine/Map/MapGenerator.js"></script>
     <script src="../scripts/EntityMovementPlanner.js"></script>
 
     <!-- Test Suites -->
@@ -51,6 +76,21 @@
     <script src="suites/GameMap/movementCheck.js"></script>
     <script src="suites/GameMap/mapEntity-management.js"></script>
     <script src="suites/GameMap/mapEntity-inventoryManagement.js"></script>
+
+    <script src="suites/SceneRenderer/environmentMap.js"></script>
+    <script src="suites/World/textures.js"></script>
+    <script src="suites/World/backgrounds.js"></script>
+    <script src="suites/World/definitionIds.js"></script>
+    <script src="suites/World/inventoryDefinitions.js"></script>
+    <script src="suites/World/persuasionDefinitions.js"></script>
+    <script
+        src="suites/InventoryDefinitionRepository/allTests.js"
+    ></script>
+    <script src="suites/Editor/definitionIds.js"></script>
+    <script src="suites/Editor/inventoryDefinitions.js"></script>
+    <script src="suites/Editor/persuasionDefinitions.js"></script>
+    <script src="suites/Persuasion/phraseSelection.js"></script>
+    <script src="suites/Editor/mapEraser.js"></script>
 
     <script
         src="suites/EntityMovementPlanner/CorridorTagger/allTests.js"
@@ -90,9 +130,6 @@
         src="suites/EntityMovementPlanner/cooperativePathfindingTest.js"
     ></script>
 
-    <script src="suites/engine/Map/helpers/booleanMapFloodFill.js"></script>
-    <script src="suites/engine/Map/helpers/renderBooleanMap.js"></script>
-    <script src="suites/engine/Map/MapGenerator.js"></script>
 </head>
 <body>
     <section>
@@ -141,9 +178,47 @@
         GameMap_fieldOfVisionUnobstructed();
         GameMap_fieldOfVisionObstructed();
         GameMap_fieldOfVisionLevels();
+        GameMap_fieldOfVisionTouchingCorners();
+        GameMap_lightingVisibility();
 
         testGroup("Map: Corridor Tagger");
         GameMap_CorridorTagger_allTests();
+
+        testGroup("Scene Renderer: Environment Map");
+        SceneRenderer_environmentMap();
+
+        testGroup("World: Surface Images");
+        World_textures();
+
+        testGroup("World: Backgrounds");
+        World_backgrounds();
+
+        testGroup("World: Definition IDs");
+        World_definitionIds();
+
+        testGroup("World: Inventory Definitions");
+        World_inventoryDefinitions();
+
+        testGroup("World: Persuasion Definitions");
+        World_persuasionDefinitions();
+
+        testGroup("Inventory Definition Repository");
+        InventoryDefinitionRepository_allTests();
+
+        testGroup("Editor: Inventory Definitions");
+        Editor_inventoryDefinitions();
+
+        testGroup("Editor: Persuasion Definitions");
+        Editor_persuasionDefinitions();
+
+        testGroup("Persuasion: Phrase Selection");
+        Persuasion_phraseSelection();
+
+        testGroup("Editor: Definition IDs");
+        Editor_definitionIds();
+
+        testGroup("Editor: Map Eraser");
+        Editor_mapEraser();
 
         // @TODO Update these tests. They are outdated
         // testGroup("Map: MapEntity Management");
@@ -170,9 +245,6 @@
         EntityMovementPlanner_realtimeMovementTest();
         // ⚠️ Incomplete test. Skipping for now
         // EntityMovementPlanner_cooperativePathfindingTest();
-
-        testGroup("Engine: Map Generator");
-        EngineMap_MapGeneratorTest();
 
         // END OF TESTS
 

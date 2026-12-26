@@ -1,6 +1,224 @@
 "use strict";
 
 const EntityMovementPlanner = {
+    // Separate bounds for physical opportunities and all BAStard work invoked
+    // by a movement tick (including reactions). Neither advances GameplayClock.
+    maxAttemptsPerTick: 256,
+    maxScriptOperationsPerTick: 100000,
+
+    stableOrder(entities) {
+        return [...entities].sort((a, b) => {
+            const first = String(a.placementId ?? a.id);
+            const second = String(b.placementId ?? b.id);
+            return first < second ? -1 : first > second ? 1 : a.id - b.id;
+        });
+    },
+
+    runTurn(gameMap, entities, { source = "turn", destination, opportunities, ordered = false, isCurrent = () => true } = {}) {
+        if (gameMap._movementBudget) return [];
+        const generation = gameMap.movementGeneration ?? 0;
+        const budget = { remaining: this.maxScriptOperationsPerTick };
+        const results = [];
+        const active = () => (gameMap.movementGeneration ?? 0) === generation &&
+            gameMap.canRunMovement();
+        const eligible = entity => active() && entity.isActive && entity.isAlive &&
+            ! entity.pendingScriptRemoval && ! entity.movementDisabled && isCurrent() &&
+            (source === "sequence" || !entity.scriptedMovementOwner) &&
+            gameMap.entities.includes(entity);
+        gameMap._movementBudget = budget;
+        let attempts = 0;
+        let exceeded = false;
+        try {
+            const turns = [];
+            // Freeze every participant before any actor can react to a step.
+            for (const entity of ordered ? entities : this.stableOrder(entities)) {
+                if (! eligible(entity) || entity.isStunned?.()) continue;
+                if (budget.remaining <= 0 || turns.length >= this.maxAttemptsPerTick) {
+                    exceeded = true;
+                    break;
+                }
+                --budget.remaining;
+                const allowance = opportunities ?? (entity.resolveMovementAllowance?.(gameMap) ??
+                    entity.movesPerTurn ?? 1);
+                turns.push({ entity, remaining: Number.isSafeInteger(allowance) &&
+                    allowance >= 0 ? allowance : 0, route: null, goal: null, occupancy: [] });
+                entity._movementTurnDebug = {source, allowance: turns.at(-1).remaining, remaining: turns.at(-1).remaining};
+            }
+            while (active() && turns.some(turn => turn.remaining > 0)) {
+                for (const turn of turns) {
+                    if (! turn.remaining) continue;
+                    if (attempts >= this.maxAttemptsPerTick || budget.remaining <= 0) {
+                        exceeded = true;
+                        break;
+                    }
+                    --turn.remaining;
+                    turn.entity._movementTurnDebug.remaining = turn.remaining;
+                    ++attempts;
+                    --budget.remaining;
+                    const result = this.executeStep(gameMap, turn, {
+                        source, destination, eligible: () => eligible(turn.entity) &&
+                            budget.remaining > 0,
+                    });
+                    results.push(result);
+                    if (active() && budget.remaining > 0) gameMap.onMovementOpportunityResolved?.(result);
+                    if (["cancelled", "arrived"].includes(result.kind)) turn.remaining = 0;
+                    if (! active()) break;
+                }
+                if (exceeded) break;
+            }
+            exceeded ||= budget.remaining <= 0;
+        } finally {
+            for (const entity of entities) if (entity._movementTurnDebug) entity._movementTurnDebug.remaining = 0;
+            delete gameMap._movementBudget;
+        }
+        if (exceeded) {
+            const diagnostic = { code: "MOVEMENT_BUDGET", level: "warn",
+                message: "Movement tick execution budget exceeded; remaining opportunities cancelled." };
+            gameMap.onMovementDiagnostic?.(diagnostic);
+            if (! gameMap.onMovementDiagnostic) console.warn(diagnostic.message);
+        }
+        return results;
+    },
+
+    obstruction(gameMap, entity, coordinate) {
+        if (! gameMap.inBounds(coordinate.x, coordinate.y) ||
+            gameMap.getCell(coordinate.x, coordinate.y)?.isWall) return "terrain";
+        return gameMap.entities.some(other => other !== entity &&
+            other.isActive && other.isAlive && other.blocksMovement !== false &&
+            (entity.isRealtime || other.type === "player" && entity.scriptedMovementOwner || other.scriptedMovementOwner || other.isAutonomous || other.isRealtime || typeof other.onTouch === "function") &&
+            other.x === coordinate.x && other.y === coordinate.y) ? "entity" : false;
+    },
+
+    executeStep(gameMap, turn, { source, destination, eligible }) {
+        const { entity } = turn;
+        const result = { kind: "cancelled", actorId: entity.placementId ?? entity.id, actorRuntimeId: entity.id,
+            attempted: null, obstruction: false, stepConsumed: false,
+            knowledgeChanged: false };
+        const notify = name => entity[name]?.(gameMap,
+            name === "onMovementBlocked" && result.obstruction === "entity"
+                ? gameMap.entities.find(other => other !== entity && other.isActive &&
+                    other.isAlive && other.blocksMovement !== false &&
+                    other.x === result.attempted?.x && other.y === result.attempted?.y) ?? entity
+                : entity, {
+            kind: result.kind, actorId: String(result.actorId),
+            attemptedX: result.attempted?.x ?? false,
+            attemptedY: result.attempted?.y ?? false,
+            obstruction: result.obstruction, stepConsumed: result.stepConsumed,
+            knowledgeChanged: result.knowledgeChanged,
+        });
+        if (! eligible()) return result;
+        if (source === "realtime" && !entity.prepareScriptMovement) {
+            return {...result, kind: "waited", stepConsumed: true};
+        }
+        {
+            if (destination) entity.setTarget(destination.x, destination.y, source === "sequence" ? "sequence" : "script");
+            else if (entity.prepareScriptMovement) entity.prepareScriptMovement(gameMap);
+            else entity.targetCheck?.(gameMap);
+            if (! eligible()) return result;
+            if (! entity.hasTarget()) {
+                entity._lastMovementArrival = null;
+                turn.route = null;
+                return { ...result, kind: "waited", stepConsumed: true };
+            }
+            if (entity.isOnTarget()) {
+                result.kind = "arrived";
+                const arrival = `${entity.target.x},${entity.target.y}`;
+                if (entity._lastMovementArrival !== arrival) {
+                    entity._lastMovementArrival = arrival;
+                    notify("onDestinationReached");
+                }
+                return result;
+            }
+            entity._lastMovementArrival = null;
+            const goal = `${entity.target.x},${entity.target.y}`;
+            const origin = `${entity.x},${entity.y}`;
+            // A realtime script returning an adjacent cell expresses a local
+            // attempt, including contact with a known wall or occupant. Longer
+            // goals still use believed routing. No bounce/contact is implicit.
+            if (source === "realtime" && Math.abs(entity.target.x - entity.x) +
+                Math.abs(entity.target.y - entity.y) === 1) {
+                turn.route = [[entity.target.x, entity.target.y]];
+            } else if (! turn.route || turn.goal !== goal || turn.origin !== origin ||
+                turn.knowledgeRevision !== entity.knowledge?.revision) {
+                turn.goal = goal;
+                // Believed routing never consults unseen terrain or occupants.
+                const blocked = gameMap.entities.filter(other => other !== entity &&
+                    other.id !== entity.targetEntityId &&
+                    this.obstruction(gameMap, entity, other) === "entity" &&
+                    (!entity.knowledge ||
+                        gameMap.observeEntity(entity, other, {
+                            classificationOnly: true,
+                        }).classification === "clear"))
+                    .map(other => ({ x: other.x, y: other.y }));
+                turn.route = gameMap.findBelievedPath(entity, [entity.x, entity.y],
+                    [entity.target.x, entity.target.y], [...blocked, ...(turn.occupancy ?? [])])?.slice(1) ?? null;
+                turn.knowledgeRevision = entity.knowledge?.revision;
+                turn.origin = origin;
+            }
+            if (! turn.route?.length) {
+                result.kind = "blocked";
+                result.stepConsumed = true;
+                notify("onPathUnavailable");
+                turn.remaining = 0;
+                return result;
+            }
+            result.attempted = { x: turn.route[0][0], y: turn.route[0][1] };
+        }
+
+        const previous = { x: entity.x, y: entity.y };
+        result.stepConsumed = true;
+        // setCoordinate calls this again AFTER beforeMove, so scripts cannot
+        // invalidate a checked cell and then commit stale movement into it.
+        entity._validateMovementCommit = coordinate => {
+            result.attempted = { ...coordinate };
+            if (! eligible() || entity.x !== previous.x || entity.y !== previous.y) {
+                result.kind = "cancelled";
+                return false;
+            }
+            result.obstruction = this.obstruction(gameMap, entity, coordinate);
+            if (result.obstruction) result.kind = "blocked";
+            return ! result.obstruction;
+        };
+        result.kind = "waited";
+        entity._movementAttemptActive = eligible;
+        try {
+            if (gameMap.entities.some(other => other.id === entity.targetEntityId &&
+                other.x === result.attempted.x && other.y === result.attempted.y &&
+                typeof other.onTouch === "function")) {
+                // Legacy pursuit spends an opportunity contacting its target;
+                // the commit validator still forbids overlapping cell claims.
+                entity.moveTowards(result.attempted, gameMap);
+            } else if (this.obstruction(gameMap, entity, result.attempted)) {
+                result.obstruction = this.obstruction(gameMap, entity, result.attempted);
+                result.kind = "blocked";
+                turn.route = null;
+            } else entity.moveTowards(result.attempted, gameMap);
+        } finally {
+            delete entity._validateMovementCommit;
+            delete entity._movementAttemptActive;
+        }
+        if (! eligible() || result.kind === "cancelled") return { ...result, kind: "cancelled" };
+        const moved = entity.x !== previous.x || entity.y !== previous.y;
+        if (moved) {
+            result.obstruction = false;
+            result.kind = entity.isOnTarget() ? "arrived" : "moved";
+            turn.route?.shift();
+            if (entity.x !== result.attempted.x || entity.y !== result.attempted.y) turn.route = null;
+            turn.origin = `${entity.x},${entity.y}`;
+            result.knowledgeChanged = entity.knowledge?.movement(gameMap, result, entity) ?? false;
+            if (result.kind === "arrived") {
+                entity._lastMovementArrival = `${entity.target.x},${entity.target.y}`;
+                notify("onDestinationReached");
+            }
+        } else if (result.kind === "blocked") {
+            turn.route = null;
+            result.knowledgeChanged = entity.knowledge?.movement(gameMap, result, entity) ?? false;
+            if (result.obstruction === "entity") (turn.occupancy ??= []).push({...result.attempted});
+            notify("onMovementBlocked");
+        }
+        return result;
+    },
+
     // How many steps into the future the planner should anticipate
     windowSize: 20,
 
@@ -451,8 +669,8 @@ const EntityMovementPlanner = {
                     const bPriority = b.getMovementPriority();
 
                     return aPriority === bPriority
-                        ? a.id > b.id
-                        : aPriority < bPriority;
+                        ? String(a.id).localeCompare(String(b.id))
+                        : bPriority - aPriority;
                 }
             )
             .map(e => e.id);

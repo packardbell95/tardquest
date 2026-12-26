@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Stage 9B pixel Image Editor UI smoke test</title>
+<link rel="stylesheet" href="../../assets/editor/interface.css">
+<style>
+    html, body { margin: 0; font: 14px sans-serif; }
+    #newPoolImage { margin: 2rem; }
+</style></head><body>
+<button id="newPoolImage" type="button">New Image</button>
+<select id="imagePoolFilter"><option value="all">All</option></select>
+    <dialog id="imagePixelEditorDialog" class="pixel-image-editor-dialog"
+        aria-labelledby="pixelEditorTitle">
+        <div class="pixel-editor-window">
+            <header class="pixel-editor-header">
+                <h2 id="pixelEditorTitle" class="pixel-editor-title">Edit Image</h2>
+                <label id="pixelEditorImageNameLabel"
+                    class="pixel-editor-image-name" hidden>
+                    <input id="pixelEditorImageName" type="text"
+                        maxlength="128" aria-label="Image name" value="Untitled Image"
+                        title="Image name">
+                </label>
+                <div class="pixel-editor-history">
+                    <button id="pixelEditorUndo" type="button"
+                        title="Undo (Ctrl+Z)">↶ Undo</button>
+                    <button id="pixelEditorRedo" type="button"
+                        title="Redo (Ctrl+Shift+Z or Ctrl+Y)">↷ Redo</button>
+                </div>
+            </header>
+            <div class="pixel-editor-workspace">
+                <aside class="pixel-editor-tools" aria-label="Drawing tools">
+                    <button data-pixel-tool="select"
+                        title="Select (M); Ctrl adds, Shift extends; drag inside to move">
+                        <span class="icon tool select" aria-hidden="true"></span>
+                        Select</button>
+                    <button data-pixel-tool="lasso"
+                        title="Lasso (Q); drag or click points, Enter to close">
+                        <span class="pixel-editor-tool-symbol"
+                            aria-hidden="true">〰</span> Lasso</button>
+                    <button data-pixel-tool="brush"
+                        title="Brush (B); Shift-click for lines, Ctrl+Shift for 45°">
+                        <span class="icon tool brush" aria-hidden="true"></span>
+                        Brush</button>
+                    <button data-pixel-tool="eraser"
+                        title="Eraser (E); hardness, force and 45° Shift-lines">
+                        <span class="icon tool eraser" aria-hidden="true"></span>
+                        Eraser</button>
+                    <button data-pixel-tool="fill" title="Paint Bucket (G)">
+                        <span class="icon tool bucket" aria-hidden="true"></span>
+                        Paint Bucket</button>
+                    <button data-pixel-tool="eyedropper"
+                        title="Eyedropper (I); Alt-click with another tool">
+                        <span class="icon tool eyedropper" aria-hidden="true"></span>
+                        Eyedropper</button>
+                    <button data-pixel-tool="rectangle" title="Rectangle (R)">
+                        <span class="icon tool square" aria-hidden="true"></span>
+                        Rectangle</button>
+                    <button data-pixel-tool="ellipse" title="Ellipse (O)">
+                        <span class="icon tool circle" aria-hidden="true"></span>
+                        Ellipse</button>
+                </aside>
+                <div class="pixel-editor-center">
+                    <div class="pixel-editor-options">
+                        <div id="pixelEditorCanvasDimensions"
+                            class="pixel-editor-dimensions" hidden>
+                            <label>Width <input id="pixelEditorWidth"
+                                type="number" min="1" max="4096" step="1"
+                                value="32"></label>
+                            <label>Height <input id="pixelEditorHeight"
+                                type="number" min="1" max="4096" step="1"
+                                value="32"></label>
+                        </div>
+                        <div class="pixel-editor-color-stack"
+                            aria-label="Foreground and background colors">
+                            <label class="pixel-editor-swatch-background"
+                                title="Background color (right click)">
+                                <input id="pixelEditorBackgroundColor"
+                                    type="color" value="#ffffff"
+                                    aria-label="Background color">
+                            </label>
+                            <label class="pixel-editor-swatch-foreground"
+                                title="Foreground color (left click)">
+                                <input id="pixelEditorColor" type="color"
+                                    value="#292929" aria-label="Foreground color">
+                            </label>
+                            <button id="pixelEditorSwapColors" type="button"
+                                title="Swap colors (X)" aria-label="Swap colors">⇄</button>
+                            <details class="pixel-editor-alpha-menu">
+                                <summary title="Set color opacity (0–255)"
+                                    aria-label="Set foreground and background opacity">α</summary>
+                                <div class="pixel-editor-alpha-options">
+                                    <label>Foreground opacity
+                                        <input id="pixelEditorForegroundAlpha"
+                                            type="range" min="0" max="255"
+                                            value="255" aria-label="Foreground opacity">
+                                        <output id="pixelEditorForegroundAlphaValue">255</output>
+                                    </label>
+                                    <label>Background opacity
+                                        <input id="pixelEditorBackgroundAlpha"
+                                            type="range" min="0" max="255"
+                                            value="255" aria-label="Background opacity">
+                                        <output id="pixelEditorBackgroundAlphaValue">255</output>
+                                    </label>
+                                </div>
+                            </details>
+                        </div>
+                        <label>Size <input id="pixelEditorBrushSize" type="number"
+                            min="1" max="32" value="1"></label>
+                        <div id="pixelEditorBrushSettings"
+                            class="pixel-editor-brush-settings" hidden>
+                        <label id="pixelEditorHardnessControl" hidden>
+                            Hardness <input id="pixelEditorHardness"
+                                type="range" min="0" max="100" value="70">
+                        </label>
+                        <label id="pixelEditorForceControl" hidden>
+                            Force <input id="pixelEditorForce"
+                                type="range" min="0" max="100" value="100">
+                        </label>
+                        </div>
+                        <label id="pixelEditorEraserShapeControl" hidden>
+                            Eraser shape <select id="pixelEditorEraserShape">
+                                <option value="square">Square</option>
+                                <option value="circle">Circle</option>
+                            </select>
+                        </label>
+                        <label id="pixelEditorFilledControl" hidden>
+                            <input id="pixelEditorFilled" type="checkbox">
+                            Filled shapes</label>
+                        <label><input id="pixelEditorGrid" type="checkbox"
+                            checked> Grid</label>
+                        <div id="pixelEditorTransformActions"
+                            class="pixel-editor-transform-actions" hidden>
+                            <button data-pixel-transform="rotate-left"
+                                type="button" title="Rotate selection left 90°"
+                                aria-label="Rotate selection left 90°">↶</button>
+                            <button data-pixel-transform="rotate-right"
+                                type="button" title="Rotate selection right 90°"
+                                aria-label="Rotate selection right 90°">↷</button>
+                            <button data-pixel-transform="flip-horizontal"
+                                type="button" title="Flip selection horizontally"
+                                aria-label="Flip selection horizontally">⇋</button>
+                            <button data-pixel-transform="flip-vertical"
+                                type="button" title="Flip selection vertically"
+                                aria-label="Flip selection vertically">⇅</button>
+                        </div>
+                        <div class="pixel-editor-zoom">
+                            <button id="pixelEditorZoomOut" type="button"
+                                title="Zoom out">−</button>
+                            <output id="pixelEditorZoomValue">100%</output>
+                            <button id="pixelEditorZoomIn" type="button"
+                                title="Zoom in">+</button>
+                            <button id="pixelEditorZoomFit" type="button">Fit</button>
+                        </div>
+                    </div>
+                    <div class="pixel-editor-viewport">
+                        <div class="pixel-editor-stage">
+                            <canvas id="pixelEditorCanvas" tabindex="0"
+                                aria-label="Pixel editing canvas"></canvas>
+                            <canvas id="pixelEditorOverlay"
+                                aria-hidden="true"></canvas>
+                            <div id="pixelEditorPixelGrid"
+                                aria-hidden="true"></div>
+                            <div id="pixelEditorBrushCursor"
+                                aria-hidden="true" hidden></div>
+                            <div id="pixelEditorSelectionBounds"
+                                class="pixel-editor-selection-bounds" hidden>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="pixelEditorToolHint" class="pixel-editor-shortcuts"
+                        aria-live="polite"></p>
+                </div>
+                <aside class="pixel-editor-layer-sidebar">
+                    <h3>Layers</h3>
+                    <div id="pixelEditorLayers" class="pixel-editor-layers"
+                        aria-label="Image layers"></div>
+                    <div class="pixel-editor-layer-actions">
+                        <div class="pixel-editor-layer-action-row">
+                            <button id="pixelEditorAddLayer" type="button">Add</button>
+                            <button id="pixelEditorDuplicateLayer"
+                                type="button">Duplicate</button>
+                            <button id="pixelEditorDeleteLayer"
+                                type="button">Delete</button>
+                        </div>
+                        <div class="pixel-editor-layer-action-row">
+                            <button id="pixelEditorLayerUp" type="button"
+                                title="Bring layer forward">Bring Forward</button>
+                            <button id="pixelEditorLayerDown" type="button"
+                                title="Send layer backward">Send Backward</button>
+                        </div>
+                        <div class="pixel-editor-layer-action-row">
+                            <button id="pixelEditorMergeDown" type="button">
+                                Merge Down</button>
+                            <button id="pixelEditorFlatten" type="button">
+                                Flatten Image</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            <footer class="pixel-editor-footer">
+                <output id="pixelEditorCoordinates"
+                    aria-label="Cursor position and selection size"></output>
+                <output id="pixelEditorStatus" aria-live="polite"></output>
+                <button id="pixelEditorCancel" type="button">Discard / Close</button>
+                <button id="pixelEditorSave" type="button">Save Image</button>
+            </footer>
+        </div>
+    </dialog>
+
+<script src="../../scripts/editor/PixelImageDocument.js"></script>
+<script>
+    "use strict";
+    const storedImages = new Map();
+    const Editor = {
+        imagePoolEditing: { selectedId: null, filter: "all" },
+        world: {
+            getImageDefinition(id) {
+                return storedImages.get(id);
+            },
+            setImageDefinition(image) {
+                storedImages.set(image.id, image);
+                return true;
+            },
+        },
+        setImagePoolStatus(value) {
+            document.body.dataset.status = value;
+        },
+        createPoolImageId(name) {
+            return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        },
+        registerWorldAsset(blob) {
+            return URL.createObjectURL(blob);
+        },
+        releasePoolImageSource(src) {
+            URL.revokeObjectURL(src);
+        },
+        updateImagePoolList() {
+            document.body.dataset.imageCount = storedImages.size;
+        },
+    };
+    document.getElementById("newPoolImage").addEventListener(
+        "click", () => Editor.createBlankPoolImage());
+    window.fixtureImages = storedImages;
+</script>
+<script src="../../scripts/editor/PixelImageEditor.js"></script>
+</body></html>

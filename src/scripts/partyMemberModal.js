@@ -13,14 +13,6 @@
         const modal = document.createElement("dialog");
         modal.className = "modal";
 
-        // Check if player has party healing items
-        const phialCount =
-            playerEntity.inventory.contents.items.phialOfSeed || 0;
-        const canHeal =
-            phialCount > 0 &&
-            ! member.isDead() &&
-            member.stats.core.hp < member.stats.core.maxHp;
-
         // Get member ASCII art
         let asciiArtSection = "";
         const indexedArt = window.ENEMY_ART?.[member?.type];
@@ -43,24 +35,27 @@
                         <div class="party-member-art">
                             <pre class="ascii-art">${art}</pre>
                         </div>
-                        <button
-                            data-feed-button
-                            onclick="feedPartyMember(${partyMemberId})"
-                            ${canHeal ? "" : "disabled"}
-                        >
-                            x${phialCount}
-                        </button>
                     </div>
                 </div>
             `;
         }
 
-        const persuasionSection = member.persuadedBy.persuasionPhrase ? `
+        const recruitmentUtteranceIds = Array.isArray(
+            member.persuadedBy?.utteranceIds
+        ) ? member.persuadedBy.utteranceIds : [];
+        const recruitmentPhrase = typeof PersuasionEvaluator !== "undefined"
+            ? PersuasionEvaluator.resolvePhraseDisplayText(
+                recruitmentUtteranceIds,
+                id => typeof World !== "undefined"
+                    ? World.getUtteranceDefinition(id) : null
+            )
+            : recruitmentUtteranceIds.join(" ");
+        const persuasionSection = recruitmentPhrase ? `
             <div class="party-divider"></div>
             <div class="party-member-persuasion">
                 <strong>Words of Recruitment:</strong><br>
                 <div class="persuasion-text">
-                    "${member.persuadedBy.persuasionPhrase}"
+                    "${recruitmentPhrase}"
                 </div>
             </div>
         ` : "";
@@ -243,60 +238,6 @@
         });
     }
 
-    function feedPartyMember(partyMemberId) {
-        const member = playerEntity.party.find(m => m.id === partyMemberId);
-        if (! member) {
-            console.error("Player party member not found", { partyMemberId });
-            return;
-        }
-
-        const phialCount =
-            playerEntity.inventory.contents.items.phialOfSeed || 0;
-
-        if (phialCount <= 0) {
-            updateBattleLog(
-                `<span class="enemy">You don't own a single ` +
-                `${ITEMS.phialOfSeed.name}!</span>`
-            );
-            return;
-        }
-
-        if (member.isDead()) {
-            updateBattleLog(
-                `<span class="enemy">They're fucking dead, bro. Come on.` +
-                `</span>`
-            );
-            return;
-        }
-
-        if (member.stats.core.hp >= member.stats.core.maxHp) {
-            updateBattleLog(
-                `<span class="friendly">${member.name}</span> is already at ` +
-                `full HP. Overfeeding would lead to serious medical problems ` +
-                `down the road. I would not recommend doing this.`
-            );
-            return;
-        }
-
-        const previousHp = member.stats.core.hp;
-        const phialConsumed = playerEntity.inventory.useItem(
-            "phialOfSeed",
-            playerEntity.leader,
-            member
-        );
-
-        if (! phialConsumed) {
-            updateBattleLog(
-                `<span class="enemy">Failed to use ${ITEMS.phialOfSeed.name}` +
-                `</span>`
-            );
-            return;
-        }
-
-        document.querySelector(".modal")?.close();
-    }
-
     window.showPartyMemberModal = showPartyMemberModal;
     window.editPartyMemberName = editPartyMemberName;
-    window.feedPartyMember = feedPartyMember;
 })();

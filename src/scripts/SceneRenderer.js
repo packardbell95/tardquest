@@ -1,10 +1,18 @@
 "use strict";
 
+const TardQuestRendererEnvironment =
+    typeof EnvironmentPerception !== "undefined"
+        ? EnvironmentPerception
+        : typeof require === "function"
+            ? require("./engine/Perception/EnvironmentPerception.js")
+            : null;
+
 /**
  * The Scene Renderer handles drawing the pseudo-3D environment in the viewport
  */
 const SceneRenderer = {
     mapEntity: null,
+    spriteDefinitions: null,
     tileSize: 1,
     epsilon: 0.000001,
     $canvas: null,
@@ -17,6 +25,9 @@ const SceneRenderer = {
     $backgroundCanvas: null,
     backgroundContext: null,
     backgroundImageData: null,
+    backgroundFrameImageData: [],
+    backgroundDefinition: Object.freeze({ frameCount: 1, frameDelayMs: 100 }),
+    backgroundStartedAtMs: 0,
     $textureImage: null,
     displayWidth: 50,
     displayHeight: 28,
@@ -78,310 +89,10 @@ const SceneRenderer = {
         "tintAmount",
     ]),
 
-    battleSpriteEffects: Object.freeze({
-        damageReaction: {
-            durationMs: 168,
-            interpolation: "smooth",
+    worldBattleSpriteEffects: null,
 
-            keyframes: [
-                {
-                    offset: 0,
-                    translateX: 0,
-                    skewX: 0,
-                    rotation: 0,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.2,
-                    translateX: -4,
-                    skewX: -6,
-                    rotation: -2,
-                    tintAmount: 0.8,
-                },
-                {
-                    offset: 0.4,
-                    translateX: 4,
-                    skewX: 6,
-                    rotation: 2,
-                    tintAmount: 0.6,
-                },
-                {
-                    offset: 0.6,
-                    translateX: -4,
-                    skewX: -8,
-                    rotation: -3,
-                    tintAmount: 0.4,
-                },
-                {
-                    offset: 0.8,
-                    translateX: 4,
-                    skewX: 8,
-                    rotation: 3,
-                    tintAmount: 0.2,
-                },
-                {
-                    offset: 1,
-                    translateX: 0,
-                    skewX: 0,
-                    rotation: 0,
-                    tintAmount: 0,
-                },
-            ],
-        },
+    // All transformation keyframes now come from the active World.
 
-        crtFlash: {
-            durationMs: 500,
-            interpolation: "step",
-
-            keyframes: [
-                { offset: 0, invert: 1 },
-                { offset: 0.1, invert: 0 },
-                { offset: 0.2, invert: 1 },
-                { offset: 0.3, invert: 0 },
-                { offset: 0.4, invert: 1 },
-                { offset: 0.5, invert: 0 },
-                { offset: 0.6, invert: 1 },
-                { offset: 0.7, invert: 0 },
-                { offset: 0.8, invert: 1 },
-                { offset: 0.9, invert: 0 },
-                { offset: 1, invert: 0 },
-            ],
-        },
-
-        poke: {
-            durationMs: 600,
-            interpolation: "linear",
-
-            keyframes: [
-                {
-                    offset: 0,
-                    translateX: 1,
-                    translateY: 1,
-                    scaleX: 1,
-                    scaleY: 1,
-                    skewY: 0,
-                    tintRed: 255,
-                    tintGreen: 0,
-                    tintBlue: 0,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.1,
-                    translateX: 0,
-                    translateY: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    skewY: 0,
-                    tintRed: 247,
-                    tintGreen: 128,
-                    tintBlue: 128,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.2,
-                    translateX: 0,
-                    translateY: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    skewY: 0,
-                    tintRed: 247,
-                    tintGreen: 128,
-                    tintBlue: 128,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.49999,
-                    translateX: 0,
-                    translateY: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    skewY: 0,
-                    tintRed: 247,
-                    tintGreen: 128,
-                    tintBlue: 128,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.5,
-                    translateX: 2,
-                    translateY: 2,
-                    scaleX: 0.7,
-                    scaleY: 0.9,
-                    skewY: 16,
-                    tintRed: 255,
-                    tintGreen: 0,
-                    tintBlue: 0,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.6,
-                    translateX: 1,
-                    translateY: 1,
-                    scaleX: 0.85,
-                    scaleY: 0.95,
-                    skewY: 8,
-                    tintRed: 247,
-                    tintGreen: 128,
-                    tintBlue: 128,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 0.7,
-                    translateX: 0,
-                    translateY: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    skewY: 0,
-                    tintRed: 247,
-                    tintGreen: 128,
-                    tintBlue: 128,
-                    tintAmount: 1,
-                },
-                {
-                    offset: 1,
-                    translateX: 0,
-                    translateY: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    skewY: 0,
-                    tintRed: 247,
-                    tintGreen: 128,
-                    tintBlue: 128,
-                    tintAmount: 1,
-                },
-            ],
-        },
-
-        danceClubHits: {
-            durationMs: 1332,
-            interpolation: "smooth",
-
-            keyframes: [
-                {
-                    offset: 0,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 1,
-                    hueRotation: 0,
-                },
-                {
-                    offset: 0.1415,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 5,
-                    brightness: 1,
-                    hueRotation: 0,
-                },
-                {
-                    offset: 0.1878,
-                    translateX: -90,
-                    skewX: 20,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 5,
-                    hueRotation: 2000,
-                },
-                {
-                    offset: 0.3385,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 3,
-                    hueRotation: 1800,
-                },
-                {
-                    offset: 0.3386,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 1,
-                    hueRotation: 1340.2,
-                },
-                {
-                    offset: 0.48,
-                    translateX: 90,
-                    skewX: -20,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 5,
-                    hueRotation: 1340,
-                },
-                {
-                    offset: 0.6245,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 3,
-                    hueRotation: 1140,
-                },
-                {
-                    offset: 0.6246,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 1,
-                    hueRotation: 660.2,
-                },
-                {
-                    offset: 0.7,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 5,
-                    hueRotation: 660,
-                },
-                {
-                    offset: 0.77515,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: -1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 3,
-                    hueRotation: 460,
-                },
-                {
-                    offset: 0.9249,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 1,
-                    hueRotation: 260,
-                },
-                {
-                    offset: 1,
-                    translateX: 0,
-                    skewX: 0,
-                    scaleX: 1,
-                    scaleY: 1,
-                    contrast: 1,
-                    brightness: 1,
-                    hueRotation: 0,
-                },
-            ],
-        },
-    }),
-
-    spriteCanvasById: {},
     rayCount: 0,
     rayAngles: [],
     rayScreenOffsets: [],
@@ -401,10 +112,12 @@ const SceneRenderer = {
     wallImageData: null,
 
     surfaceTextures: Object.create(null),
+    surfaceTextureTransformCache: new WeakMap(),
+    authoredSurfaceTextureIds: new Set(),
     surfaceSpritesByCell: new Map(),
     wallSurfaceSpritesByFace: new Map(),
-    spriteCanvasById: {},
-    spriteImageDataById: {},
+    spriteCanvasById: Object.create(null),
+    spriteImageDataById: Object.create(null),
 
     environmentMap: {
         width: 0,
@@ -414,6 +127,8 @@ const SceneRenderer = {
         lightR: null,
         lightG: null,
         lightB: null,
+        solid: null,
+        surfaceAmbientStencil: null,
 
         fogDensity: null,
         fogR: null,
@@ -424,6 +139,7 @@ const SceneRenderer = {
     dynamicLightsByCell: [],
     dynamicFogsByCell: [],
     dynamicLightVisibilityCache: new WeakMap(),
+    maximumStaticLightIntensity: 1,
 
     fogSampleStep: 0.25,
     minimumFogLight: 0.05,
@@ -434,6 +150,11 @@ const SceneRenderer = {
     currentSightSensitivity: 1,
     defaultLightVisibilityDistance: 10,
     currentVisibilityDistance: 5,
+    visibleAtmosphericParticlesPresent: false,
+    animatedAtmosphericParticlesPresent: false,
+    atmosphericParticleFrameState: null,
+    environmentMapGameMap: null,
+    environmentMapRevision: -1,
     frontCellLightBonus: 0.25,
     frontLightCellX: -1,
     frontLightCellY: -1,
@@ -443,6 +164,9 @@ const SceneRenderer = {
     sceneContext: null,
     sceneDirty: true,
     animationFrameId: null,
+    presentationHolds: new Set(),
+    nextPresentationHoldId: 1,
+    presentationGeneration: 0,
     lastPresentationTimeMs: 0,
     presentationIntervalMs: 1000 / 20,
 
@@ -461,6 +185,7 @@ const SceneRenderer = {
 
     dynamicLightSampleScratch: { red: 0, green: 0, blue: 0, visibility: 0 },
     noDynamicLightSampleScratch: { red: 0, green: 0, blue: 0, visibility: 0 },
+    surfaceAmbientLightScratch: { red: 1, green: 1, blue: 1 },
     dynamicFogLayersScratch: {
         uncapped: { density: 0, red: 0, green: 0, blue: 0 },
         ceiling: { density: 0, red: 0, green: 0, blue: 0 },
@@ -494,6 +219,9 @@ const SceneRenderer = {
         }
 
         this.mapEntity = mapEntity;
+        this.ceilingHeight = Number.isInteger(mapEntity.gameMap?.ceilingHeight)
+            ? mapEntity.gameMap.ceilingHeight
+            : 1;
         this.fovRadians = this.fovDegrees * Math.PI / 180;
         this.viewDist = (this.displayWidth / 2) / Math.tan(this.fovRadians / 2);
         this.rayCount = Math.ceil(this.displayWidth / this.stripWidth);
@@ -504,59 +232,6 @@ const SceneRenderer = {
         }
 
         this.createEnvironmentMap(mapEntity.gameMap);
-
-        this.surfaceTextures.default = this.generateDefaultTexture();
-        this.surfaceTextures.floor =
-            this.generateNoiseTexture("#533618", "#1a1a1a");
-        this.surfaceTextures.ceiling =
-            this.generateNoiseTexture("#3a0101", "#1e0101");
-        this.surfaceTextures.stone =
-            this.generateNoiseTexture("#555555", "#303030");
-        this.surfaceTextures.moss =
-            this.generateNoiseTexture("#27351f", "#10180d");
-
-        await Promise.all([
-            this.loadSurfaceTexture(
-                "demo01ceiling01",
-                "assets/textures/demo01/ceiling01.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01floor01",
-                "assets/textures/demo01/floor01.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01wall01",
-                "assets/textures/demo01/wall01.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01wall02",
-                "assets/textures/demo01/wall02.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01wall03",
-                "assets/textures/demo01/wall03.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01kkext01",
-                "assets/textures/demo01/kkext01.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01kkext02",
-                "assets/textures/demo01/kkext02.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01kkext03",
-                "assets/textures/demo01/kkext03.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01kkext04",
-                "assets/textures/demo01/kkext04.png"
-            ),
-            this.loadSurfaceTexture(
-                "demo01kkextflags",
-                "assets/textures/demo01/kkextflags.png"
-            ),
-        ]);
     },
 
     loadSurfaceTexture: function(textureId, src) {
@@ -583,8 +258,44 @@ const SceneRenderer = {
         });
     },
 
+    loadTextureDefinitions: async function(definitions = []) {
+        this.surfaceTextures = Object.create(null);
+        this.surfaceTextureTransformCache = new WeakMap();
+        this.authoredSurfaceTextureIds.clear();
+
+        const textures = Array.isArray(definitions)
+            ? definitions
+            : Object.values(definitions ?? {});
+
+        const loadableTextures = textures.filter(texture => {
+            const textureIsValid =
+                typeof texture?.id === "string" &&
+                texture.id !== "" &&
+                typeof texture?.src === "string" &&
+                texture.src !== "";
+            if (! textureIsValid) {
+                console.warn("Ignoring invalid texture definition", {
+                    texture,
+                });
+                return false;
+            }
+
+            return true;
+        });
+
+        await Promise.all(loadableTextures.map(async texture => {
+            await this.loadSurfaceTexture(texture.id, texture.src);
+            this.authoredSurfaceTextureIds.add(texture.id);
+        }));
+    },
+
     createEnvironmentMap: function(gameMap) {
+        this.ceilingHeight = Number.isInteger(gameMap?.ceilingHeight)
+            ? gameMap.ceilingHeight
+            : 1;
+        this.sceneDirty = true;
         this.invalidateDynamicLightVisibilityCache();
+        this.maximumStaticLightIntensity = 0;
 
         const cellCount = gameMap.width * gameMap.height;
 
@@ -595,6 +306,8 @@ const SceneRenderer = {
             lightR: new Float32Array(cellCount),
             lightG: new Float32Array(cellCount),
             lightB: new Float32Array(cellCount),
+            solid: new Uint8Array(cellCount),
+            surfaceAmbientStencil: null,
 
             fogDensity: new Float32Array(cellCount),
             fogR: new Float32Array(cellCount),
@@ -611,19 +324,39 @@ const SceneRenderer = {
         this.environmentMap.fogG.fill(0);
         this.environmentMap.fogB.fill(0);
 
-        // for (let cellY = 8; cellY <= 12; cellY++) {
-        //     for (let cellX = 10; cellX <= 14; cellX++) {
-        //         const index = this.getEnvironmentIndex(cellX, cellY);
-        //         if (index < 0) {
-        //             continue;
-        //         }
+        for (let cellY = 0; cellY < gameMap.height; cellY++) {
+            for (let cellX = 0; cellX < gameMap.width; cellX++) {
+                const cell = gameMap.getCell(cellX, cellY);
+                const environmentIndex = cellX + cellY * gameMap.width;
 
-        //         this.environmentMap.fogDensity[index] = 2.65;
-        //         this.environmentMap.fogR[index] = 0.85;
-        //         this.environmentMap.fogG[index] = 0.25;
-        //         this.environmentMap.fogB[index] = 0.8;
-        //     }
-        // }
+                this.environmentMap.lightR[environmentIndex] =
+                    cell.ambientLight?.r ?? 1;
+                this.environmentMap.lightG[environmentIndex] =
+                    cell.ambientLight?.g ?? 1;
+                this.environmentMap.lightB[environmentIndex] =
+                    cell.ambientLight?.b ?? 1;
+                this.environmentMap.solid[environmentIndex] =
+                    Number(Boolean(cell.isWall));
+                this.maximumStaticLightIntensity = Math.max(
+                    this.maximumStaticLightIntensity,
+                    this.environmentMap.lightR[environmentIndex],
+                    this.environmentMap.lightG[environmentIndex],
+                    this.environmentMap.lightB[environmentIndex]
+                );
+
+                this.environmentMap.fogDensity[environmentIndex] =
+                    cell.fogDensity ?? 0;
+                this.environmentMap.fogR[environmentIndex] =
+                    cell.fogColor?.r ?? 0;
+                this.environmentMap.fogG[environmentIndex] =
+                    cell.fogColor?.g ?? 0;
+                this.environmentMap.fogB[environmentIndex] =
+                    cell.fogColor?.b ?? 0;
+            }
+        }
+        this.createSurfaceAmbientStencil();
+        this.environmentMapGameMap = gameMap;
+        this.environmentMapRevision = gameMap.revision ?? -1;
     },
 
     getEnvironmentIndex: function(cellX, cellY) {
@@ -643,6 +376,127 @@ const SceneRenderer = {
         }
 
         return cellX + cellY * environmentMap.width;
+    },
+
+    getSurfaceAmbientStencilIndex: function(
+        cellX,
+        cellY,
+        ownerX,
+        ownerY
+    ) {
+        const environmentMap = this.environmentMap;
+        const width = environmentMap.width;
+        const height = environmentMap.height;
+        cellX = Math.max(0, Math.min(width - 1, cellX));
+        cellY = Math.max(0, Math.min(height - 1, cellY));
+        const ownerIndex = ownerX + ownerY * width;
+        const candidateIndex = cellX + cellY * width;
+        const solid = environmentMap.solid;
+        if (candidateIndex === ownerIndex) return ownerIndex;
+        if (solid[ownerIndex] || solid[candidateIndex]) return ownerIndex;
+        if (cellX !== ownerX && cellY !== ownerY &&
+            (solid[cellX + ownerY * width] ||
+                solid[ownerX + cellY * width])) return ownerIndex;
+        return candidateIndex;
+    },
+
+    createSurfaceAmbientStencil: function() {
+        const environmentMap = this.environmentMap;
+        const width = environmentMap?.width ?? 0;
+        const height = environmentMap?.height ?? 0;
+        if (width <= 0 || height <= 0 || ! environmentMap.solid) {
+            if (environmentMap) environmentMap.surfaceAmbientStencil = null;
+            return;
+        }
+        const stencil = new Int32Array(width * height * 16);
+        for (let ownerY = 0; ownerY < height; ownerY++) {
+            for (let ownerX = 0; ownerX < width; ownerX++) {
+                const ownerIndex = ownerX + ownerY * width;
+                for (let quadrant = 0; quadrant < 4; quadrant++) {
+                    const leftX = ownerX + (quadrant & 1) - 1;
+                    const topY = ownerY + (quadrant >> 1) - 1;
+                    const offset = (ownerIndex * 4 + quadrant) * 4;
+                    stencil[offset] = this.getSurfaceAmbientStencilIndex(
+                        leftX, topY, ownerX, ownerY);
+                    stencil[offset + 1] = this.getSurfaceAmbientStencilIndex(
+                        leftX + 1, topY, ownerX, ownerY);
+                    stencil[offset + 2] = this.getSurfaceAmbientStencilIndex(
+                        leftX, topY + 1, ownerX, ownerY);
+                    stencil[offset + 3] = this.getSurfaceAmbientStencilIndex(
+                        leftX + 1, topY + 1, ownerX, ownerY);
+                }
+            }
+        }
+        environmentMap.surfaceAmbientStencil = stencil;
+    },
+
+    sampleSurfaceAmbientLight: function(
+        worldX,
+        worldY,
+        result = this.surfaceAmbientLightScratch
+    ) {
+        const environmentMap = this.environmentMap;
+        const lightR = environmentMap?.lightR;
+        const lightG = environmentMap?.lightG;
+        const lightB = environmentMap?.lightB;
+        if (! lightR || ! lightG || ! lightB ||
+            environmentMap.width <= 0 || environmentMap.height <= 0) {
+            result.red = 1;
+            result.green = 1;
+            result.blue = 1;
+            return result;
+        }
+
+        const ownerX = Math.floor(worldX);
+        const ownerY = Math.floor(worldY);
+        const width = environmentMap.width;
+        const height = environmentMap.height;
+        if (ownerX < 0 || ownerY < 0 || ownerX >= width || ownerY >= height) {
+            result.red = 1;
+            result.green = 1;
+            result.blue = 1;
+            return result;
+        }
+        const ownerIndex = ownerX + ownerY * width;
+        const stencil = environmentMap.surfaceAmbientStencil;
+        if (! stencil) {
+            result.red = lightR[ownerIndex] ?? 1;
+            result.green = lightG[ownerIndex] ?? 1;
+            result.blue = lightB[ownerIndex] ?? 1;
+            return result;
+        }
+        const localX = worldX - ownerX;
+        const localY = worldY - ownerY;
+        const rightQuadrant = localX >= 0.5 ? 1 : 0;
+        const bottomQuadrant = localY >= 0.5 ? 1 : 0;
+        const quadrant = rightQuadrant + bottomQuadrant * 2;
+        const stencilOffset = (ownerIndex * 4 + quadrant) * 4;
+        const topLeft = stencil[stencilOffset];
+        const topRight = stencil[stencilOffset + 1];
+        const bottomLeft = stencil[stencilOffset + 2];
+        const bottomRight = stencil[stencilOffset + 3];
+        const xWeight = localX + 0.5 - rightQuadrant;
+        const yWeight = localY + 0.5 - bottomQuadrant;
+
+        const inverseX = 1 - xWeight;
+        const inverseY = 1 - yWeight;
+        const topWeightLeft = inverseX * inverseY;
+        const topWeightRight = xWeight * inverseY;
+        const bottomWeightLeft = inverseX * yWeight;
+        const bottomWeightRight = xWeight * yWeight;
+        result.red = lightR[topLeft] * topWeightLeft +
+            lightR[topRight] * topWeightRight +
+            lightR[bottomLeft] * bottomWeightLeft +
+            lightR[bottomRight] * bottomWeightRight;
+        result.green = lightG[topLeft] * topWeightLeft +
+            lightG[topRight] * topWeightRight +
+            lightG[bottomLeft] * bottomWeightLeft +
+            lightG[bottomRight] * bottomWeightRight;
+        result.blue = lightB[topLeft] * topWeightLeft +
+            lightB[topRight] * topWeightRight +
+            lightB[bottomLeft] * bottomWeightLeft +
+            lightB[bottomRight] * bottomWeightRight;
+        return result;
     },
 
     ensureFogProfiles: function(maxDistance = this.maxViewDepth) {
@@ -1191,14 +1045,8 @@ const SceneRenderer = {
         const softness =
             Math.max(this.epsilon, Number(component.softness ?? radius));
         const edgeStart = Math.max(0, radius - softness);
-        const pulseAmount = Math.max(0, Number(component.pulseAmount ?? 0));
-        let pulseMultiplier = 1;
-
-        if (pulseAmount > 0) {
-            const pulseSpeed = Number(component.pulseSpeed ?? 1);
-            const pulse = Math.sin(timeMs * 0.001 * Math.PI * 2 * pulseSpeed);
-            pulseMultiplier = Math.max(0, 1 + pulse * pulseAmount);
-        }
+        const pulseMultiplier = TardQuestRendererEnvironment
+            ?.pulseMultiplier(component, timeMs) ?? 1;
 
         return {
             radius,
@@ -1316,6 +1164,10 @@ const SceneRenderer = {
     getDynamicLightVisibilityAt: function(worldX, worldY, distance, timeMs) {
         if (this.profilingCountersEnabled) {
             this.incrementProfilingCounter("dynamicLightVisibilityQueries");
+        }
+
+        if (this.currentSightDistance <= 0) {
+            return 0;
         }
 
         let visibility = 0;
@@ -1634,12 +1486,42 @@ const SceneRenderer = {
     },
 
     getWorldVisibilityAt: function(worldX, worldY, distance, timeMs) {
-        const sightVisibility =
-            this.getDistanceVisibility(distance, this.currentSightDistance);
-        const lightVisibility =
-            this.getDynamicLightVisibilityAt(worldX, worldY, distance, timeMs);
+        return this.getDynamicLightSampleAt(
+            worldX,
+            worldY,
+            distance,
+            timeMs
+        ).visibility;
+    },
 
-        return Math.max(sightVisibility, lightVisibility);
+    getStaticLightVisibilityAt: function(
+        worldX,
+        worldY,
+        distance,
+        lightIntensity = null
+    ) {
+        if (lightIntensity === null) {
+            const environmentIndex = this.getEnvironmentIndex(
+                Math.floor(worldX),
+                Math.floor(worldY)
+            );
+            if (environmentIndex < 0) {
+                return 0;
+            }
+
+            lightIntensity = Math.max(
+                this.environmentMap.lightR[environmentIndex] ?? 1,
+                this.environmentMap.lightG[environmentIndex] ?? 1,
+                this.environmentMap.lightB[environmentIndex] ?? 1
+            );
+        }
+
+        return GameMap.getIlluminatedSightVisibility(
+            distance / this.tileSize,
+            this.currentSightDistance / this.tileSize,
+            lightIntensity,
+            this.defaultLightVisibilityDistance / this.tileSize
+        );
     },
 
     getDynamicLightSampleAt: function(
@@ -1648,7 +1530,8 @@ const SceneRenderer = {
         distance,
         timeMs,
         environmentIndex = null,
-        sightVisibility = null
+        sightVisibility = null,
+        staticLightIntensity = null
     ) {
         if (this.profilingCountersEnabled) {
             this.incrementProfilingCounter("dynamicLightSampleQueries");
@@ -1659,6 +1542,7 @@ const SceneRenderer = {
                 this.getDistanceVisibility(distance, this.currentSightDistance);
         }
         const needsLightVisibility = sightVisibility < 1;
+        const observerCanSee = this.currentSightDistance > 0;
 
         const result = this.dynamicLightSampleScratch;
         result.red = 0;
@@ -1669,7 +1553,12 @@ const SceneRenderer = {
         let red = 0;
         let green = 0;
         let blue = 0;
-        let lightVisibility = 0;
+        let lightVisibility = this.getStaticLightVisibilityAt(
+            worldX,
+            worldY,
+            distance,
+            staticLightIntensity
+        );
 
         if (environmentIndex === null) {
             environmentIndex = this.getEnvironmentIndex(
@@ -1679,13 +1568,13 @@ const SceneRenderer = {
         }
 
         if (environmentIndex < 0) {
-            result.visibility = sightVisibility;
+            result.visibility = Math.max(sightVisibility, lightVisibility);
             return result;
         }
 
         const dynamics = this.dynamicLightsByCell[environmentIndex];
         if (! dynamics) {
-            result.visibility = sightVisibility;
+            result.visibility = Math.max(sightVisibility, lightVisibility);
             return result;
         }
 
@@ -1713,7 +1602,7 @@ const SceneRenderer = {
             green += light.green * amount;
             blue += light.blue * amount;
 
-            if (! needsLightVisibility) {
+            if (! needsLightVisibility || ! observerCanSee) {
                 continue;
             }
 
@@ -1764,8 +1653,90 @@ const SceneRenderer = {
         return result;
     },
 
+    getSurfaceLightingDiagnostics: function(
+        worldX,
+        worldY,
+        distance,
+        timeMs = 0,
+        strip = 0,
+        fogSampleIndex = 0,
+        result = {}
+    ) {
+        const cellX = Math.floor(worldX);
+        const cellY = Math.floor(worldY);
+        const environmentIndex = this.getEnvironmentIndex(cellX, cellY);
+        const ambient = this.sampleSurfaceAmbientLight(worldX, worldY);
+        const ambientRed = ambient.red;
+        const ambientGreen = ambient.green;
+        const ambientBlue = ambient.blue;
+        const ambientIntensity = Math.max(
+            ambientRed, ambientGreen, ambientBlue);
+        const sightVisibility = this.getDistanceVisibility(
+            distance, this.currentSightDistance);
+        const staticVisibility = this.getStaticLightVisibilityAt(
+            worldX, worldY, distance, ambientIntensity);
+        const dynamic = this.getDynamicLightSampleAt(
+            worldX,
+            worldY,
+            distance,
+            timeMs,
+            environmentIndex,
+            sightVisibility,
+            ambientIntensity
+        );
+        const dynamicRed = dynamic.red;
+        const dynamicGreen = dynamic.green;
+        const dynamicBlue = dynamic.blue;
+        const combinedVisibility = dynamic.visibility;
+        const fogTransmittance = this.fogProfilesByStrip[strip]
+            ?.fogTransmittance[fogSampleIndex] ?? 1;
+
+        result.cellX = cellX;
+        result.cellY = cellY;
+        result.worldX = worldX;
+        result.worldY = worldY;
+        result.authoredRed = environmentIndex >= 0
+            ? this.environmentMap.lightR[environmentIndex] : 1;
+        result.authoredGreen = environmentIndex >= 0
+            ? this.environmentMap.lightG[environmentIndex] : 1;
+        result.authoredBlue = environmentIndex >= 0
+            ? this.environmentMap.lightB[environmentIndex] : 1;
+        result.ambientRed = ambientRed;
+        result.ambientGreen = ambientGreen;
+        result.ambientBlue = ambientBlue;
+        result.sightVisibility = sightVisibility;
+        result.staticVisibility = staticVisibility;
+        result.dynamicRed = dynamicRed;
+        result.dynamicGreen = dynamicGreen;
+        result.dynamicBlue = dynamicBlue;
+        result.fogTransmittance = fogTransmittance;
+        result.combinedVisibility = combinedVisibility;
+        result.representativeRed = Math.min(1,
+            ambientRed + dynamicRed) * fogTransmittance * combinedVisibility;
+        result.representativeGreen = Math.min(1,
+            ambientGreen + dynamicGreen) * fogTransmittance *
+            combinedVisibility;
+        result.representativeBlue = Math.min(1,
+            ambientBlue + dynamicBlue) * fogTransmittance *
+            combinedVisibility;
+        return result;
+    },
+
     getEnvironmentVisibilityDistance: function(sightDistance) {
+        if (! Number.isFinite(sightDistance) || sightDistance <= 0) {
+            return 0;
+        }
+
         let visibilityDistance = sightDistance;
+
+        if (
+            this.maximumStaticLightIntensity >= GameMap.visibilityThreshold
+        ) {
+            visibilityDistance = Math.max(
+                visibilityDistance,
+                this.defaultLightVisibilityDistance
+            );
+        }
 
         for (const dynamic of this.environmentDynamics) {
             const light = dynamic.light;
@@ -1884,9 +1855,9 @@ const SceneRenderer = {
             this.maxViewDepth
         );
 
-        return (! Number.isFinite(sightRange) || sightRange <= 0)
-            ? this.maxViewDepth
-            : sightRange;
+        return Number.isFinite(sightRange)
+            ? Math.max(0, sightRange)
+            : this.maxViewDepth;
     },
 
     getSightDistance: function(mapEntity) {
@@ -1906,35 +1877,11 @@ const SceneRenderer = {
     },
 
     getDistanceVisibility: function(distance, sightDistance) {
-        const distancesAreValid =
-            Number.isFinite(distance) &&
-            Number.isFinite(sightDistance) &&
-            sightDistance > 0 &&
-            distance < sightDistance;
-
-        if (! distancesAreValid) {
-            return 0;
-        }
-
-        const fadeStart = Math.min(
-            sightDistance,
-            this.currentSightSensitivity * this.tileSize
+        return GameMap.getUnassistedSightVisibility(
+            distance / this.tileSize,
+            sightDistance / this.tileSize,
+            this.currentSightSensitivity
         );
-
-        if (distance <= fadeStart) {
-            return 1;
-        }
-
-        const fadeLength = sightDistance - fadeStart;
-        if (fadeLength <= this.epsilon) {
-            return 1;
-        }
-
-        const progress =
-            Math.max(0, Math.min(1, (distance - fadeStart) / fadeLength));
-        const smoothedProgress = progress * progress * (3 - 2 * progress);
-
-        return 1 - smoothedProgress;
     },
 
     generateGradient: function(colors) {
@@ -1953,42 +1900,6 @@ const SceneRenderer = {
 
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, width, height);
-
-        return ctx.getImageData(0, 0, width, height);
-    },
-
-    generateDefaultTexture: function() {
-        const width = this.textureSize;
-        const height = this.textureSize;
-        const $canvas = document.createElement("canvas");
-        $canvas.width = width;
-        $canvas.height = height;
-
-        const ctx = $canvas.getContext("2d");
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 0, width, height);
-
-        return ctx.getImageData(0, 0, width, height);
-    },
-
-    generateNoiseTexture: function(backgroundColor, foregroundColor) {
-        const width = this.textureSize;
-        const height = this.textureSize;
-        const $canvas = document.createElement("canvas");
-        $canvas.width = width;
-        $canvas.height = height;
-
-        const ctx = $canvas.getContext("2d");
-        ctx.fillStyle = backgroundColor;
-        ctx.fillRect(0, 0, width, height);
-
-        ctx.fillStyle = foregroundColor;
-
-        for (let i = 0; i < (width * height); i++) {
-            const x = Math.floor(Math.random() * width);
-            const y = Math.floor(Math.random() * height);
-            ctx.fillRect(x, y, 1, 1);
-        }
 
         return ctx.getImageData(0, 0, width, height);
     },
@@ -2021,7 +1932,11 @@ const SceneRenderer = {
     },
 
     normalizeStripSize: function(sizePx) {
-        return Math.max(1, Math.min(Math.round(sizePx), this.width));
+        const requested = Math.max(1, Math.round(Number(sizePx) || 1));
+        const viewportWidth = this.width || this.displayWidth;
+        return viewportWidth > 0
+            ? Math.min(requested, viewportWidth)
+            : requested;
     },
 
     setStripWidth: function(widthPx) {
@@ -2030,8 +1945,26 @@ const SceneRenderer = {
     },
 
     setStripSquare: function(sizePx) {
-        this.setStripWidth(sizePx);
-        this.wallHeightStep = this.normalizeStripSize(sizePx);
+        const size = this.normalizeStripSize(sizePx);
+        if (size === this.stripWidth && size === this.wallHeightStep) {
+            return false;
+        }
+        this.stripWidth = size;
+        this.wallHeightStep = size;
+        if (this.$canvas && this.context) {
+            this.rebuildProjection();
+        } else {
+            this.fovRadians = this.fovDegrees * Math.PI / 180;
+            this.viewDist = (this.displayWidth / 2) /
+                Math.tan(this.fovRadians / 2);
+            this.rayCount = Math.ceil(this.displayWidth / this.stripWidth);
+            this.createRayAngles();
+            this.fogProfilesByStrip = [];
+            this.wallDepthByStrip = new Float32Array(this.rayCount);
+            this.backBuffer = null;
+        }
+        this.sceneDirty = true;
+        return true;
     },
 
     rebuildProjection: function() {
@@ -2043,6 +1976,7 @@ const SceneRenderer = {
         this.rebuildBaseBuffer();
         this.rebuildBackgroundImageData();
         this.ensureFogProfiles();
+        this.wallDepthByStrip = new Float32Array(this.rayCount);
         this.backBuffer = null;
     },
 
@@ -2109,7 +2043,87 @@ const SceneRenderer = {
         console.log("setEnemyLayer(): Layer is set", { $e, $el: this.$enemyLayer });
     },
 
-    setBackgroundImage: function($backgroundImage) {
+    paintProceduralBackground: function(
+        context,
+        width,
+        height,
+        definition
+    ) {
+        const type = definition?.type;
+        if (type === "solid") {
+            context.fillStyle = definition.color;
+        } else if (type === "linear" || type === "radial") {
+            let gradient;
+            if (type === "linear") {
+                const angleRadians = (definition.angle ?? 0) * Math.PI / 180;
+                const directionX = Math.sin(angleRadians);
+                const directionY = Math.cos(angleRadians);
+                const halfLength = (
+                    Math.abs(directionX) * width +
+                    Math.abs(directionY) * height
+                ) / 2;
+                const centerX = width / 2;
+                const centerY = height / 2;
+                gradient = context.createLinearGradient(
+                    centerX - directionX * halfLength,
+                    centerY - directionY * halfLength,
+                    centerX + directionX * halfLength,
+                    centerY + directionY * halfLength
+                );
+            } else {
+                gradient = context.createRadialGradient(
+                    (definition.centerX ?? 0.5) * width,
+                    (definition.centerY ?? 0.5) * height,
+                    0,
+                    (definition.centerX ?? 0.5) * width,
+                    (definition.centerY ?? 0.5) * height,
+                    (definition.radius ?? 0.5) * Math.max(width, height)
+                );
+            }
+
+            const stops = [...(definition.stops ?? [])].sort(
+                (first, second) => first.position - second.position
+            );
+            for (const stop of stops) {
+                gradient.addColorStop(stop.position, stop.color);
+            }
+            context.fillStyle = gradient;
+        } else {
+            return false;
+        }
+
+        context.fillRect(0, 0, width, height);
+        return true;
+    },
+
+    setBackgroundDefinition: function(definition) {
+        const isProcedural = ["solid", "linear", "radial"].includes(
+            definition?.type
+        );
+        if (! isProcedural) {
+            return false;
+        }
+
+        this.$backgroundImage = null;
+        this.backgroundDefinition = {
+            ...definition,
+            projection: "fixed",
+            frameCount: 1,
+            frameDelayMs: 100,
+            quantize: definition.quantize !== false,
+        };
+        this.backgroundStartedAtMs = performance.now();
+        this.backgroundImageData = null;
+        this.backgroundFrameImageData = [];
+
+        const rebuilt = this.rebuildBackgroundImageData();
+        if (rebuilt) {
+            this.requestSceneRedraw();
+        }
+        return rebuilt;
+    },
+
+    setBackgroundImage: function($backgroundImage, definition = {}) {
         if (! ($backgroundImage instanceof Image)) {
             console.error(
                 "$backgroundImage must be an Image",
@@ -2119,14 +2133,28 @@ const SceneRenderer = {
         }
 
         this.$backgroundImage = $backgroundImage;
+        this.backgroundDefinition = {
+            frameCount: Number.isInteger(definition?.frameCount) &&
+                definition.frameCount > 0 ? definition.frameCount : 1,
+            frameDelayMs: Number.isFinite(definition?.frameDelayMs) &&
+                definition.frameDelayMs > 0 ? definition.frameDelayMs : 100,
+            id: definition?.id ?? null,
+            type: "image",
+            projection: definition?.projection === "fixed"
+                ? "fixed" : "panorama",
+            quantize: definition?.quantize === true,
+        };
+        this.backgroundStartedAtMs = performance.now();
+        this.backgroundFrameImageData = [];
 
         const onImageReady = () => {
             if (this.$backgroundImage !== $backgroundImage) {
                 return;
             }
 
-            this.rebuildBackgroundImageData();
-            this.sceneDirty = true;
+            if (this.rebuildBackgroundImageData()) {
+                this.requestSceneRedraw();
+            }
         };
 
         if ($backgroundImage.complete && $backgroundImage.naturalWidth > 0) {
@@ -2138,90 +2166,242 @@ const SceneRenderer = {
     },
 
     clearBackgroundImage: function() {
+        const hadBackground = this.$backgroundImage !== null ||
+            this.backgroundImageData !== null ||
+            this.backgroundFrameImageData.length > 0;
         this.$backgroundImage = null;
         this.backgroundImageData = null;
+        this.backgroundFrameImageData = [];
+        this.backgroundDefinition = { frameCount: 1, frameDelayMs: 100 };
+        this.backgroundStartedAtMs = 0;
+        if (hadBackground) {
+            this.requestSceneRedraw();
+        } else {
+            this.sceneDirty = true;
+        }
+    },
+
+    requestSceneRedraw: function() {
         this.sceneDirty = true;
+
+        if (this.presentationHolds.size > 0) {
+            return false;
+        }
+
+        if (! this.mapEntity?.gameMap || ! this.context ||
+            typeof requestAnimationFrame !== "function") {
+            return false;
+        }
+
+        this.forceNextPresentation = true;
+        this.startPresentationLoop();
+        return true;
+    },
+
+    suspendPresentation: function() {
+        const token = Object.freeze({
+            id: this.nextPresentationHoldId++,
+        });
+        this.presentationHolds.add(token);
+        if (this.presentationHolds.size === 1) {
+            ++this.presentationGeneration;
+            if (this.animationFrameId !== null &&
+                typeof cancelAnimationFrame === "function") {
+                cancelAnimationFrame(this.animationFrameId);
+            }
+            this.animationFrameId = null;
+        }
+        return token;
+    },
+
+    resumePresentation: function(token) {
+        if (! this.presentationHolds.delete(token)) {
+            return false;
+        }
+        if (this.presentationHolds.size === 0) {
+            ++this.presentationGeneration;
+        }
+        return true;
+    },
+
+    isPresentationSuspended: function() {
+        return this.presentationHolds.size > 0;
     },
 
     rebuildBackgroundImageData: function() {
+        const definition = this.backgroundDefinition;
+        const isProcedural = ["solid", "linear", "radial"].includes(
+            definition?.type
+        );
         const image = this.$backgroundImage;
+        const imageIsReady = !isProcedural && typeof Image !== "undefined" &&
+            image instanceof Image && image.complete &&
+            image.naturalWidth > 0 && image.naturalHeight > 0;
 
-        const imageIsReady =
-            image instanceof Image &&
-            image.complete &&
-            image.naturalWidth > 0 &&
-            image.naturalHeight > 0;
-
-        if (! imageIsReady) {
+        if (! isProcedural && ! imageIsReady) {
             this.backgroundImageData = null;
-            return;
+            this.backgroundFrameImageData = [];
+            return false;
         }
 
-        const panoramaWidth = this.displayWidth * 4;
-        const panoramaHeight = this.displayHeight;
+        const frameCount = isProcedural ? 1 : definition.frameCount;
+        if (! isProcedural && image.naturalHeight % frameCount !== 0) {
+            console.error("Background sheet height is not divisible by frames", {
+                height: image.naturalHeight,
+                frameCount,
+            });
+            this.backgroundImageData = null;
+            this.backgroundFrameImageData = [];
+            return false;
+        }
 
-        if (! this.$backgroundCanvas) {
-            this.$backgroundCanvas = document.createElement("canvas");
-            this.backgroundContext = this.$backgroundCanvas.getContext(
-                "2d",
-                { willReadFrequently: true }
-            );
+        const backgroundWidth = !isProcedural &&
+            definition.projection !== "fixed"
+                ? this.displayWidth * 4 : this.displayWidth;
+        const backgroundHeight = this.displayHeight;
+
+        try {
+            if (! this.$backgroundCanvas) {
+                this.$backgroundCanvas = document.createElement("canvas");
+                this.backgroundContext = this.$backgroundCanvas.getContext(
+                    "2d",
+                    { willReadFrequently: true }
+                );
+            }
+            if (! this.backgroundContext) {
+                throw new Error("Background canvas context is unavailable");
+            }
+            this.$backgroundCanvas.width = backgroundWidth;
+            this.$backgroundCanvas.height = backgroundHeight;
             this.backgroundContext.imageSmoothingEnabled = false;
+            this.backgroundFrameImageData = [];
+
+            if (isProcedural) {
+                this.backgroundContext.clearRect(
+                    0, 0, backgroundWidth, backgroundHeight
+                );
+                this.paintProceduralBackground(
+                    this.backgroundContext,
+                    backgroundWidth,
+                    backgroundHeight,
+                    definition
+                );
+                this.backgroundFrameImageData.push(
+                    this.backgroundContext.getImageData(
+                        0, 0, backgroundWidth, backgroundHeight
+                    )
+                );
+            } else {
+                const sourceFrameHeight = image.naturalHeight / frameCount;
+                for (let frame = 0; frame < frameCount; frame++) {
+                    this.backgroundContext.clearRect(
+                        0, 0, backgroundWidth, backgroundHeight
+                    );
+                    this.backgroundContext.drawImage(
+                        image,
+                        0,
+                        frame * sourceFrameHeight,
+                        image.naturalWidth,
+                        sourceFrameHeight,
+                        0,
+                        0,
+                        backgroundWidth,
+                        backgroundHeight
+                    );
+                    this.backgroundFrameImageData.push(
+                        this.backgroundContext.getImageData(
+                            0, 0, backgroundWidth, backgroundHeight
+                        )
+                    );
+                }
+            }
+        } catch (error) {
+            console.error("Unable to decode background", {
+                id: definition?.id ?? null,
+                error,
+            });
+            this.backgroundImageData = null;
+            this.backgroundFrameImageData = [];
+            return false;
         }
 
-        this.$backgroundCanvas.width = panoramaWidth;
-        this.$backgroundCanvas.height = panoramaHeight;
-        this.backgroundContext.imageSmoothingEnabled = false;
-        this.backgroundContext.clearRect(0, 0, panoramaWidth, panoramaHeight);
-
-        this.backgroundContext.drawImage(
-            image,
-            0,
-            0,
-            image.naturalWidth,
-            image.naturalHeight,
-            0,
-            0,
-            panoramaWidth,
-            panoramaHeight
-        );
-
-        this.backgroundImageData = this.backgroundContext.getImageData(
-            0,
-            0,
-            panoramaWidth,
-            panoramaHeight
-        );
+        this.backgroundImageData = this.backgroundFrameImageData[0] ?? null;
+        return Boolean(this.backgroundImageData);
     },
 
-    drawBackgroundToBackBuffer: function(cameraPose) {
-        const background = this.backgroundImageData;
+    getBackgroundFrameIndex: function(timeMs = performance.now()) {
+        const frameCount = this.backgroundDefinition?.frameCount ?? 1;
+        const delay = this.backgroundDefinition?.frameDelayMs ?? 100;
+        if (frameCount <= 1) return 0;
+        const elapsed = Math.max(0, timeMs - this.backgroundStartedAtMs);
+        return Math.floor(elapsed / delay) % frameCount;
+    },
+
+    hasAnimatedBackground: function() {
+        return (this.backgroundDefinition?.frameCount ?? 1) > 1 &&
+            this.backgroundFrameImageData.length > 1;
+    },
+
+    drawBackgroundToBackBuffer: function(cameraPose, timeMs) {
+        const frameIndex = this.getBackgroundFrameIndex(timeMs);
+        const background = this.backgroundFrameImageData[frameIndex] ??
+            this.backgroundImageData;
         if (! background) {
             this.backBuffer.data.set(this.baseBuffer.data);
             return;
         }
 
+        const fixedProjection =
+            this.backgroundDefinition?.projection === "fixed";
         const fullRotation = Math.PI * 2;
-        const clockwiseProgress =
+        const clockwiseProgress = fixedProjection ? 0 :
             this.normalizeAngle(Math.PI / 2 - cameraPose.angle) / fullRotation;
-        const panoramaWidth = background.width;
-        const panoramaHeight = background.height;
-
-        const sourceX =
-            Math.round(clockwiseProgress * panoramaWidth) % panoramaWidth;
-
+        const backgroundWidth = background.width;
+        const backgroundHeight = background.height;
+        const sourceX = fixedProjection ? 0 :
+            Math.round(clockwiseProgress * backgroundWidth) % backgroundWidth;
         const viewportWidth = this.displayWidth;
+        const viewportHeight = this.displayHeight;
         const sourceData = background.data;
         const destinationData = this.backBuffer.data;
-        const firstCopyWidth = Math.min(viewportWidth, panoramaWidth - sourceX);
-        const secondCopyWidth = viewportWidth - firstCopyWidth;
+        const pixelSize = this.backgroundDefinition?.quantize === true
+            ? Math.max(1, this.stripWidth) : 1;
 
-        for (let y = 0; y < panoramaHeight; y++) {
-            const sourceRowStart = y * panoramaWidth * 4;
+        if (pixelSize > 1) {
+            for (let y = 0; y < viewportHeight; y++) {
+                const blockY = Math.floor(y / pixelSize) * pixelSize;
+                const blockHeight = Math.min(pixelSize,
+                    viewportHeight - blockY);
+                const sampleY = Math.min(backgroundHeight - 1,
+                    blockY + Math.floor(blockHeight / 2));
+                for (let x = 0; x < viewportWidth; x++) {
+                    const blockX = Math.floor(x / pixelSize) * pixelSize;
+                    const blockWidth = Math.min(pixelSize,
+                        viewportWidth - blockX);
+                    const sampleX = (sourceX + blockX +
+                        Math.floor(blockWidth / 2)) % backgroundWidth;
+                    const sourceIndex = (sampleY * backgroundWidth +
+                        sampleX) * 4;
+                    const destinationIndex = (y * viewportWidth + x) * 4;
+                    destinationData.set(
+                        sourceData.subarray(sourceIndex, sourceIndex + 4),
+                        destinationIndex
+                    );
+                }
+            }
+            return;
+        }
+
+        const firstCopyWidth = Math.min(
+            viewportWidth,
+            backgroundWidth - sourceX
+        );
+        const secondCopyWidth = viewportWidth - firstCopyWidth;
+        for (let y = 0; y < Math.min(viewportHeight, backgroundHeight); y++) {
+            const sourceRowStart = y * backgroundWidth * 4;
             const destinationRowStart = y * viewportWidth * 4;
             const firstSourceStart = sourceRowStart + sourceX * 4;
             const firstCopyLength = firstCopyWidth * 4;
-
             destinationData.set(
                 sourceData.subarray(
                     firstSourceStart,
@@ -2229,17 +2409,13 @@ const SceneRenderer = {
                 ),
                 destinationRowStart
             );
-
             if (secondCopyWidth === 0) {
                 continue;
             }
-
-            const secondCopyLength = secondCopyWidth * 4;
-
             destinationData.set(
                 sourceData.subarray(
                     sourceRowStart,
-                    sourceRowStart + secondCopyLength
+                    sourceRowStart + secondCopyWidth * 4
                 ),
                 destinationRowStart + firstCopyLength
             );
@@ -2358,6 +2534,10 @@ const SceneRenderer = {
     },
 
     presentFrame: function(timeMs) {
+        if (this.presentationHolds.size > 0) {
+            this.sceneDirty = true;
+            return false;
+        }
         const context = this.context;
         const intensity =
             Math.max(0, Math.min(1, this.effects.drunkenness)) * 5;
@@ -2367,7 +2547,7 @@ const SceneRenderer = {
 
         if (intensity === 0) {
             context.drawImage(this.$sceneCanvas, 0, 0);
-            return;
+            return true;
         }
 
         const timeSeconds = timeMs / 1000;
@@ -2408,6 +2588,7 @@ const SceneRenderer = {
         const tintAlpha = intensity * 0.12;
         context.fillStyle = `rgb(165 65 190 / ${tintAlpha})`;
         context.fillRect(0, 0, this.displayWidth, this.displayHeight);
+        return true;
     },
 
     getCameraPose: function(mapEntity) {
@@ -2589,8 +2770,17 @@ const SceneRenderer = {
     },
 
     renderScene: function(gameMap, timeMs = performance.now()) {
+        if (this.presentationHolds.size > 0) {
+            this.sceneDirty = true;
+            return false;
+        }
         this.zeroTransmittanceSamples = 0;
+        if (this.spriteDiagnosticsEnabled) this.spriteRenderDiagnostics = new Map();
         const renderStartTimeMs = this.startProfilingSection();
+        if (this.environmentMapGameMap !== gameMap ||
+            this.environmentMapRevision !== (gameMap?.revision ?? -1)) {
+            this.createEnvironmentMap(gameMap);
+        }
         let sectionStartTimeMs = this.startProfilingSection();
         this.collectEnvironmentDynamics(gameMap, timeMs);
         this.endProfilingSection(
@@ -2606,9 +2796,14 @@ const SceneRenderer = {
         this.endProfilingSection("renderScene", renderStartTimeMs);
 
         this.completeProfilingFrame();
+        return true;
     },
 
     render: function(gameMap) {
+        if (this.presentationHolds.size > 0) {
+            this.sceneDirty = true;
+            return false;
+        }
         const timeMs = performance.now();
 
         this.renderScene(gameMap, timeMs);
@@ -2617,6 +2812,8 @@ const SceneRenderer = {
         if (this.hasAnimatedEffects()) {
             this.startPresentationLoop();
         }
+
+        return true;
 
         // this.drawOverlays();
     },
@@ -2628,16 +2825,25 @@ const SceneRenderer = {
             this.effectTransitions.size > 0 ||
             this.hasActiveBattleSpriteEffects() ||
             this.hasActiveBattleSpriteHighlightTransitions() ||
-            this.hasAnimatedEnvironmentDynamics()
+            this.hasAnimatedEnvironmentDynamics() ||
+            this.animatedAtmosphericParticlesPresent ||
+            this.hasAnimatedBackground()
         );
     },
 
     startPresentationLoop: function() {
-        if (this.animationFrameId !== null) {
-            return;
+        if (this.presentationManagedExternally === true || this.presentationHolds.size > 0 ||
+            this.animationFrameId !== null) {
+            return false;
         }
 
+        const generation = this.presentationGeneration;
+
         const drawFrame = timeMs => {
+            if (this.presentationHolds.size > 0 ||
+                generation !== this.presentationGeneration) {
+                return;
+            }
             if (this.profilingEnabled && this.profilingLastFrameTimeMs !== null) {
                 const frameGapMs = timeMs - this.profilingLastFrameTimeMs;
 
@@ -2685,12 +2891,19 @@ const SceneRenderer = {
                 const environmentDynamicsAreAnimated =
                     this.hasAnimatedEnvironmentDynamics();
 
+                const atmosphericParticlesAreAnimated =
+                    this.animatedAtmosphericParticlesPresent;
+
+                const backgroundIsAnimated = this.hasAnimatedBackground();
+
                 const shouldRender =
                     this.sceneDirty ||
                     spriteFrameIsDue ||
                     battleHighlightIsActive ||
                     battleEffectIsActive ||
-                    environmentDynamicsAreAnimated;
+                    environmentDynamicsAreAnimated ||
+                    atmosphericParticlesAreAnimated ||
+                    backgroundIsAnimated;
 
                 if (shouldRender) {
                     const renderStartMs = performance.now();
@@ -2714,6 +2927,7 @@ const SceneRenderer = {
         };
 
         this.animationFrameId = requestAnimationFrame(drawFrame);
+        return true;
     },
 
     setEffect: function(effectId, value) {
@@ -2874,6 +3088,17 @@ const SceneRenderer = {
         this.currentSightSensitivity = sightSensitivity;
         this.currentVisibilityDistance =
             this.getEnvironmentVisibilityDistance(sightDistance);
+        this.atmosphericParticleFrameState =
+            this.getAtmosphericParticleFrameState(
+            gameMap,
+            cameraPose,
+            this.currentVisibilityDistance,
+            timeMs
+        );
+        this.visibleAtmosphericParticlesPresent =
+            this.atmosphericParticleFrameState.visible;
+        this.animatedAtmosphericParticlesPresent =
+            this.atmosphericParticleFrameState.animated;
         this.updateFrontLightCell(mapEntity);
 
         let sectionStartTimeMs = this.startProfilingSection();
@@ -2893,7 +3118,12 @@ const SceneRenderer = {
         this.endProfilingSection("sortRayHits", sectionStartTimeMs);
 
         sectionStartTimeMs = this.startProfilingSection();
-        this.drawWorld(rayHits, cameraPose, timeMs);
+        this.drawWorld(
+            rayHits,
+            cameraPose,
+            timeMs,
+            this.atmosphericParticleFrameState
+        );
         this.endProfilingSection("drawWorld", sectionStartTimeMs);
     },
 
@@ -2927,19 +3157,12 @@ const SceneRenderer = {
     },
 
     getSpriteLodDefinitions: function(definition) {
-        if (Array.isArray(definition?.lods) && definition.lods.length > 0) {
-            return definition.lods.map(lod => ({
-                ...lod,
-                frameWidth: lod.frameWidth ?? definition.frameWidth,
-                frameHeight: lod.frameHeight ?? definition.frameHeight,
-            }));
-        }
-
-        return [{
-            src: definition?.src,
-            frameWidth: definition?.frameWidth,
-            frameHeight: definition?.frameHeight,
-        }];
+        const metrics = this.spriteLodMetrics?.[definition?.id] ?? [];
+        return (definition?.lods ?? []).map((lod, index) => ({
+            ...lod,
+            frameWidth: metrics[index]?.width ?? 1,
+            frameHeight: metrics[index]?.height ?? 1,
+        }));
     },
 
     isDirectionalSprite: function(definition) {
@@ -3017,8 +3240,9 @@ const SceneRenderer = {
             };
         }
 
-        const frameCount =
-            Math.max(1, Math.floor(Number(animation.frameCount) || 1));
+        const frameCount = this.getSpriteAnimationFrameCount(
+            definition, animationId
+        );
         const frameDurationMs =
             Math.max(0, Number(animation.frameDurationMs) || 0);
 
@@ -3054,104 +3278,163 @@ const SceneRenderer = {
         };
     },
 
-    getSpriteFrameRowCount: function(definition) {
-        const animations = definition?.animations;
-        if (! animations) {
-            return 1;
-        }
-
-        let frameRowCount = 1;
-
-        for (const animation of Object.values(animations)) {
-            const firstFrame =
-                Math.max(0, Math.floor(Number(animation.firstFrame) || 0));
-            const frameCount =
-                Math.max(1, Math.floor(Number(animation.frameCount) || 1));
-
-            frameRowCount = Math.max(frameRowCount, firstFrame + frameCount);
-        }
-
-        return frameRowCount;
+    getSpriteAnimationFrameCount: function(definition, animationId) {
+        return Math.max(1, definition?.lods?.[0]?.frames?.[
+            animationId]?.length ?? 1);
     },
 
-    getSpriteAnimationRow: function(sprite, definition) {
-        const animation =
-            this.getSpriteAnimationDefinition(definition, sprite.animationId);
-        if (! animation) {
+    // One authored cycle is the finite minimum hold, even for looping
+    // reactions and single-frame animations.
+    getSpriteAnimationDurationMs: function(definition, animationId) {
+        const animation = animationId && definition?.animations?.[animationId];
+        if (!Number.isFinite(animation?.frameDurationMs)) {
             return 0;
         }
-
-        const firstFrame =
-            Math.max(0, Math.floor(Number(animation.firstFrame) || 0));
-        const frameCount =
-            Math.max(1, Math.floor(Number(animation.frameCount) || 1));
-        const frameOffset =
-            Math.max(0, Math.floor(Number(sprite.animationFrame) || 0)) %
-            frameCount;
-
-        return firstFrame + frameOffset;
+        const durationMs = animation.frameDurationMs *
+            this.getSpriteAnimationFrameCount(definition, animationId);
+        return Number.isFinite(durationMs) && durationMs > 0
+            ? durationMs : 0;
     },
 
-    loadSpriteDefinitions: function(definitions) {
-        return Promise.all(
-            Object.entries(definitions).map(([ spriteId, definition ]) =>
-                this.loadSpriteDefinition(spriteId, definition)
-            )
+    getSpriteFrameRowCount: function(definition) {
+        return Object.keys(definition?.animations ?? {}).reduce(
+            (total, name) => total +
+                this.getSpriteAnimationFrameCount(definition, name), 0
         );
     },
 
-    loadSpriteDefinition: function(spriteId, definition) {
-        const lods = this.getSpriteLodDefinitions(definition);
-        this.spriteCanvasById[spriteId] = [];
-        this.spriteImageDataById[spriteId] = [];
+    getSpriteAnimationRow: function(sprite, definition) {
+        const animationId = definition?.animations?.[sprite.animationId]
+            ? sprite.animationId : definition?.defaultAnimation;
+        if (!animationId) {
+            return 0;
+        }
+        let row = 0;
+        for (const name of Object.keys(definition.animations)) {
+            if (name === animationId) {
+                const count = this.getSpriteAnimationFrameCount(
+                    definition, name
+                );
+                return row + Math.min(count - 1, Math.max(0,
+                    Math.floor(sprite.animationFrame ?? 0)));
+            }
+            row += this.getSpriteAnimationFrameCount(definition, name);
+        }
+        return 0;
+    },
 
-        return Promise.all(lods.map((lod, lodIndex) =>
-            this.loadSpriteLod(spriteId, definition, lod, lodIndex)
+    loadBattleSpriteEffects: function(definitions = {}) {
+        const effects = Array.isArray(definitions)
+            ? Object.fromEntries(definitions.map(effect =>
+                [effect.id, structuredClone(effect)]))
+            : structuredClone(definitions);
+        this.worldBattleSpriteEffects = effects;
+        this.sceneDirty = true;
+    },
+
+    /** Decode shared Image assets and pack ephemeral per-LOD drawing atlases.
+     * World files never contain these atlases or any Sprite Sheet reference. */
+    loadSpriteDefinitions: function(definitions = {}, images = {}) {
+        this.spriteLoadGeneration = (this.spriteLoadGeneration ?? 0) + 1;
+        this.spriteImageDefinitions = images;
+        this.spriteImagePromises = new Map();
+        this.spriteAtlasPixelCache = new WeakMap();
+        this.spriteLodMetrics = Object.create(null);
+        const nextIds = new Set(Object.keys(definitions ?? {}));
+        for (const spriteId of Object.keys(this.spriteCanvasById)) {
+            if (!nextIds.has(spriteId)) {
+                delete this.spriteCanvasById[spriteId];
+                delete this.spriteImageDataById[spriteId];
+            }
+        }
+        this.spriteDefinitions = definitions;
+        return Promise.all(Object.entries(definitions).map(
+            ([spriteId, definition]) =>
+                this.loadSpriteDefinition(spriteId, definition)
         ));
     },
 
-    loadSpriteLod: function(spriteId, definition, lod, lodIndex) {
-        return new Promise((resolve, reject) => {
-            const hasValidDefinition =
-                typeof lod.src === "string" &&
-                Number.isFinite(lod.frameWidth) &&
-                lod.frameWidth > 0 &&
-                Number.isFinite(lod.frameHeight) &&
-                lod.frameHeight > 0;
+    loadSpriteDefinition: function(spriteId, definition) {
+        if (!definition?.lods?.length) {
+            return Promise.reject(new Error(
+                `Sprite ${spriteId}: add at least one Image LOD.`));
+        }
+        this.spriteCanvasById[spriteId] = [];
+        this.spriteImageDataById[spriteId] = [];
+        this.spriteLodMetrics[spriteId] = [];
+        return Promise.all(definition.lods.map((lod, index) =>
+            this.loadSpriteLod(spriteId, definition, lod, index)));
+    },
 
-            if (! hasValidDefinition) {
-                reject(new Error(
-                    `Invalid LOD ${lodIndex} for sprite ${spriteId}`
-                ));
-                return;
+    loadSpriteImage: function(imageId) {
+        const definition = this.spriteImageDefinitions?.[imageId];
+        if (!definition?.src) {
+            return Promise.reject(new Error(`Missing Image ${imageId}.`));
+        }
+        if (!this.spriteImagePromises.has(imageId)) {
+            this.spriteImagePromises.set(imageId, new Promise(
+                (resolve, reject) => {
+                    const image = new Image();
+                    image.onload = () => {
+                        if (image.naturalWidth !== definition.width ||
+                            image.naturalHeight !== definition.height) {
+                            reject(new Error(
+                                `Image ${imageId}: dimensions do not match.`));
+                            return;
+                        }
+                        resolve(image);
+                    };
+                    image.onerror = () => reject(new Error(
+                        `Unable to decode Sprite Image ${imageId}.`));
+                    image.src = definition.src;
+                }
+            ));
+        }
+        return this.spriteImagePromises.get(imageId);
+    },
+
+    async loadSpriteLod(spriteId, definition, lod, lodIndex) {
+        const generation = this.spriteLoadGeneration;
+        const directions = this.getSpriteDirectionCount(definition);
+        const rows = [];
+        for (const name of Object.keys(definition.animations ?? {})) {
+            for (const frame of lod.frames?.[name] ?? []) {
+                const views = directions === 8 ? frame.directions : [frame];
+                rows.push(views.map(view => view.imageId));
             }
-
-            const image = new Image();
-
-            image.addEventListener(
-                "load",
-                () => {
-                    const frameRowCount =
-                        this.getSpriteFrameRowCount(definition);
-                    this.setSpriteTextureImage(spriteId, image, lodIndex);
-                    resolve();
-                },
-                { once: true }
-            );
-
-            image.addEventListener(
-                "error",
-                () => {
-                    reject(new Error(
-                        `Unable to load sprite ${spriteId} LOD ${lodIndex} ` +
-                        `from ${lod.src}`
-                    ));
-                },
-                { once: true }
-            );
-
-            image.src = lod.src;
-        });
+        }
+        if (!rows.length || rows.some(row => row.length !== directions)) {
+            throw new Error(`Sprite ${spriteId} LOD ${lodIndex + 1}: ` +
+                "missing animation frames or directions.");
+        }
+        const ids = [...new Set(rows.flat())];
+        const loaded = await Promise.all(ids.map(id =>
+            this.loadSpriteImage(id).then(image => [id, image])));
+        if (generation !== this.spriteLoadGeneration) {
+            return;
+        }
+        const images = new Map(loaded);
+        const frameWidth = Math.max(...loaded.map(([, image]) =>
+            image.naturalWidth));
+        const frameHeight = Math.max(...loaded.map(([, image]) =>
+            image.naturalHeight));
+        const atlas = document.createElement("canvas");
+        atlas.width = frameWidth * directions;
+        atlas.height = frameHeight * rows.length;
+        const context = atlas.getContext("2d", { alpha: true });
+        context.imageSmoothingEnabled = false;
+        rows.forEach((row, y) => row.forEach((id, x) => {
+            const image = images.get(id);
+            // Preserve registration: smaller frames align to bottom-center.
+            const left = x * frameWidth + Math.floor(
+                (frameWidth - image.naturalWidth) / 2);
+            const top = (y + 1) * frameHeight - image.naturalHeight;
+            context.drawImage(image, left, top);
+        }));
+        this.spriteLodMetrics[spriteId][lodIndex] = {
+            width: frameWidth, height: frameHeight,
+        };
+        this.setSpriteTextureImage(spriteId, atlas, lodIndex);
     },
 
     getSpriteDirectionCount: function(definition) {
@@ -3177,12 +3460,13 @@ const SceneRenderer = {
             return;
         }
 
-        if (! (image instanceof Image)) {
-            console.error("image must be an Image", { image });
+        const isCanvas = typeof image.getContext === "function";
+        if (!isCanvas && !(image instanceof Image)) {
+            console.error("sprite source must be an Image or canvas");
             return;
         }
 
-        if (! image.complete || image.naturalWidth === 0) {
+        if (!isCanvas && (!image.complete || image.naturalWidth === 0)) {
             console.error(
                 "Sprite image has not finished loading",
                 { textureId, lodIndex, image }
@@ -3190,9 +3474,19 @@ const SceneRenderer = {
             return;
         }
 
+        this.spriteAtlasPixelCache ??= new WeakMap();
+        const cached = this.spriteAtlasPixelCache.get(image);
+        if (cached) {
+            this.spriteCanvasById[textureId] ??= [];
+            this.spriteCanvasById[textureId][lodIndex] = cached.canvas;
+            this.spriteImageDataById[textureId] ??= [];
+            this.spriteImageDataById[textureId][lodIndex] = cached.imageData;
+            return;
+        }
+
         const $canvas = document.createElement("canvas");
-        $canvas.width = image.naturalWidth;
-        $canvas.height = image.naturalHeight;
+        $canvas.width = image.naturalWidth ?? image.width;
+        $canvas.height = image.naturalHeight ?? image.height;
 
         const context = $canvas.getContext("2d");
         context.imageSmoothingEnabled = false;
@@ -3204,6 +3498,9 @@ const SceneRenderer = {
         this.spriteImageDataById[textureId] ??= [];
         this.spriteImageDataById[textureId][lodIndex] =
             context.getImageData(0, 0, $canvas.width, $canvas.height);
+        this.spriteAtlasPixelCache.set(image, {
+            canvas: $canvas, imageData: this.spriteImageDataById[textureId][lodIndex],
+        });
     },
 
     syncSprites: function(cameraPose, timeMs = performance.now()) {
@@ -3232,7 +3529,7 @@ const SceneRenderer = {
             }
 
             for (const spriteId of spriteIds) {
-                const definition = TARDQUEST_SPRITES[spriteId];
+                const definition = (this.spriteDefinitions ?? {})[spriteId];
                 if (! definition) {
                     continue;
                 }
@@ -3316,7 +3613,7 @@ const SceneRenderer = {
                         poseOverride?.direction ??
                         entity.direction ??
                         0;
-                    sprite.facingAngle = this.getCameraAngle(visualDirection);
+                    sprite.facingAngle = poseOverride?.angle ?? this.getCameraAngle(visualDirection);
                     sprite.directionIndex = this.getSpriteDirectionIndex(
                         sprite,
                         definition,
@@ -3364,7 +3661,7 @@ const SceneRenderer = {
     },
 
     getSurfaceSpriteSample: function(sprite, worldX, worldY) {
-        const definition = TARDQUEST_SPRITES[sprite.spriteId];
+        const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
         const lodIndex = sprite.lodIndex ?? 0;
         const imageData = this.spriteImageDataById[sprite.spriteId]?.[lodIndex];
         const sourceRectangle = this.getSpriteSourceRectangle(sprite, null);
@@ -3465,7 +3762,7 @@ const SceneRenderer = {
     },
 
     getSpriteSourceRectangle: function(sprite, cameraPose) {
-        const definition = TARDQUEST_SPRITES[sprite.spriteId];
+        const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
         if (! definition) {
             return null;
         }
@@ -3750,6 +4047,9 @@ const SceneRenderer = {
         let visualWallTextureId = ! cell.isWall
             ? cell.wallTextureIds?.[face]
             : null;
+        let visualWallTextureTransform = ! cell.isWall
+            ? cell.wallTextureTransforms?.[face]
+            : null;
 
         if (! visualWallTextureId) {
             const previousCellX = horizontal
@@ -3771,6 +4071,8 @@ const SceneRenderer = {
                 visualWallCellY = previousCellY;
                 visualWallFace = previousFace;
                 visualWallTextureId = previousCell.wallTextureIds[previousFace];
+                visualWallTextureTransform =
+                    previousCell.wallTextureTransforms?.[previousFace];
             }
         }
 
@@ -3780,7 +4082,8 @@ const SceneRenderer = {
                 visualWallTextureId,
                 visualWallFace,
                 visualWallCellX,
-                visualWallCellY
+                visualWallCellY,
+                visualWallTextureTransform
             );
         }
 
@@ -3813,19 +4116,13 @@ const SceneRenderer = {
                     wallHit.lightCellX = cellX + (right ? -1 : 1);
                     wallHit.lightCellY = cellY;
                 }
-/*
-                const directionX = Math.cos(rayAngle);
-                const directionY = -Math.sin(rayAngle);
-                const lightSampleX = hitX - directionX * this.epsilon;
-                const lightSampleY = hitY - directionY * this.epsilon;
-                wallHit.lightCellX = Math.floor(lightSampleX);
-                wallHit.lightCellY = Math.floor(lightSampleY);
-*/
+
                 wallHit.face = this.getWallFace(ray);
                 wallHit.textureId =
                     cell.wallTextureIds?.[wallHit.face] ??
-                    cell.wallTextureId ??
                     "default";
+                wallHit.textureTransform =
+                    cell.wallTextureTransforms?.[wallHit.face];
                 wallHit.textureOffset = this.getTextureOffset(ray);
             }
         }
@@ -3853,7 +4150,8 @@ const SceneRenderer = {
         textureId,
         face,
         visualWallCellX,
-        visualWallCellY
+        visualWallCellY,
+        textureTransform
     ) {
         const {
             vx,
@@ -3906,6 +4204,7 @@ const SceneRenderer = {
             rayAngle,
             face,
             textureId,
+            textureTransform,
             sprite: null,
             visualWall: true,
         });
@@ -3932,7 +4231,8 @@ const SceneRenderer = {
         );
     },
 
-    drawWorld: function(rayHits, cameraPose, timeMs) {
+    drawWorld: function(rayHits, cameraPose, timeMs,
+        atmosphericParticleFrameState = null) {
         if (! this.backBuffer) {
             this.backBuffer = this.context.createImageData(
                 this.displayWidth,
@@ -3943,7 +4243,7 @@ const SceneRenderer = {
         this.updateWallDepthByStrip(rayHits);
 
         let sectionStartTimeMs = this.startProfilingSection();
-        this.drawBackgroundToBackBuffer(cameraPose);
+        this.drawBackgroundToBackBuffer(cameraPose, timeMs);
         this.endProfilingSection("drawBackgroundImage", sectionStartTimeMs);
 
         sectionStartTimeMs = this.startProfilingSection();
@@ -3967,6 +4267,17 @@ const SceneRenderer = {
         this.endProfilingSection("drawWalls", sectionStartTimeMs);
 
         sectionStartTimeMs = this.startProfilingSection();
+        this.drawAtmosphericParticles(
+            this.mapEntity?.gameMap,
+            cameraPose,
+            timeMs,
+            atmosphericParticleFrameState
+        );
+        this.endProfilingSection(
+            "drawAtmosphericParticles", sectionStartTimeMs
+        );
+
+        sectionStartTimeMs = this.startProfilingSection();
         this.drawTransparentScene(rayHits, cameraPose, timeMs);
         this.endProfilingSection("drawTransparentScene", sectionStartTimeMs);
 
@@ -3974,6 +4285,421 @@ const SceneRenderer = {
         this.sceneContext.putImageData(this.backBuffer, 0, 0);
         this.drawBattleSprites(timeMs);
         this.endProfilingSection("presentSceneCanvas", sectionStartTimeMs);
+    },
+
+    atmosphericParticleHash: function(cellX, cellY, particleIndex,
+        channel = 0) {
+        let value = Math.imul(cellX + 0x9e3779b9, 0x85ebca6b) ^
+            Math.imul(cellY + 0x7f4a7c15, 0xc2b2ae35) ^
+            Math.imul(particleIndex + 1, 0x27d4eb2d) ^
+            Math.imul(channel + 1, 0x165667b1);
+        value ^= value >>> 16;
+        value = Math.imul(value, 0x7feb352d);
+        value ^= value >>> 15;
+        return (value >>> 0) / 0x100000000;
+    },
+
+    createAtmosphericParticle: function(cellX, cellY, particleIndex,
+        particleField, ceilingHeight, timeMs = 0) {
+        const seconds = Number(timeMs) / 1000;
+        const seedX = this.atmosphericParticleHash(
+            cellX, cellY, particleIndex, 0
+        );
+        const seedY = this.atmosphericParticleHash(
+            cellX, cellY, particleIndex, 1
+        );
+        const phase = this.atmosphericParticleHash(
+            cellX, cellY, particleIndex, 2
+        );
+        const swayPhase = this.atmosphericParticleHash(
+            cellX, cellY, particleIndex, 3
+        );
+        const wrap = value => (value % 1 + 1) % 1;
+        const height = Math.max(1, ceilingHeight);
+        const verticalPhase = wrap(
+            phase - seconds * particleField.verticalSpeed / height
+        );
+        const velocity = particleField.horizontalVelocity;
+        const velocityLength = Math.hypot(velocity.x, velocity.y);
+        const swayDirection = velocityLength > 0
+            ? { x: -velocity.y / velocityLength,
+                y: velocity.x / velocityLength }
+            : { x: 1, y: 0 };
+        const swayOffset = particleField.sway.amplitude > 0 &&
+            particleField.sway.frequency > 0
+            ? Math.sin(Math.PI * 2 * (
+                seconds * particleField.sway.frequency + swayPhase
+            )) * particleField.sway.amplitude
+            : 0;
+        const localX = wrap(seedX + seconds * velocity.x +
+            swayDirection.x * swayOffset);
+        const localY = wrap(seedY + seconds * velocity.y +
+            swayDirection.y * swayOffset);
+        return {
+            cellX,
+            cellY,
+            index: particleIndex,
+            x: cellX + localX,
+            y: cellY + localY,
+            z: height * verticalPhase,
+            ceilingHeight,
+            color: particleField.color,
+            opacity: particleField.opacity,
+            size: particleField.size,
+        };
+    },
+
+    getAtmosphericParticleCount: function(density) {
+        return density > 0 ? Math.ceil(16 * Math.min(1, density)) : 0;
+    },
+
+    getAtmosphericParticles: function(gameMap, timeMs = 0) {
+        if (! gameMap) return [];
+        const particles = [];
+        const ceilingHeight = gameMap.ceilingHeight ?? this.ceilingHeight;
+        for (let cellY = 0; cellY < gameMap.height; cellY++) {
+            for (let cellX = 0; cellX < gameMap.width; cellX++) {
+                const cell = gameMap.getCell(cellX, cellY);
+                const field = cell.atmosphericParticles;
+                if (cell.isWall || !(field?.density > 0) ||
+                    !(field.opacity > 0)) {
+                    continue;
+                }
+                const count = this.getAtmosphericParticleCount(field.density);
+                for (let index = 0; index < count; index++) {
+                    particles.push(this.createAtmosphericParticle(
+                        cellX, cellY, index, field, ceilingHeight, timeMs
+                    ));
+                }
+            }
+        }
+        return particles;
+    },
+
+    hasActiveAtmosphericParticles: function(gameMap) {
+        return Boolean(gameMap?.hasActiveAtmosphericParticles?.());
+    },
+
+    getAtmosphericParticleCandidateBounds: function(gameMap, cameraPose,
+        visibilityDistance = this.currentVisibilityDistance) {
+        if (! gameMap || ! cameraPose) return null;
+        const distance = Math.max(0, Number(visibilityDistance) || 0) + 1;
+        const minimumX = Math.max(0, Math.floor(cameraPose.x - distance));
+        const maximumX = Math.min(
+            gameMap.width - 1,
+            Math.ceil(cameraPose.x + distance)
+        );
+        const minimumY = Math.max(0, Math.floor(cameraPose.y - distance));
+        const maximumY = Math.min(
+            gameMap.height - 1,
+            Math.ceil(cameraPose.y + distance)
+        );
+        return { minimumX, maximumX, minimumY, maximumY };
+    },
+
+    atmosphericParticlesAreAnimated: function(field) {
+        return field.verticalSpeed !== 0 ||
+            field.horizontalVelocity.x !== 0 ||
+            field.horizontalVelocity.y !== 0 ||
+            field.sway.amplitude > 0 && field.sway.frequency > 0;
+    },
+
+    isAtmosphericParticleCellViewRelevant: function(
+        cellX,
+        cellY,
+        cameraPose
+    ) {
+        if (! cameraPose || ! Number.isFinite(cameraPose.x) ||
+            ! Number.isFinite(cameraPose.y) ||
+            ! Number.isFinite(cameraPose.angle)) {
+            return false;
+        }
+        const differenceX = cellX + 0.5 - cameraPose.x;
+        const differenceY = cameraPose.y - (cellY + 0.5);
+        const distance = Math.hypot(differenceX, differenceY);
+        const cellRadius = Math.SQRT1_2;
+        if (distance <= cellRadius) {
+            return true;
+        }
+        const worldAngle = Math.atan2(differenceY, differenceX);
+        const relativeAngle = Math.abs(this.getSignedAngleDifference(
+            worldAngle,
+            cameraPose.angle
+        ));
+        const fieldOfView = Number.isFinite(this.fovRadians)
+            ? this.fovRadians
+            : this.fovDegrees * Math.PI / 180;
+        const cellAngularRadius = Math.asin(Math.min(1,
+            cellRadius / distance));
+        const edgeMargin = 5 * Math.PI / 180;
+        const rasterMargin = this.viewDist > 0
+            ? Math.atan((MapCell.atmosphericParticleLimits.maximumSize / 2) /
+                this.viewDist)
+            : 0;
+        return relativeAngle <= fieldOfView / 2 + cellAngularRadius +
+            edgeMargin + rasterMargin;
+    },
+
+    getAtmosphericParticleCellVisibility: function(
+        cellX,
+        cellY,
+        cameraPose,
+        timeMs = 0
+    ) {
+        if (! cameraPose || ! Number.isFinite(cameraPose.x) ||
+            ! Number.isFinite(cameraPose.y)) {
+            return 0;
+        }
+        const worldX = cellX + 0.5;
+        const worldY = cellY + 0.5;
+        const distance = Math.hypot(
+            worldX - cameraPose.x,
+            worldY - cameraPose.y
+        );
+        return this.getWorldVisibilityAt(
+            worldX,
+            worldY,
+            distance,
+            timeMs
+        );
+    },
+
+    getAtmosphericParticleRasterSize: function(authoredSize, depth) {
+        const nearDepth = Math.max(this.epsilon, this.tileSize);
+        const nearSize = Number.isFinite(authoredSize)
+            ? Math.max(1, Math.min(16, authoredSize))
+            : 1;
+        const distanceScale = Number.isFinite(depth) && depth > 0
+            ? Math.min(1, nearDepth / depth)
+            : 1;
+        return Math.max(1, Math.round(nearSize * distanceScale));
+    },
+
+    getAtmosphericParticleFrameState: function(gameMap, cameraPose,
+        visibilityDistance = this.currentVisibilityDistance, timeMs = 0) {
+        const state = {
+            visible: false,
+            animated: false,
+            bounds: null,
+            cellsConsidered: 0,
+            activeCellsConsidered: 0,
+            cellsRejectedByVisibility: 0,
+            cellsRejectedByView: 0,
+            particlesGenerated: 0,
+            particlesProjected: 0,
+            particlesDrawn: 0,
+            pixelsBlended: 0,
+            cellVisibilityByCoordinate: new Map(),
+            viewRelevantCells: new Set(),
+        };
+        if (! this.hasActiveAtmosphericParticles(gameMap)) return state;
+        state.bounds = this.getAtmosphericParticleCandidateBounds(
+            gameMap, cameraPose, visibilityDistance
+        );
+        if (! state.bounds) return state;
+        const bounds = state.bounds;
+        for (let y = bounds.minimumY; y <= bounds.maximumY; y++) {
+            for (let x = bounds.minimumX; x <= bounds.maximumX; x++) {
+                state.cellsConsidered++;
+                const cell = gameMap.getCell(x, y);
+                const field = cell.atmosphericParticles;
+                if (! cell.isWall && field?.density > 0 &&
+                    field.opacity > 0) {
+                    state.activeCellsConsidered++;
+                    const visibility =
+                        this.getAtmosphericParticleCellVisibility(
+                            x, y, cameraPose, timeMs
+                        );
+                    state.cellVisibilityByCoordinate.set(
+                        `${x},${y}`,
+                        visibility
+                    );
+                    if (visibility <= this.epsilon) {
+                        state.cellsRejectedByVisibility++;
+                        continue;
+                    }
+                    if (field.opacity * visibility <= this.epsilon) {
+                        continue;
+                    }
+                    if (! this.isAtmosphericParticleCellViewRelevant(
+                        x, y, cameraPose
+                    )) {
+                        state.cellsRejectedByView++;
+                        continue;
+                    }
+                    state.viewRelevantCells.add(`${x},${y}`);
+                    state.visible = true;
+                    state.animated ||= this.atmosphericParticlesAreAnimated(
+                        field
+                    );
+                }
+            }
+        }
+        return state;
+    },
+
+    projectAtmosphericParticle: function(particle, cameraPose) {
+        const differenceX = particle.x - cameraPose.x;
+        const differenceY = cameraPose.y - particle.y;
+        const worldAngle = Math.atan2(differenceY, differenceX);
+        const relativeAngle = this.getSignedAngleDifference(
+            worldAngle,
+            cameraPose.angle
+        );
+        if (Math.abs(relativeAngle) > this.fovRadians / 2) return null;
+        const distance = Math.hypot(differenceX, differenceY);
+        const depth = distance * Math.cos(relativeAngle);
+        if (depth <= this.epsilon || depth > this.currentVisibilityDistance) {
+            return null;
+        }
+        const screenX = this.displayWidth / 2 -
+            Math.tan(relativeAngle) * this.viewDist;
+        const screenY = this.displayHeight / 2 +
+            (this.tileSize / 2 - particle.z * this.tileSize) *
+            this.viewDist / depth;
+        const strip = Math.max(0, Math.min(
+            this.rayCount - 1,
+            Math.floor(screenX / this.stripWidth)
+        ));
+        if (depth >= (this.wallDepthByStrip[strip] ?? Infinity) - this.epsilon) {
+            return null;
+        }
+        return { screenX, screenY, depth, strip };
+    },
+
+    drawAtmosphericParticles: function(gameMap, cameraPose, timeMs,
+        frameState = null) {
+        const state = frameState ?? this.getAtmosphericParticleFrameState(
+            gameMap, cameraPose, this.currentVisibilityDistance, timeMs
+        );
+        this.atmosphericParticleFrameState = state;
+        this.visibleAtmosphericParticlesPresent = state.visible;
+        this.animatedAtmosphericParticlesPresent = state.animated;
+        this.incrementProfilingCounter(
+            "atmosphericParticleCellsConsidered", state.cellsConsidered
+        );
+        this.incrementProfilingCounter(
+            "atmosphericParticleActiveCellsConsidered",
+            state.activeCellsConsidered
+        );
+        this.incrementProfilingCounter(
+            "atmosphericParticleCellsRejectedByVisibility",
+            state.cellsRejectedByVisibility
+        );
+        this.incrementProfilingCounter(
+            "atmosphericParticleCellsRejectedByView",
+            state.cellsRejectedByView ?? 0
+        );
+        if (! this.backBuffer || ! state.visible) return;
+        const data = this.backBuffer.data;
+        const width = this.displayWidth;
+        const height = this.displayHeight;
+        const blendPixel = (x, y, color, alpha) => {
+            x = Math.round(x);
+            y = Math.round(y);
+            if (x < 0 || y < 0 || x >= width || y >= height) return false;
+            const offset = (x + y * width) * 4;
+            data[offset] = data[offset] * (1 - alpha) + color[0] * alpha;
+            data[offset + 1] = data[offset + 1] * (1 - alpha) +
+                color[1] * alpha;
+            data[offset + 2] = data[offset + 2] * (1 - alpha) +
+                color[2] * alpha;
+            data[offset + 3] = 255;
+            return true;
+        };
+        const ceilingHeight = gameMap.ceilingHeight ?? this.ceilingHeight;
+        const bounds = state.bounds;
+        for (let cellY = bounds.minimumY; cellY <= bounds.maximumY; cellY++) {
+            for (let cellX = bounds.minimumX;
+                cellX <= bounds.maximumX; cellX++) {
+                const cell = gameMap.getCell(cellX, cellY);
+                const field = cell.atmosphericParticles;
+                if (cell.isWall || !(field?.density > 0) ||
+                    !(field.opacity > 0)) {
+                    continue;
+                }
+                const visibilityKey = `${cellX},${cellY}`;
+                if (state.viewRelevantCells &&
+                    ! state.viewRelevantCells.has(visibilityKey)) {
+                    continue;
+                }
+                const worldVisibility =
+                    state.cellVisibilityByCoordinate?.has(visibilityKey)
+                        ? state.cellVisibilityByCoordinate.get(visibilityKey)
+                        : this.getAtmosphericParticleCellVisibility(
+                            cellX, cellY, cameraPose, timeMs
+                        );
+                if (worldVisibility <= this.epsilon) {
+                    if (! state.cellVisibilityByCoordinate?.has(
+                        visibilityKey)) {
+                        state.cellsRejectedByVisibility++;
+                    }
+                    continue;
+                }
+                const baseAlpha = field.opacity * worldVisibility;
+                if (baseAlpha <= this.epsilon) continue;
+                const count = this.getAtmosphericParticleCount(field.density);
+                for (let index = 0; index < count; index++) {
+                    state.particlesGenerated++;
+                    const particle = this.createAtmosphericParticle(
+                        cellX, cellY, index, field, ceilingHeight, timeMs
+                    );
+                    const projected = this.projectAtmosphericParticle(
+                        particle, cameraPose
+                    );
+                    if (! projected) continue;
+                    state.particlesProjected++;
+                    const fogProfile = this.fogProfilesByStrip[projected.strip];
+                    const fogIndex = this.getFogSampleIndex(
+                        fogProfile, projected.depth
+                    );
+                    const fogTransmittance =
+                        fogProfile?.fogTransmittance[fogIndex] ?? 1;
+                    const alpha = Math.max(0,
+                        Math.min(1, baseAlpha * fogTransmittance));
+                    if (alpha <= this.epsilon) continue;
+                    const size = this.getAtmosphericParticleRasterSize(
+                        particle.size,
+                        projected.depth
+                    );
+                    const color = [particle.color.r * 255,
+                        particle.color.g * 255, particle.color.b * 255];
+                    const startX = Math.round(projected.screenX -
+                        (size - 1) / 2);
+                    const startY = Math.round(projected.screenY -
+                        (size - 1) / 2);
+                    if (startX >= width || startY >= height ||
+                        startX + size <= 0 || startY + size <= 0) {
+                        continue;
+                    }
+                    const minimumX = Math.max(0, startX);
+                    const maximumX = Math.min(width, startX + size);
+                    const minimumY = Math.max(0, startY);
+                    const maximumY = Math.min(height, startY + size);
+                    for (let pixelY = minimumY; pixelY < maximumY; pixelY++) {
+                        for (let pixelX = minimumX;
+                            pixelX < maximumX; pixelX++) {
+                            if (blendPixel(pixelX, pixelY, color, alpha)) {
+                                state.pixelsBlended++;
+                            }
+                        }
+                    }
+                    state.particlesDrawn++;
+                }
+            }
+        }
+        this.incrementProfilingCounter(
+            "atmosphericParticlesGenerated", state.particlesGenerated
+        );
+        this.incrementProfilingCounter(
+            "atmosphericParticlesProjected", state.particlesProjected
+        );
+        this.incrementProfilingCounter(
+            "atmosphericParticlesDrawn", state.particlesDrawn
+        );
+        this.incrementProfilingCounter(
+            "atmosphericParticlePixelsBlended", state.pixelsBlended
+        );
     },
 
     drawRayHit: function(rayHit, timeMs) {
@@ -4198,6 +4924,11 @@ const SceneRenderer = {
         lightBlue = spriteLight.blue * entityBrightness;
 
         const visibility = dynamicLight.visibility;
+        const diagnostics = this.spriteDiagnosticsEnabled ? {
+            totalStrips: 0, visibleStrips: 0, occludedStrips: 0,
+            maxTransmittance: 0, minTransmittance: 1,
+        } : null;
+        if (diagnostics) this.spriteRenderDiagnostics.set(sprite.id, diagnostics);
 
         for (let x = spriteStartX; x < spriteEndX; x += this.spriteStripWidth) {
             const destinationWidth =
@@ -4214,7 +4945,9 @@ const SceneRenderer = {
 
             const spriteIsBehindWall =
                 screenRectangle.cameraDepth >= wallDepth - this.epsilon;
+            if (diagnostics) ++diagnostics.totalStrips;
             if (spriteIsBehindWall) {
+                if (diagnostics) ++diagnostics.occludedStrips;
                 continue;
             }
 
@@ -4233,6 +4966,11 @@ const SceneRenderer = {
             const fogTransmittance =
                 (fogProfile?.fogTransmittance[fogSampleIndex] ?? 1) *
                 visibility;
+            if (diagnostics) {
+                if (fogTransmittance > this.epsilon) ++diagnostics.visibleStrips;
+                diagnostics.maxTransmittance = Math.max(diagnostics.maxTransmittance, fogTransmittance);
+                diagnostics.minTransmittance = Math.min(diagnostics.minTransmittance, fogTransmittance);
+            }
             const fogRed =
                 (fogProfile?.red[fogSampleIndex] ?? 0) * entityBrightness;
             const fogGreen =
@@ -4327,6 +5065,22 @@ const SceneRenderer = {
             environmentIndex = this.getEnvironmentIndex(cellX, cellY);
         }
 
+        let staticLightRed = null;
+        let staticLightGreen = null;
+        let staticLightBlue = null;
+        let staticLightIntensity = null;
+        if (! dynamicLight || ! shading) {
+            const ambientLight = this.sampleSurfaceAmbientLight(worldX, worldY);
+            staticLightRed = ambientLight.red;
+            staticLightGreen = ambientLight.green;
+            staticLightBlue = ambientLight.blue;
+            staticLightIntensity = Math.max(
+                staticLightRed,
+                staticLightGreen,
+                staticLightBlue
+            );
+        }
+
         if (! dynamicLight) {
             dynamicLight = this.getDynamicLightSampleAt(
                 worldX,
@@ -4334,7 +5088,8 @@ const SceneRenderer = {
                 distance,
                 timeMs,
                 environmentIndex,
-                sightVisibility
+                sightVisibility,
+                staticLightIntensity
             );
         }
 
@@ -4343,7 +5098,10 @@ const SceneRenderer = {
                 environmentIndex,
                 dynamicLight,
                 strip,
-                fogSampleIndex
+                fogSampleIndex,
+                staticLightRed,
+                staticLightGreen,
+                staticLightBlue
             );
         }
 
@@ -4430,6 +5188,91 @@ const SceneRenderer = {
             destinationData[destinationIndex + 2] = finalBlue;
             destinationData[destinationIndex + 3] = alpha;
         }
+    },
+
+    getTransformedSurfaceTexture: function(imageData, transform) {
+        if (! imageData || ! transform) {
+            return imageData;
+        }
+
+        const directionRotations = {
+            north: 0,
+            east: 90,
+            south: 180,
+            west: 270,
+        };
+        const rotation = directionRotations[transform.direction] ??
+            transform.rotation ?? 0;
+        const flipHorizontal = transform.flipHorizontal === true;
+        const flipVertical = transform.flipVertical === true;
+
+        if (rotation === 0 && ! flipHorizontal && ! flipVertical) {
+            return imageData;
+        }
+
+        const cacheKey =
+            `${rotation}:${Number(flipHorizontal)}:${Number(flipVertical)}`;
+        let transforms = this.surfaceTextureTransformCache.get(imageData);
+        if (! transforms) {
+            transforms = new Map();
+            this.surfaceTextureTransformCache.set(imageData, transforms);
+        }
+
+        if (transforms.has(cacheKey)) {
+            return transforms.get(cacheKey);
+        }
+
+        const width = imageData.width;
+        const height = imageData.height;
+        const sourceData = imageData.data;
+        const transformed = {
+            width,
+            height,
+            data: new Uint8ClampedArray(sourceData.length),
+        };
+
+        for (let destinationY = 0; destinationY < height; destinationY++) {
+            for (let destinationX = 0; destinationX < width; destinationX++) {
+                const outputX = flipHorizontal
+                    ? width - 1 - destinationX
+                    : destinationX;
+                const outputY = flipVertical
+                    ? height - 1 - destinationY
+                    : destinationY;
+
+                let sourceX = outputX;
+                let sourceY = outputY;
+
+                switch (rotation) {
+                    case 90:
+                        sourceX = outputY;
+                        sourceY = height - 1 - outputX;
+                        break;
+                    case 180:
+                        sourceX = width - 1 - outputX;
+                        sourceY = height - 1 - outputY;
+                        break;
+                    case 270:
+                        sourceX = width - 1 - outputY;
+                        sourceY = outputX;
+                        break;
+                }
+
+                const sourceIndex = (sourceX + sourceY * width) * 4;
+                const destinationIndex =
+                    (destinationX + destinationY * width) * 4;
+                transformed.data[destinationIndex] = sourceData[sourceIndex];
+                transformed.data[destinationIndex + 1] =
+                    sourceData[sourceIndex + 1];
+                transformed.data[destinationIndex + 2] =
+                    sourceData[sourceIndex + 2];
+                transformed.data[destinationIndex + 3] =
+                    sourceData[sourceIndex + 3];
+            }
+        }
+
+        transforms.set(cacheKey, transformed);
+        return transformed;
     },
 
     drawTexturedFloorAndCeiling: function(cameraPose, timeMs) {
@@ -4548,9 +5391,6 @@ const SceneRenderer = {
             let cachedCeilingImageData = null;
             let cachedSurfaceSprites = null;
             let cachedDynamicLights = null;
-            let cachedStaticLightRed = 1;
-            let cachedStaticLightGreen = 1;
-            let cachedStaticLightBlue = 1;
 
             const lastStrip = this.rayCount - 1;
             const finalStripWidth =
@@ -4613,16 +5453,17 @@ const SceneRenderer = {
                         cachedDynamicLights =
                             this.dynamicLightsByCell[cachedEnvironmentIndex] ??
                             null;
-                        cachedStaticLightRed = this.environmentMap.lightR
-                            ?.[cachedEnvironmentIndex] ?? 1;
-                        cachedStaticLightGreen = this.environmentMap.lightG
-                            ?.[cachedEnvironmentIndex] ?? 1;
-                        cachedStaticLightBlue = this.environmentMap.lightB
-                            ?.[cachedEnvironmentIndex] ?? 1;
-                        cachedFloorImageData =
-                            this.surfaceTextures[cachedCell?.floorTextureId];
+                        cachedFloorImageData = this.getTransformedSurfaceTexture(
+                            this.surfaceTextures[cachedCell?.floorTextureId],
+                            cachedCell?.floorTextureTransform
+                        );
                         cachedCeilingImageData =
-                            this.surfaceTextures[cachedCell?.ceilingTextureId];
+                            this.getTransformedSurfaceTexture(
+                                this.surfaceTextures[
+                                    cachedCell?.ceilingTextureId
+                                ],
+                                cachedCell?.ceilingTextureTransform
+                            );
                         cachedSurfaceSprites = this.surfaceSpritesByCell
                             .get(cachedEnvironmentIndex) ?? null;
 
@@ -4639,6 +5480,16 @@ const SceneRenderer = {
                         }
                     }
 
+                    const ambientLight = this.sampleSurfaceAmbientLight(
+                        worldX, worldY);
+                    const staticLightRed = ambientLight.red;
+                    const staticLightGreen = ambientLight.green;
+                    const staticLightBlue = ambientLight.blue;
+                    const staticLightIntensity = Math.max(
+                        staticLightRed,
+                        staticLightGreen,
+                        staticLightBlue
+                    );
                     let dynamicLight;
 
                     const surfaceIsBeyondVisibility =
@@ -4658,11 +5509,20 @@ const SceneRenderer = {
                             floorDistance,
                             timeMs,
                             cachedEnvironmentIndex,
-                            floorSightVisibility
+                            floorSightVisibility,
+                            staticLightIntensity
                         );
                     } else {
                         dynamicLight = this.noDynamicLightSampleScratch;
-                        dynamicLight.visibility = floorSightVisibility;
+                        dynamicLight.visibility = Math.max(
+                            floorSightVisibility,
+                            this.getStaticLightVisibilityAt(
+                                worldX,
+                                worldY,
+                                floorDistance,
+                                staticLightIntensity
+                            )
+                        );
                     }
 
                     const shading = this.getSurfaceShadingSample(
@@ -4670,9 +5530,9 @@ const SceneRenderer = {
                         dynamicLight,
                         strip,
                         floorFogSampleIndex,
-                        cachedStaticLightRed,
-                        cachedStaticLightGreen,
-                        cachedStaticLightBlue
+                        staticLightRed,
+                        staticLightGreen,
+                        staticLightBlue
                     );
 
                     if (cachedFloorImageData) {
@@ -4743,7 +5603,12 @@ const SceneRenderer = {
                         const floorCell =
                             gameMap.getCell(floorCellX, floorCellY);
                         const floorImageData =
-                            this.surfaceTextures[floorCell?.floorTextureId];
+                            this.getTransformedSurfaceTexture(
+                                this.surfaceTextures[
+                                    floorCell?.floorTextureId
+                                ],
+                                floorCell?.floorTextureTransform
+                            );
 
                         this.drawTextureSampleToStrip(
                             floorImageData,
@@ -4783,7 +5648,12 @@ const SceneRenderer = {
                         const ceilingCell =
                             gameMap.getCell(ceilingCellX, ceilingCellY);
                         const ceilingImageData =
-                            this.surfaceTextures[ceilingCell?.ceilingTextureId];
+                            this.getTransformedSurfaceTexture(
+                                this.surfaceTextures[
+                                    ceilingCell?.ceilingTextureId
+                                ],
+                                ceilingCell?.ceilingTextureTransform
+                            );
 
                         this.drawTextureSampleToStrip(
                             ceilingImageData,
@@ -4855,6 +5725,10 @@ const SceneRenderer = {
         fogBlue = 0,
         blendSourceAlpha = false
     ) {
+        if (! imageData?.data || ! this.backBuffer?.data) {
+            return;
+        }
+
         sourceX = Math.trunc(sourceX);
         sourceY = Math.trunc(sourceY);
         destinationX = Math.trunc(destinationX);
@@ -5069,9 +5943,11 @@ const SceneRenderer = {
         const w = this.stripWidth;
         const h = wallScreenHeight;
 
-        const texture =
-            this.surfaceTextures[rayHit.textureId] ??
-            this.surfaceTextures.default;
+        const sourceTexture = this.surfaceTextures[rayHit.textureId];
+        const texture = this.getTransformedSurfaceTexture(
+            sourceTexture,
+            rayHit.textureTransform
+        );
 
         this.drawTexturedRect(
             texture,
@@ -5275,7 +6151,7 @@ const SceneRenderer = {
         for (let index = 0; index < party.length; index++) {
             const partyMember = party[index];
             const spriteId = partyMember.battleSpriteId;
-            const definition = TARDQUEST_SPRITES[spriteId];
+            const definition = (this.spriteDefinitions ?? {})[spriteId];
 
             if (! definition) {
                 console.error(
@@ -5321,7 +6197,7 @@ const SceneRenderer = {
             return false;
         }
 
-        const definition = TARDQUEST_SPRITES[sprite.spriteId];
+        const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
         const animation = definition?.animations?.[animationId];
         if (! animation) {
             console.warn(
@@ -5352,7 +6228,7 @@ const SceneRenderer = {
             return false;
         }
 
-        const definition = TARDQUEST_SPRITES[sprite.spriteId];
+        const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
         const animationId = definition?.defaultAnimation ?? "idle";
 
         return this.setBattleSpriteAnimation(memberId, animationId);
@@ -5360,36 +6236,33 @@ const SceneRenderer = {
 
     playBattleSpriteReaction: function(
         memberId,
-        animationId,
-        effectId,
+        animationId = null,
+        effectId = null,
         startedAtMs = performance.now()
     ) {
         const sprite = this.getBattleSprite(memberId);
-        if (! sprite) {
-            console.warn("Could not find battle sprite", { memberId });
+        if (!sprite) {
             return false;
         }
-
-        const spriteDefinition = TARDQUEST_SPRITES[sprite.spriteId];
-        const animation = spriteDefinition?.animations?.[animationId];
-        const effect = this.battleSpriteEffects[effectId];
-
-        if (! animation || ! effect) {
-            console.warn(
-                "Could not play battle sprite reaction",
-                { memberId, animationId, effectId }
-            );
+        const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
+        const animation = animationId
+            ? definition?.animations?.[animationId] : null;
+        const effect = effectId
+            ? this.worldBattleSpriteEffects?.[effectId] : null;
+        if (!animation && !effect) {
             return false;
         }
-
-        sprite.spriteAnimationId = animationId;
-        sprite.spriteAnimationStartedAtMs = startedAtMs;
-        sprite.effectId = effectId;
-        sprite.effectStartedAtMs = startedAtMs;
+        if (animation) {
+            sprite.spriteAnimationId = animationId;
+            sprite.spriteAnimationStartedAtMs = startedAtMs;
+        }
+        if (effect) {
+            sprite.effectId = effectId;
+            sprite.effectStartedAtMs = startedAtMs;
+        }
         this.sceneDirty = true;
         this.forceNextPresentation = true;
         this.startPresentationLoop();
-
         return true;
     },
 
@@ -5399,7 +6272,7 @@ const SceneRenderer = {
     },
 
     getBattleSpriteScreenRectangle: function(sprite) {
-        const definition = TARDQUEST_SPRITES[sprite.spriteId];
+        const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
         if (! definition || ! sprite.slot) {
             return null;
         }
@@ -5507,7 +6380,7 @@ const SceneRenderer = {
                 continue;
             }
 
-            const definition = TARDQUEST_SPRITES[sprite.spriteId];
+            const definition = (this.spriteDefinitions ?? {})[sprite.spriteId];
             if (! definition) {
                 continue;
             }
@@ -5628,7 +6501,7 @@ const SceneRenderer = {
             return defaultState;
         }
 
-        const definition = this.battleSpriteEffects[sprite.effectId];
+        const definition = this.worldBattleSpriteEffects?.[sprite.effectId];
         if (! definition) {
             sprite.effectId = null;
             sprite.effectStartedAtMs = null;
@@ -5648,9 +6521,11 @@ const SceneRenderer = {
         return this.sampleBattleSpriteEffect(definition, progress);
     },
 
-    playBattleSpriteEffect: function(memberId, effectId) {
+    playBattleSpriteEffect: function(
+        memberId, effectId, startedAtMs = performance.now()
+    ) {
         const sprite = this.getBattleSprite(memberId);
-        const definition = this.battleSpriteEffects[effectId];
+        const definition = this.worldBattleSpriteEffects?.[effectId];
 
         if (! sprite || ! definition) {
             console.warn(
@@ -5661,7 +6536,7 @@ const SceneRenderer = {
         }
 
         sprite.effectId = effectId;
-        sprite.effectStartedAtMs = performance.now();
+        sprite.effectStartedAtMs = startedAtMs;
         this.sceneDirty = true;
         this.forceNextPresentation = true;
         this.startPresentationLoop();

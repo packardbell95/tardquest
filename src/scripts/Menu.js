@@ -5,9 +5,131 @@ class Menu {
         $list: null,
         $selectionDescription: null,
         $escapeMessage: null,
+        $busyMessage: null,
     };
 
-    #menus = {};
+    #nextMenuId = 0;
+    #portraitPresenter = null;
+    #portraitSignature = null;
+    #portraitPlayback = null;
+
+    setPortraitPresenter(presenter) {
+        this.#cancelPortrait();
+        this.#portraitPresenter = presenter;
+        this.#portraitSignature = null;
+        this.#restorePortrait();
+    }
+
+    #getPresenter() {
+        return this.#portraitPresenter || (
+            typeof Portrait === "undefined" ? null : {
+                show: (name, options) => Portrait.show(name, options),
+                hide: () => Portrait.hide(),
+                play: (name, options) => Portrait.playOnce(name, options),
+            }
+        );
+    }
+
+    #syncBusyPresentation() {
+        const $menu = this.#elements.$menu;
+        if (!$menu) {
+            return;
+        }
+        const busy = Boolean(this.#portraitPlayback);
+        $menu.classList.toggle("busy", busy);
+        $menu.setAttribute("aria-busy", String(busy));
+        this.#elements.$busyMessage?.classList.toggle("hidden", !busy);
+        for (const $option of this.#elements.$list?.children || []) {
+            if (!$option.classList.contains("option")) {
+                continue;
+            }
+            const disabled = busy || $option.classList.contains("disabled");
+            $option.setAttribute("aria-disabled", String(disabled));
+            if ($option.getAttribute("role") === "button") {
+                $option.tabIndex = disabled ? -1 : 0;
+            }
+        }
+    }
+
+    #cancelPortrait(outcome = "cancelled", invalidatePresentation = false) {
+        const playback = this.#portraitPlayback;
+        this.#portraitPlayback = null;
+        if (playback) {
+            playback.outcome = outcome;
+            playback.completion.cancel?.();
+        }
+        if (playback || invalidatePresentation) {
+            this.#portraitSignature = null;
+        }
+        this.#syncBusyPresentation();
+    }
+
+    #restorePortrait() {
+        const frame = this.#breadcrumbs.at(-1);
+        if (!frame?.direct || this.#portraitPlayback) {
+            return;
+        }
+        const signature = JSON.stringify(frame.portrait);
+        if (signature === this.#portraitSignature) {
+            return;
+        }
+        this.#portraitSignature = signature;
+        const presenter = this.#getPresenter();
+        if (frame.portrait) {
+            const { name, ...options } = frame.portrait;
+            presenter?.show(name, options);
+        } else {
+            presenter?.hide();
+        }
+    }
+
+    cancelPortraitPlayback() {
+        this.#cancelPortrait("cancelled", true);
+        this.#restorePortrait();
+    }
+
+    async playPortrait(name, options = {}) {
+        const frame = this.#breadcrumbs.at(-1);
+        if (!frame?.direct) {
+            return "failed";
+        }
+        this.#cancelPortrait("replaced", true);
+        const presenter = this.#getPresenter();
+        if (!presenter?.play) {
+            this.#restorePortrait();
+            return "failed";
+        }
+        let playback;
+        try {
+            const { name: defaultName, ...presentation } = frame.portrait || {};
+            const completion = presenter.play(name, {
+                text: this.getFullTitle() || "Menu", ...presentation, ...options,
+            });
+            if (!completion || typeof completion.then !== "function") {
+                this.#restorePortrait();
+                return "failed";
+            }
+            playback = { completion, outcome: null };
+            this.#portraitPlayback = playback;
+            this.#syncBusyPresentation();
+            const outcome = await completion;
+            if (this.#portraitPlayback === playback) {
+                this.#portraitPlayback = null;
+                this.#syncBusyPresentation();
+                if (this.#breadcrumbs.at(-1) === frame) {
+                    this.#restorePortrait();
+                }
+            }
+            return playback.outcome || outcome;
+        } catch (error) {
+            if (this.#portraitPlayback === playback) {
+                this.#portraitPlayback = null;
+                this.#syncBusyPresentation();
+                this.#restorePortrait();
+            }
+            return "failed";
+        }
+    }
     #breadcrumbs = [];
     #selectionIndex = 0;
     #currentPage = 0;
@@ -24,32 +146,19 @@ class Menu {
     #onCancel = null;
     #onClose = null;
 
-    constructor($menu, menus) {
+    constructor($menu) {
         if ($menu) {
             this.setMenuElement($menu);
-        }
-
-        if (menus) {
-            this.setMenus(menus);
         }
     }
 
     setMenuElement($menu) {
-        if (! $menu instanceof Element) {
+        if (!($menu instanceof Element)) {
             console.error("$menu must be an element", { $menu });
             return;
         }
 
         this.initializeMenu($menu);
-    }
-
-    setMenus(menus) {
-        if (typeof menus !== "object") {
-            console.error("menus must be an object", { menus });
-            return;
-        }
-
-        this.#menus = menus;
     }
 
     setDefaultItemsPerPage(defaultItemsPerPage) {
@@ -155,12 +264,17 @@ class Menu {
         this.#elements.$escapeMessage.classList.add("escapeMessage");
         this.#elements.$escapeMessage.innerText = "Press Escape to go back";
 
+        this.#elements.$busyMessage = document.createElement("div");
+        this.#elements.$busyMessage.classList.add("busyMessage", "hidden");
+        this.#elements.$busyMessage.setAttribute("role", "status");
+        this.#elements.$busyMessage.textContent = "Playing animation…";
         this.#elements.$menu.classList.add("hidden");
 
         this.#elements.$menu.replaceChildren(
             this.#elements.$landing,
             this.#elements.$list,
             this.#elements.$selectionDescription,
+            this.#elements.$busyMessage,
             this.#elements.$escapeMessage,
         );
     }
@@ -170,12 +284,11 @@ class Menu {
     }
 
     getCurrentMenuData() {
-        const currentMenuId = this.getCurrentMenuId();
-        return currentMenuId ? this.#menus[currentMenuId] : null;
+        return this.getActiveMenu() || null;
     }
 
     getActiveMenu() {
-        return this.#menus[this.#breadcrumbs.at(-1)?.menuName] || undefined;
+        return this.#breadcrumbs.at(-1)?.definition;
     }
 
     isOpenInBreadcrumbs(menuName) {
@@ -190,17 +303,45 @@ class Menu {
         return this.isOpen() && this.#isFocused;
     }
 
-    open(menuName, menuData = {}, onClose) {
-        if (typeof this.#menus[menuName] === "undefined") {
-            console.error("The requested menu does not exist", { menuName });
+    open(definition, menuData, onClose) {
+        if (!definition || typeof definition !== "object") {
+            console.error("A menu definition is required", { definition });
             return;
         }
-
+        const parent = this.#breadcrumbs.at(-1);
+        menuData = menuData ?? parent?.menuData ?? {};
+        const activeMenu = {
+            ...definition,
+            getOptions: definition.getOptions || (
+                () => definition.options || []
+            ),
+        };
+        const leader = menuData.leader || menuData.entity?.leader;
+        let title = typeof definition.title === "function"
+            ? definition.title(menuData) : definition.title;
+        title = title || (parent ? "" : (
+            leader?.name || menuData.entity?.name || "Menu"
+        ));
+        let portrait = Object.hasOwn(definition, "portrait")
+            ? definition.portrait
+            : (parent ? parent.portrait : leader?.portrait || null);
+        if (typeof portrait === "function") {
+            portrait = portrait(menuData);
+        }
+        if (typeof portrait === "string") {
+            portrait = { name: portrait };
+        }
+        if (portrait) {
+            portrait = { text: leader?.name || title, ...portrait };
+        }
+        this.#cancelPortrait();
         this.#isOpen = true;
-        const activeMenu = this.#menus[menuName];
-
         const breadcrumb = {
-            menuName,
+            menuName: definition.id || `menu_${++this.#nextMenuId}`,
+            definition: activeMenu,
+            direct: true,
+            title,
+            portrait,
             menuData,
             selectionIndex: this.#selectionIndex,
             currentPage: this.#currentPage,
@@ -221,11 +362,13 @@ class Menu {
 
         this.#onOpen?.(menuData);
         activeMenu.onOpen?.(menuData);
+        this.#restorePortrait();
         this.focus();
         this.render();
     }
 
     close() {
+        this.#cancelPortrait();
         const menuData = this.getMenuData();
         const previousMenu = this.#breadcrumbs.pop();
 
@@ -233,7 +376,7 @@ class Menu {
             if (typeof previousMenu.onClose === "function") {
                 previousMenu.onClose(menuData);
             }
-            this.#menus[previousMenu.menuName].onClose?.(menuData);
+            previousMenu.definition.onClose?.(menuData);
             this.#selectionIndex = previousMenu.selectionIndex;
             this.#currentPage = previousMenu.currentPage;
         }
@@ -246,6 +389,12 @@ class Menu {
         } else {
             this.#onCancel?.(menuData);
         }
+        if (previousMenu?.direct && !this.#breadcrumbs.length) {
+            this.#getPresenter()?.hide();
+            this.#portraitSignature = null;
+        }
+        this.#restorePortrait();
+        this.render();
     }
 
     closeThrough(menuName) {
@@ -262,16 +411,21 @@ class Menu {
     }
 
     closeAll() {
+        this.#cancelPortrait("cancelled", true);
+        const managedPortrait = this.#breadcrumbs.some(frame => frame.direct);
         while (this.#breadcrumbs.length > 0) {
             const previousMenu = this.#breadcrumbs.pop();
             if (typeof previousMenu.onClose === "function") {
-                previousMenu.onClose();
+                previousMenu.onClose(previousMenu.menuData);
             }
-            this.#menus[previousMenu.menuName].onClose?.();
+            previousMenu.definition.onClose?.(previousMenu.menuData);
         }
         this.#elements.$menu.classList.add("hidden");
         this.#isOpen = false;
         this.#onClose?.();
+        if (managedPortrait) {
+            this.#getPresenter()?.hide();
+        }
     }
 
     highlightOption(index) {
@@ -323,14 +477,22 @@ class Menu {
             return null;
         }
 
-        return this.#breadcrumbs.map((m) => {
-            const title = this.#menus[m.menuName]?.title;
-            return (
-                typeof title === "function"
-                    ? title(m.menuData)
-                    : title
-            ) || "???";
-        }).join(" > ");
+        return this.#breadcrumbs.map(frame => {
+            if (frame.direct) {
+                return frame.title;
+            }
+            const title = frame.definition.title;
+            return (typeof title === "function"
+                ? title(frame.menuData) : title) || "???";
+        }).filter(Boolean).join(" > ");
+    }
+
+    #optionIsDisabled(option, menuData) {
+        return Boolean(
+            typeof option?.disabled === "function"
+                ? option.disabled(menuData)
+                : option?.disabled
+        );
     }
 
     render() {
@@ -347,8 +509,17 @@ class Menu {
         const startIndex = this.#currentPage * itemsPerPage;
         const endIndex = startIndex + itemsPerPage;
         const paginatedOptions = options.slice(startIndex, endIndex);
-        this.#elements.$landing.innerHTML =
-            `<div>${activeMenu?.landingHtml?.(menuData) || ""}</div>`;
+        const direct = this.#breadcrumbs.at(-1).direct;
+        this.#elements.$landing.style.whiteSpace = direct ? "pre-wrap" : "";
+        if (direct) {
+            this.#elements.$landing.textContent =
+                typeof activeMenu.text === "function"
+                    ? activeMenu.text(menuData) : activeMenu.text || "";
+        } else {
+            this.#elements.$landing.innerHTML =
+                `<div>${activeMenu?.landingHtml?.(menuData) || ""}</div>`;
+        }
+        this.#elements.$selectionDescription.textContent = "";
 
         // @TODO Have the menu list scroll rather than use pagination
         //       Pagination can be visually subtle and confusing for players
@@ -369,14 +540,24 @@ class Menu {
         // Render the options for the current page
         paginatedOptions.forEach((option, index) => {
             const isSelectedLine = index === this.#selectionIndex;
+            const isDisabled = this.#optionIsDisabled(option, menuData);
             const classes = [
                 "option",
                 ...(isSelectedLine ? ["selected"] : []),
+                ...(isDisabled ? ["disabled"] : []),
             ];
 
             const $option = document.createElement("span");
             $option.classList.add(...classes);
             $option.dataset.index = index;
+            $option.dataset.optionId = option.id;
+            if (direct) {
+                $option.setAttribute("role", "button");
+                $option.setAttribute("aria-label", option.displayText);
+                $option.setAttribute("aria-disabled", String(isDisabled));
+                $option.tabIndex = isDisabled ? -1 : 0;
+                $option.onfocus = () => this.setSelection(index);
+            }
 
             $option.onmouseover = () => this.setSelection(index);
             $option.onclick = () => this.select(index);
@@ -399,8 +580,11 @@ class Menu {
 
             const $text = document.createElement("span");
             $text.className = "text";
-            if (option.className) {
-                $text.classList.add(option.className);
+            const optionClassName = option.className || (
+                isDisabled ? "muted" : null
+            );
+            if (optionClassName) {
+                $text.classList.add(optionClassName);
             }
 
             const $displayText = document.createElement("span");
@@ -420,29 +604,45 @@ class Menu {
                 $text.append($trailText);
             }
 
+            if (option.progressBar) {
+                const $bar = document.createElement("progress-bar");
+                $bar.setAttribute("value", String(option.progressBar.value));
+                $bar.setAttribute("max", String(option.progressBar.max));
+                $bar.setAttribute("label", option.progressBar.label ?? "PP");
+                $text.append($bar);
+            }
             $option.append($text);
             $list.appendChild($option);
 
             if (isSelectedLine) {
-                this.#elements.$selectionDescription.innerHTML =
-                    option.description;
+                this.#setDescription(option.description);
+                option.onHighlight?.(menuData);
             }
         });
 
         this.#elements.$list.replaceWith($list);
         this.#elements.$list = $list; // Make sure the reference is updated too
+        this.#syncBusyPresentation();
 
         this.checkIfEscapeIsDisabled(activeMenu)
             ? this.#elements.$escapeMessage.classList.add("hidden")
             : this.#elements.$escapeMessage.classList.remove("hidden");
     }
 
+    #setDescription(description) {
+        const property = this.#breadcrumbs.at(-1)?.direct
+            ? "textContent" : "innerHTML";
+        this.#elements.$selectionDescription.style.whiteSpace =
+            property === "textContent" ? "pre-wrap" : "";
+        this.#elements.$selectionDescription[property] = description || "";
+    }
+
     checkIfEscapeIsDisabled(activeMenu = null) {
         activeMenu = activeMenu || this.getActiveMenu();
 
         return Boolean(
-            typeof activeMenu.escapeDisabled === "function"
-                ? activeMenu.escapeDisabled()
+            typeof activeMenu?.escapeDisabled === "function"
+                ? activeMenu.escapeDisabled(this.getMenuData())
                 : (activeMenu?.escapeDisabled || false)
         );
     }
@@ -463,8 +663,8 @@ class Menu {
             if (parseInt($el.dataset.index, 10) === this.#selectionIndex) {
                 $el.classList.add("selected");
                 const options = this.getActiveMenu().getOptions(menuData);
-                this.#elements.$selectionDescription.innerHTML =
-                    options[this.getItemIndex()].description;
+                this.#setDescription(options[this.getItemIndex()]?.description);
+                options[this.getItemIndex()]?.onHighlight?.(menuData);
             } else if ($el.classList.contains("selected")) {
                 $el.classList.remove("selected");
             }
@@ -488,6 +688,9 @@ class Menu {
     }
 
     previousPage() {
+        if (this.#portraitPlayback) {
+            return;
+        }
         if (this.#currentPage > 0) {
             this.#currentPage--;
             this.#selectionIndex = 0; // Reset selection index on page change
@@ -498,6 +701,9 @@ class Menu {
     }
 
     nextPage() {
+        if (this.#portraitPlayback) {
+            return;
+        }
         if (this.#currentPage < this.getPagination().totalPages - 1) {
             this.#currentPage++;
             this.#selectionIndex = 0; // Reset selection index on page change
@@ -508,6 +714,10 @@ class Menu {
     }
 
     handleInput(action) {
+        if (this.#portraitPlayback && action === "cancel") {
+            this.goToPreviousMenu();
+            return;
+        }
         switch (action) {
             case "cancel":
                 const activeMenu = this.getActiveMenu();
@@ -570,25 +780,42 @@ class Menu {
     }
 
     setSelection(index) {
+        if (this.#portraitPlayback) {
+            return;
+        }
         this.#selectionIndex = parseInt(index, 10);
         this.refreshList();
         this.#onHighlight?.();
     }
 
     select(index) {
+        if (!this.isOpen() || this.#portraitPlayback) {
+            return;
+        }
         const selectedIndex = typeof index === "undefined"
             ? this.#selectionIndex
             : parseInt(index, 10);
         const activeMenu = this.getActiveMenu();
         const key = this.#currentPage * this.getItemsPerPage() + selectedIndex;
         const menuData = this.getMenuData();
-        const selectedOptionId = activeMenu.getOptions(menuData)?.[key]?.id;
+        const selectedOption = activeMenu.getOptions(menuData)?.[key];
+        if (!selectedOption) {
+            return;
+        }
+        const selectedOptionId = selectedOption.id;
+        if (this.#optionIsDisabled(selectedOption, menuData)) {
+            return;
+        }
         if (selectedOptionId === "_back") {
             this.close();
         } else if (selectedOptionId === "_exitAll") {
             this.closeAll();
         } else {
-            activeMenu?.select(selectedOptionId, this);
+            if (selectedOption.select) {
+                selectedOption.select(menuData, this);
+            } else {
+                activeMenu.select?.(selectedOptionId, this);
+            }
             this.#onSelect?.();
         }
 

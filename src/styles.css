@@ -388,62 +388,6 @@ a:link {
     }
 }
 
-#apiToggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 8px;
-    cursor: pointer;
-    font-size: 11px;
-    color: #888;
-
-    & input[type="checkbox"] {
-        display: none;
-    }
-
-    & .slider {
-        position: relative;
-        width: 28px;
-        height: 14px;
-        background: #444;
-        border: 1px solid #666;
-        transition: background 0.2s, border-color 0.2s;
-
-        &::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 1px;
-            width: 10px;
-            height: 10px;
-            background: #888;
-            transform: translateY(-50%);
-            transition: left 0.2s, background 0.2s;
-        }
-    }
-
-    & .label {
-        display: block;
-        line-height: 1;
-        user-select: none;
-    }
-
-    &:has(input:checked) .slider {
-        background: #030;
-        border-color: #0f0;
-
-        &::after {
-            left: 15px;
-            background: #0f0;
-        }
-    }
-
-    &:has(input:checked) .label {
-        color: #0f0;
-    }
-}
-
 #titleScreen #startGameBtn #preloaderStatus {
     position: static;
     left: auto;
@@ -1010,130 +954,6 @@ a:link {
     overflow: hidden;
 }
 
-@keyframes descendIntoFloor {
-    from {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateY(-400px);
-    }
-}
-
-#scene.descendingIntoFloor {
-    animation: descendIntoFloor 1.2s forwards linear;
-}
-
-@keyframes descendFromCeiling {
-    from {
-        opacity: 0;
-        transform: translateY(400px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-
-#scene.descendingToNextFloor {
-    animation:
-        descendIntoFloor 1.2s linear,
-        descendFromCeiling 1.2s linear 1.21s;
-}
-
-@keyframes torchFlicker {
-    0%, 100% {
-        opacity: 0.3;
-        transform: scale(1.14);
-    }
-    25%, 86% {
-        opacity: 0.25;
-        transform: scale(1.31);
-    }
-    50% {
-        opacity: 0.325;
-        transform: scale(1);
-    }
-    17%, 75% {
-        opacity: 0.275;
-        transform: scale(1.22);
-    }
-}
-
-#scene.torch::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    pointer-events: none;
-    background: radial-gradient(circle, #fff0 30%, #f2bb20cc 80%);
-    mix-blend-mode: screen;
-    animation: torchFlicker 3s infinite ease-in-out;
-}
-
-#animTorch {
-    width: 176px;
-    height: 256px;
-    image-rendering: pixelated;
-    left: 0;
-    bottom: 0;
-    background-image: url(assets/fp-anim/fp-torch.gif);
-    background-size: contain;
-    background-repeat: no-repeat;
-    transform: translateX(-200px) translateY(100px);
-    transition: transform .5s steps(12, jump-end);
-    user-select: none;
-    pointer-events: none;
-}
-
-#animTorch.onscreen {
-    transform: translateX(0) translateY(-10px);
-}
-
-#animTrombone {
-    position: absolute;
-    background-repeat: no-repeat;
-    width: 300px;
-    height: 300px;
-    image-rendering: pixelated;
-    left: 0;
-    bottom: 0;
-    background-image: url(assets/fp-anim/fp-trombone.gif);
-    transform: translate(250px, 356px);
-    transition: transform .5s steps(8, jump-end);
-}
-
-#animTrombone.onscreen {
-    transform: translate(200px, 100px);
-}
-
-#animBouldingBallStrike {
-    position: absolute;
-    background-repeat: no-repeat;
-    width: 41px;
-    height: 64px;
-    image-rendering: pixelated;
-    right: 20px;
-    top: -200px;
-    background-image: url(assets/interface/ui/boulding-ball-strike.gif);
-    background-size: contain;
-    background-position: center;
-    transform: translateY(0);
-    transition: transform 0.3s ease-in-out;
-    pointer-events: none;
-    z-index: 1000;
-}
-
-#animBouldingBallStrike.onscreen {
-    transform: translateY(220px);
-}
-
 #viewport #mouseControl {
     position: absolute;
     top: 0;
@@ -1272,6 +1092,20 @@ a:link {
     -webkit-user-select: none;
 }
 
+#menu.busy .option {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#menu.busy .option.selected {
+    background-color: #333;
+}
+
+#menu .busyMessage {
+    color: #aaa;
+    padding: 0.5em 1em;
+}
+
 #menu .option.selected {
     background-color: #006;
 }
@@ -1375,32 +1209,6 @@ a:link {
     z-index: 9;
 }
 
-@keyframes fadeGradient {
-    0% {
-        opacity: 0;
-    }
-    1% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-    }
-}
-
-#viewport.playerFellIntoAPitAndDied::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle, #900 40%, #0000 100%);
-    opacity: 0;
-    pointer-events: none;
-    animation: fadeGradient 1s ease-out forwards;
-    animation-delay: 2s;
-}
-
 #sidePanel {
     margin-left: 0px;
     display: flex;
@@ -1443,134 +1251,67 @@ a:link {
 
 #minimap {
     padding: 2px;
-    white-space: pre;
-    font-size: 12px;
-}
-
-#minimap {
     border-top: 0;
+    position: relative;
 }
 
-#minimap > span {
+.minimap-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 45vh;
     cursor: help;
+    image-rendering: pixelated;
 }
 
-#minimap > span:hover {
-    color: #000;
-    background-color: #fff;
+.minimap-tooltip {
+    position: fixed;
+    z-index: 110;
+    min-width: 12rem;
+    max-width: min(28rem, calc(100vw - 2rem));
+    padding: 0.55rem 0.7rem;
+    border: 2px solid #fff;
+    line-height: 1.3;
 }
 
-#minimap .crackedFloorSlight,
-#minimap .crackedFloor,
-#minimap .crackedFloorSevere,
-.mapCellDetails .crackedFloorSlight,
-.mapCellDetails .crackedFloor,
-.mapCellDetails .crackedFloorSevere {
-    color: #f00;
+.minimap-tooltip-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
 }
 
-@keyframes sigilGlow {
-      0% { color: #FF9E4B; }
-     20% { color: #D90077; }
-     40% { color: #C00500; }
-     60% { color: #FF7600; }
-     80% { color: #DF4298; }
-    100% { color: #FF0700; }
+.minimap-tooltip-icon {
+    display: flex;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    font-family: "DejaVuSansMono", monospace;
+    font-size: 32px;
+    line-height: 1;
 }
 
-.sigil {
-    animation: sigilGlow 8s ease-in-out infinite;
-    color: #FF0700;
+.minimap-tooltip-body {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
-#minimap .vampire,
-.mapCellDetails .enlargedCell.vampire {
-    position: relative;
-
-    &::before {
-        position: absolute;
-        left: calc(50% - (1ch / 2));
-        top: 0;
-        width: 1ch;
-        overflow: hidden;
-        content: " ";
-        display: inline-block;
-        animation: minimapVampireFlap 0.6s infinite;
-        color: #f0f;
-    }
+.minimap-tooltip-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
-#minimap .vampire {
-    width: 1ch;
+.minimap-tooltip p,
+.minimap-tooltip ul {
+    margin: 0.35rem 0 0;
 }
 
-@keyframes minimapVampireFlap {
-    0%, 25% {
-        content: "v";
-        transform: translateY(1px) scaleY(1);
-    }
-
-    25.01%, 50% {
-        content: "m";
-        transform: translateY(0) scaleY(1);
-    }
-
-    50.01%, 75% {
-        content: "w";
-        transform: translateY(-1px) scaleY(-1);
-    }
-
-    75.01%, 100% {
-        content: "m";
-        transform: translateY(-1px) scaleY(1);
-    }
-}
-
-#minimap .bouldingBall,
-.mapCellDetails .enlargedCell.bouldingBall {
-    position: relative;
-
-    &::before {
-        position: absolute;
-        left: calc(50% - (1ch / 2));
-        top: 0;
-        width: 1ch;
-        overflow: hidden;
-        content: " ";
-        display: inline-block;
-        animation: bouldingBallRoll 0.6s infinite;
-        color: #8B5A28;
-    }
-}
-
-.mapCellDetails .enlargedCell.bouldingBall::before {
-    top: 0.4ch !important;
-}
-
-#minimap .bouldingBall {
-    width: 1ch;
-}
-
-@keyframes bouldingBallRoll {
-    0%, 25% {
-        content: "⚉";
-        transform: rotate(45deg) scaleX(1) scaleY(1);
-    }
-
-    25.01%, 50% {
-        content: "⚈";
-        transform: rotate(90deg) scaleX(1) scaleY(-1);
-    }
-
-    50.01%, 75% {
-        content: "●";
-        transform: rotate(135deg) scaleX(1) scaleY(1);
-    }
-
-    75.01%, 100% {
-        content: "⚈";
-        transform: rotate(90deg) scaleX(-1) scaleY(-1);
-    }
+.minimap-tooltip ul {
+    padding-left: 1.25rem;
 }
 
 /* Portrait sprite-sheet animations */
@@ -2046,7 +1787,6 @@ a:link {
 }
 
 #viewport > #animation,
-#viewport > #animTorch,
 #viewport > #menu,
 #viewport > #mouseControl {
     position: absolute;
@@ -2098,7 +1838,7 @@ a:link {
     height: 100%;
     display: grid;
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-rows: repeat(4, 1fr);
 }
 
 #playerInput button {
@@ -2180,6 +1920,10 @@ a:link {
         background-color: #f00;
         border-color: #c00 #f99 #f99 #c00;
     }
+}
+
+#playerInput button[name="moves"] {
+    background-image: url(assets/interface/ui/move.gif);
 }
 
 #playerInput button[name="persuade"] {
@@ -2660,139 +2404,6 @@ a:link {
         background-image: url(assets/interface/ui/rings.png);
     }
 
-    /** Items Section **/
-    &.items-canOfHamms .icon {
-        background-image: url(assets/interface/items/hamms.png);
-    }
-    &.items-cupOfLean .icon {
-        background-image: url(assets/interface/items/lean.png);
-    }
-    &.items-glassOfToiletWater .icon {
-        background-image: url(assets/interface/items/toilet-water.png);
-    }
-    &.items-alaskaRaisins .icon {
-        background-image: url(assets/interface/items/raisins.png);
-    }
-    &.items-dowsingRod .icon {
-        background-image: url(assets/interface/items/dowsing-rod.png);
-    }
-    &.items-torch .icon {
-        background-image: url(assets/interface/items/torch.png);
-    }
-    &.items-brickOfC4 .icon {
-        background-image: url(assets/interface/items/c4.png);
-    }
-    &.items-tromBone .icon {
-        background-image: url(assets/interface/items/trombone.png);
-    }
-    &.items-carrierPigeon .icon {
-        background-image: url(assets/interface/items/carrier-pigeon.png);
-    }
-    &.items-phialOfSeed .icon {
-        background-image: url(assets/interface/items/seed.png);
-    }
-    &.items-lodeGun .icon {
-        background-image: url(assets/interface/items/lode-gun.png);
-    }
-    &.items-ballzooka .icon {
-        background-image: url(assets/interface/items/ballzooka.png);
-    }
-
-    /** Weapons Section **/
-    &.weapons-fingerNail .icon {
-        background-image: url(assets/interface/weapons/fingernail.png);
-    }
-    &.weapons-pointyStick .icon {
-        background-image: url(assets/interface/weapons/pointy-stick.png);
-    }
-    &.weapons-wiffleBallBat .icon {
-        background-image: url(assets/interface/weapons/wiffle-ball-bat.png);
-    }
-    &.weapons-nunchucks .icon {
-        background-image: url(assets/interface/weapons/nunchucks.png);
-    }
-    &.weapons-atlatlSpear .icon {
-        background-image: url(assets/interface/weapons/atlatl-spear.png);
-    }
-    &.weapons-bludgeoningMace .icon {
-        background-image: url(assets/interface/weapons/bludgeon-mace.png);
-    }
-    &.weapons-danceClub .icon {
-        background-image: url(assets/interface/weapons/dance-club.png);
-    }
-    &.weapons-cathodeRayTubeMonitor .icon {
-        background-image: url(assets/interface/weapons/crt.png);
-    }
-    &.weapons-magicPencil .icon {
-        background-image: url(assets/interface/weapons/magic-pencil.gif);
-    }
-    &.weapons-goldenWang .icon {
-        background-image: url(assets/interface/weapons/golden-wang.gif);
-    }
-
-    /** Armor Section **/
-    &.armor-pectoralMass .icon {
-        background-image: url(assets/interface/armor/pectoral-mass.png);
-    }
-    &.armor-graphicTee .icon {
-        background-image: url(assets/interface/armor/graphic-tee.png);
-    }
-    &.armor-barrelWithSuspenders .icon {
-        background-image: url(assets/interface/armor/barrel.png);
-    }
-    &.armor-leatherArmor .icon {
-        background-image: url(assets/interface/armor/leather-armor.png);
-    }
-    &.armor-milaneseArmor .icon {
-        background-image: url(assets/interface/armor/milanese-armor.png);
-    }
-    &.armor-blackPlateArmor .icon {
-        background-image: url(assets/interface/armor/black-plate-armor.png);
-    }
-    &.armor-nokiaMail .icon {
-        background-image: url(assets/interface/armor/nokia-mail.png);
-    }
-
-    /** Rings Section **/
-    &.rings-ringOfSexyUnderwear .icon {
-        background-image: url(assets/interface/rings/underwear.png);
-    }
-    &.rings-ringOfFrenchAccent .icon {
-        background-image: url(assets/interface/rings/french.png);
-    }
-    &.rings-ringValentines .icon {
-        background-image: url(assets/interface/rings/valentine.png);
-    }
-    &.rings-ringBloodstream .icon {
-        background-image: url(assets/interface/rings/bloodstream-nosering.png);
-    }
-    &.rings-ringOfHardening .icon {
-        background-image: url(assets/interface/rings/cockring.png);
-    }
-    &.rings-ringPectoralPiercing .icon {
-        background-image: url(assets/interface/rings/pectoral-piercing.png);
-    }
-    &.rings-ringPinkyToe .icon {
-        background-image: url(assets/interface/rings/pinkytoe.png);
-    }
-    &.rings-ringCrack .icon {
-        background-image: url(assets/interface/rings/crack.png);
-    }
-    &.rings-ringGamble .icon {
-        background-image: url(assets/interface/rings/gambler.png);
-    }
-    &.rings-ringEscobar .icon {
-        background-image: url(assets/interface/rings/escobar.png);
-    }
-    &.rings-ringOfSightliness .icon {
-        background-image: url(assets/interface/rings/sightliness.png);
-    }
-    &.rings-ringOfStinky .icon {
-        background-image: url(assets/interface/rings/stinky.png);
-    }
-    &.rings-ringOfAmplifiedAudio .icon {
-        background-image: url(assets/interface/rings/amp-audio.png);
-    }
 }
 
 #inventory > [name="main"] button {
@@ -3058,8 +2669,7 @@ a:link {
 .unexplored {
     color: #545454;
 }
-.exit,
-.pit {
+.exit {
     color: #f00;
 }
 
@@ -3082,10 +2692,6 @@ a:link {
 }
 .erok {
     color: #ffd68a;
-}
-.pigeon {
-    color: #4fc292;
-    font-weight: bold;
 }
 .muted {
     color: #666;
@@ -3161,10 +2767,6 @@ a:link {
     color: #555;
 }
 
-.bloodyCrater {
-    color: #900;
-}
-
 /* Tooltip styles */
 [role="tooltip"] {
     pointer-events: none;
@@ -3175,59 +2777,6 @@ a:link {
     color: #fff;
     padding: 4px;
     box-shadow: 10px 10px 0 #0006;
-}
-
-.mapCellDetails {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    padding: 10px;
-    border: 2px solid #fff;
-}
-
-.mapCellDetails .enlargedCell {
-    width: 40px;
-    height: 40px;
-    aspect-ratio: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 36px;
-    border: 2px solid #fff;
-
-    &.vampire::before {
-        width: 40px;
-        line-height: 42px;
-    }
-}
-
-.mapCellDetails .details {
-    margin-top: 8px;
-    display: flex;
-    flex-direction: column;
-
-    & .header {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        gap: 2ch;
-    }
-
-    & .coordinates {
-        font-style: italic;
-    }
-
-    & .name {
-        font-size: 18px;
-    }
-
-    & .party {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 40ch;
-        padding: 0 3ch;
-    }
 }
 
 @keyframes letsGo {
@@ -3452,19 +3001,46 @@ dialog.modal::backdrop {
     opacity: 0.8;
 }
 
-dialog.modal .body .tardboard {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    gap: 1ch;
-    margin-bottom: 2em;
+dialog.persuasion-phrase-dialog {
+    width: min(560px, calc(100vw - 2em));
+    max-height: min(680px, calc(100vh - 2em));
 
-    & > * {
-        margin: 0 auto;
+    & .persuasion-phrase-form {
+        min-height: 0;
+        overflow: hidden;
+    }
 
-        &:last-child {
-            margin-bottom: 2ch;
+    & .persuasion-utterances {
+        display: grid;
+        gap: .4em;
+        max-height: min(420px, 55vh);
+        margin: 1em 0;
+        padding: .25em;
+        overflow-y: auto;
+        border: 0;
+
+        & > label {
+            display: flex;
+            align-items: center;
+            gap: 1ch;
+            padding: .55em 1ch;
+            border: 1px solid #777;
+            cursor: pointer;
+
+            &:has(input:checked) {
+                color: #000;
+                background: #fff;
+            }
+
+            &:has(input:disabled) {
+                color: #777;
+                cursor: not-allowed;
+            }
         }
+    }
+
+    & .persuasion-phrase-status {
+        margin: 0 0 1em;
     }
 }
 
@@ -4077,67 +3653,75 @@ dialog.modal .body .tardboard {
     overflow: hidden;
 }
 
-button[data-feed-button] {
-    width: 120px;
-    height: 30px;
-    padding: 2px;
-    background-image: url(assets/interface/items/seed.png);
-    background-size: 40px 40px;
-    background-position: left center;
-    background-repeat: no-repeat;
-    min-width: 40px;
-    min-height: 40px;
-    border: 2px solid;
-    border-color: #e3e3e3 #979797 #979797 #e3e3e3;
-    image-rendering: initial;
-    flex-shrink: 0;
-    box-sizing: border-box;
-    position: relative;
-    font-size: 10px;
-    color: #fff !important;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding-left: 27px;
-    padding-top: 23px;
-    align-self: flex-start;
-}
-
-button[data-feed-button]::after {
-    content: "HEAL";
+#scriptViewportOverlay {
+    z-index: 12;
     position: absolute;
-    top: 30%;
-    left: 50%;
-    font-size: 14px;
-    color: #fff;
+    top: 13px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 13px);
+    object-fit: cover;
     pointer-events: none;
 }
 
-button[data-feed-button]:not(:disabled):hover {
-    background-color: #0a0;
-    border-color: #9f9 #0c0 #0c0 #9f9;
+#scriptViewportOverlay[hidden] {
+    display: none;
 }
 
-button[data-feed-button]:not(:disabled):hover::after {
-    color: #fff;
+#playerInput button[name="moves"] { font-size: 16px; color: white; }
+#menu .option progress-bar { display: inline-block; width: 160px; margin-left: 12px; }
+
+#battleQueue[data-provisional="true"]::before { content: "Provisional order"; position: absolute; top: -18px; font-size: 10px; color: #ccc; }
+
+/* Quest access stays visible without consuming another sidebar section. */
+#questJournalButton {
+    align-self: center;
+    margin: 0 5px 0 0;
+    padding: 3px 8px;
+    border: 1px solid #8c8c8c;
+    background: #151925;
+    color: #eee;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-button[data-feed-button]:not(:disabled):active {
-    background-position: calc(left + 2px) calc(center + 2px);
+#questJournalButton:hover,
+#questJournalButton:focus-visible {
+    background: #30394f;
+    border-color: #fff;
 }
 
-button[data-feed-button]:not(:disabled):active::after {
-    top: calc(30% + 2px);
-    left: calc(50% + 2px);
+/* World-defined combat overlays use their own playback clock and cues. */
+#battlePresentationVideo {
+    position: absolute;
+    z-index: 11;
+    top: 13px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 13px);
+    object-fit: cover;
+    pointer-events: none;
 }
 
-button[data-feed-button]:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    background-color: #000000;
-    color: #666;
+#battlePresentationVideo[hidden] {
+    display: none;
 }
 
-button[data-feed-button]:disabled::after {
-    color: #666;
+/* Image assignment is independent of the asset consuming the image. */
+.shared-image-picker {
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) minmax(130px, 1fr);
+    gap: 8px;
+    width: 100%;
+}
+.shared-image-picker select:last-child {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+.image-pool-creation {
+    margin-block: 12px;
+}
+.image-pool-creation > button {
+    margin-top: 8px;
 }

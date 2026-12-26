@@ -47,7 +47,15 @@ const PlayerInput = {
     },
 
     _handleInput(action) {
-        if (! GameControl.enabled) {
+        if (typeof PersuasionPhraseDialog !== "undefined" &&
+            PersuasionPhraseDialog.handleInput(action)) {
+            return;
+        }
+        if (GameControl.handleScriptInteraction?.(action)) {
+            return;
+        }
+        const scriptInputLocked = GameControl.isScriptInputLocked?.();
+        if ((GameControl.canAcceptInput ? !GameControl.canAcceptInput(action) : !GameControl.enabled) || scriptInputLocked) {
             return;
         }
 
@@ -119,7 +127,7 @@ const PlayerInput = {
 
         if (action === "inventory") {
             playSFX("inventoryOpen");
-            menu.open("inventory");
+            SystemMenus.openInventory();
             return;
         }
 
@@ -177,13 +185,13 @@ const PlayerInput = {
             case "cancel":
                 // @TODO Make this escape-key specific (does this do anything else?)
                 if (! GameControl.awaitingPlayerText) {
-                    menu.open("gameSettings");
+                    SystemMenus.openSettings();
                 }
                 break;
             case "pause":
-                menu.isOpenInBreadcrumbs("gameSettings")
-                    ? menu.closeThrough("gameSettings")
-                    : menu.open("gameSettings");
+                SystemMenus.isSettingsOpen()
+                    ? SystemMenus.closeSettings()
+                    : SystemMenus.openSettings();
                 break;
         }
     }

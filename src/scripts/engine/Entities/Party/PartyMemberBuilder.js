@@ -1,5 +1,15 @@
 "use strict";
 
+const PartyMemberBuilderMoves = typeof PartyMemberMoves !== "undefined" ? PartyMemberMoves
+    : typeof require === "function" ? require("./PartyMemberMoves.js") : null;
+
+const PartyMemberBuilderVoice =
+    typeof PartyMemberVoice !== "undefined"
+        ? PartyMemberVoice
+        : typeof require === "function"
+            ? require("./PartyMemberVoice.js")
+            : null;
+
 /**
  * The PartyMemberBuilder creates party members
  *
@@ -9,6 +19,8 @@ function PartyMemberBuilder(name, stats = {}) {
     PartyMemberBuilder.partyMemberId = PartyMemberBuilder.partyMemberId || 1;
 
     const partyMember = {
+        ...PartyMemberBuilderMoves.methods,
+        learnedMoves: [],
         id: PartyMemberBuilder.partyMemberId++,
         name: typeof name === "string" && name.length > 0
             ? name
@@ -33,8 +45,13 @@ function PartyMemberBuilder(name, stats = {}) {
         persuadedBy: {
             partyMemberId: null,
             name: null,
-            phrase: null,
+            utteranceIds: [],
         },
+        persuasion: { disposition: {} },
+        battleStatuses: {}, // Compatibility-only persuasion enrage; never persistent.
+        statusEffects: [],
+        statusService: null,
+        statusOwnerKey: null,
 
         rename: function(newName) {
             if (! typeof newName === "string") {
@@ -110,7 +127,86 @@ function PartyMemberBuilder(name, stats = {}) {
             }
         },
 
+        /**
+         * Adjusts a persistent, non-HP base core stat without allowing the
+         * runtime value to leave the same bounds accepted by World data.
+         *
+         * HP deliberately has its own damage/healing paths so those changes
+         * cannot bypass death and UI notifications.
+         */
+        adjustBaseCoreStat: function(name, amount) {
+            const adjustable = [
+                "maxHp", "defense", "strength", "persuasion",
+                "endurance", "speed", "luck",
+            ];
+            const current = this.stats?.core?.[name];
+            if (! adjustable.includes(name) ||
+                ! Number.isSafeInteger(amount) ||
+                ! Number.isSafeInteger(current)) {
+                return false;
+            }
+            const result = current + amount;
+            const minimum = name === "maxHp" ? 1 : 0;
+            if (! Number.isSafeInteger(result) || result < minimum) {
+                return false;
+            }
+            let nextEffectiveMaximum = null;
+            if (name === "maxHp") {
+                this.stats.core[name] = result;
+                try { nextEffectiveMaximum = this.getEffectiveCoreStat("maxHp"); }
+                finally { this.stats.core[name] = current; }
+            }
+            if (name === "maxHp" &&
+                (! Number.isSafeInteger(nextEffectiveMaximum) ||
+                    nextEffectiveMaximum < 0)) {
+                return false;
+            }
+            if (result === current) {
+                return true;
+            }
+
+            this.stats.core[name] = result;
+            this.statEventHandlers.core[name]?.(
+                this.getEffectiveCoreStat(name), result
+            );
+
+            if (name === "maxHp") {
+                const previousHp = this.stats.core.hp;
+                this.stats.core.hp = Math.min(previousHp, nextEffectiveMaximum);
+                if (this.stats.core.hp !== previousHp) {
+                    this.updateHp();
+                }
+            }
+            return true;
+        },
+
+        /** Heal a living member and report the number of HP actually restored. */
+        healCoreHp: function(amount) {
+            if (! Number.isSafeInteger(amount) || amount < 0 ||
+                ! Number.isSafeInteger(this.stats?.core?.hp) ||
+                this.isDead()) {
+                return 0;
+            }
+            const before = this.stats.core.hp;
+            const maximum = Math.max(0, this.getEffectiveCoreStat("maxHp"));
+            if (! Number.isSafeInteger(maximum)) {
+                return 0;
+            }
+            const after = Math.min(before + amount, maximum);
+            if (! Number.isSafeInteger(after) || after <= before) {
+                return 0;
+            }
+            this.stats.core.hp = after;
+            this.updateHp();
+            return after - before;
+        },
+
         getEffectiveCoreStat: function(statName) {
+            const value = this.getEquipmentCoreStat(statName);
+            return statName === "hp" || ! this.statusService ? value : this.statusService.effective(this, "core", statName, value);
+        },
+
+        getEquipmentCoreStat: function(statName) {
             if (! this.isCoreStat(statName)) {
                 console.error(
                     "Unrecognized core stat",
@@ -119,21 +215,19 @@ function PartyMemberBuilder(name, stats = {}) {
                 return;
             }
 
-            // @TODO Add buffs/debuffs for status afflictions
-
             return this.stats.core[statName] +
                 (
                     WEAPONS[this.equipped?.weapon]
-                        ?.coreStatModifiers[statName] || 0
+                        ?.coreStatModifiers?.[statName] || 0
                 ) + (
                     ARMOR[this.equipped?.armor]
-                        ?.coreStatModifiers[statName] || 0
+                        ?.coreStatModifiers?.[statName] || 0
                 ) + (
                     RINGS[this.equipped?.ring?.left]
-                        ?.coreStatModifiers[statName] || 0
+                        ?.coreStatModifiers?.[statName] || 0
                 ) + (
                     RINGS[this.equipped?.ring?.right]
-                        ?.coreStatModifiers[statName] || 0
+                        ?.coreStatModifiers?.[statName] || 0
                 );
         },
 
@@ -177,6 +271,7 @@ function PartyMemberBuilder(name, stats = {}) {
             sightSensitivity: 1,
             fieldOfView: 90,
             hearingRange: 5,
+            hearingSensitivity: 1,
             persuasionAttempts: 0,
             hands: ["left", "right"], // @TODO Remove?
             canAttack: true,
@@ -195,21 +290,21 @@ function PartyMemberBuilder(name, stats = {}) {
         },
 
         getEffectiveTrait: function(traitName) {
+            const value = this.getEquipmentTrait(traitName);
+            return this.statusService ? this.statusService.effective(this, "trait", traitName, value) : value;
+        },
+
+        getEquipmentTrait: function(traitName) {
             switch (traitName) {
                 // Integer values
                 case "sightRange":
                 case "sightSensitivity":
                 case "fieldOfView":
                 case "hearingRange":
+                case "hearingSensitivity":
                 case "persuasionAttempts":
                     return (
                         (this.traits?.[traitName] || 0) +
-                        (
-                            traitName === "sightRange" &&
-                            this?.parent?.isHoldingTorch
-                                ? 2
-                                : 0
-                        ) +
                         (
                             WEAPONS[this.equipped?.weapon]
                                 ?.coreTraitModifiers?.[traitName] || 0
@@ -234,6 +329,7 @@ function PartyMemberBuilder(name, stats = {}) {
                 case "canRun":
                 case "canUse":
                 case "canEquip":
+                case "isFlying":
                     const weaponHasTrait =
                         typeof WEAPONS[this.equipped?.weapon]
                             ?.coreTraitModifiers?.[traitName] === "boolean";
@@ -311,10 +407,12 @@ function PartyMemberBuilder(name, stats = {}) {
                 this.stats.progression.totalExperience += experienceRequired;
             }
 
+            const wasDead = this.isDead();
             this.stats.progression.level++;
             this.stats.progression.experience = rolledOverExp;
             this.stats.core.hp = this.getEffectiveCoreStat("maxHp");
 
+            if (wasDead) this.statusService?.boundary("revival", [this]);
             this.onLevelUp?.();
         },
 
@@ -333,7 +431,7 @@ function PartyMemberBuilder(name, stats = {}) {
 
             this.stats.core.hp = Math.min(
                 this.stats.core.hp + hp,
-                this.stats.core.maxHp
+                this.getEffectiveCoreStat("maxHp")
             );
 
             if (refreshStats) {
@@ -365,7 +463,7 @@ function PartyMemberBuilder(name, stats = {}) {
 
         updateHp: function() {
             const hasHpEventHandler =
-                typeof this.statEventHandlers.core.hp === "function";
+                typeof this.statEventHandlers?.core?.hp === "function";
             if (hasHpEventHandler) {
                 this.statEventHandlers.core.hp(
                     this.getEffectiveCoreStat("hp"),
@@ -383,7 +481,7 @@ function PartyMemberBuilder(name, stats = {}) {
         },
 
         refreshStats: function() {
-            const handlers = this.statEventHandlers;
+            const handlers = this.statEventHandlers ?? { core: {}, progression: {} };
 
             // Core stats
             for (const key of Object.keys(this.stats?.core || {})) {
@@ -469,36 +567,35 @@ function PartyMemberBuilder(name, stats = {}) {
                 return false;
             }
 
-            if (! this.parent.inventory.hasItem(itemId)) {
-                console.warn(
-                    "Cannot use an item that the map entity doesn't have",
-                    { itemId, target, context }
-                );
-                return false;
-            }
-
-            const itemUsed = await ITEMS[itemId].use(this, target, context);
-
+            const definition = ITEMS[itemId];
+            const itemUsed = await ItemUseCoordinator.use(
+                definition, this, target, context, itemId);
             if (! itemUsed) {
                 console.log(
                     "Item could not be used",
                     { itemId, target, context }
                 );
-                return false;
             }
+            return itemUsed;
+        },
 
-            const failedToDeductItem =
-                ITEMS[itemId].usage.consumedAfterUse &&
-                ! this.parent.inventory.deductItem(itemId);
-
-            if (failedToDeductItem) {
-                console.error(
-                    "Could not deduct the item after using it",
-                    { itemId, target, context }
-                );
+        _notifyEquipmentScripts(type, previousId, nextId, slot) {
+            this.statusService?.changed(this);
+            const definitions = type === "weapon" ? WEAPONS :
+                type === "armor" ? ARMOR : RINGS;
+            const events = [
+                [previousId, "afterRemove"], [nextId, "afterEquip"],
+            ];
+            for (const [id, callback] of events) {
+                if (! id || ! definitions[id]?.[callback]) {
+                    continue;
+                }
+                try {
+                    definitions[id][callback](this, slot);
+                } catch (error) {
+                    console.error("Equipment script failed", error);
+                }
             }
-
-            return true;
         },
 
         unequipWeapon() {
@@ -515,6 +612,8 @@ function PartyMemberBuilder(name, stats = {}) {
             this.equipped.weapon = null;
 
             if (! suppressCallback) {
+                this._notifyEquipmentScripts("weapon",
+                    previousWeaponId, null, "weapon");
                 this.onWeaponChange?.(previousWeaponId, null);
             }
 
@@ -553,6 +652,8 @@ function PartyMemberBuilder(name, stats = {}) {
             }
 
             this.equipped.weapon = weaponId;
+            this._notifyEquipmentScripts("weapon",
+                previousWeaponId, weaponId, "weapon");
             this.onWeaponChange?.(previousWeaponId, weaponId);
 
             return true;
@@ -572,6 +673,8 @@ function PartyMemberBuilder(name, stats = {}) {
             this.equipped.armor = null;
 
             if (! suppressCallback) {
+                this._notifyEquipmentScripts("armor",
+                    previousArmorId, null, "armor");
                 this.onArmorChange?.(previousArmorId, null);
             }
 
@@ -597,10 +700,6 @@ function PartyMemberBuilder(name, stats = {}) {
 
             const previousArmorId = this.equipped.armor;
 
-            if (! this._unequipArmor(true)) {
-                return false;
-            }
-
             if (! this.parent.inventory.deductArmor(armorId)) {
                 console.error(
                     "Failed to take armor from the inventory",
@@ -609,7 +708,13 @@ function PartyMemberBuilder(name, stats = {}) {
                 return false;
             }
 
+            if (! this._unequipArmor(true)) {
+                return false;
+            }
+
             this.equipped.armor = armorId;
+            this._notifyEquipmentScripts("armor",
+                previousArmorId, armorId, "armor");
             this.onArmorChange?.(previousArmorId, armorId);
 
             return true;
@@ -638,6 +743,8 @@ function PartyMemberBuilder(name, stats = {}) {
             this.equipped.ring[hand] = null;
 
             if (! suppressCallback) {
+                this._notifyEquipmentScripts("ring", previousRingId, null,
+                    hand);
                 this.onRingChange?.(hand, previousRingId, null);
             }
 
@@ -672,10 +779,6 @@ function PartyMemberBuilder(name, stats = {}) {
 
             const previousRingId = this.equipped.ring[hand];
 
-            if (! this._unequipRing(true, hand)) {
-                return false;
-            }
-
             if (! this.parent.inventory.deductRing(ringId)) {
                 console.error(
                     "Ring could not be taken from the inventory",
@@ -684,18 +787,18 @@ function PartyMemberBuilder(name, stats = {}) {
                 return false;
             }
 
+            if (! this._unequipRing(true, hand)) {
+                return false;
+            }
+
             this.equipped.ring[hand] = ringId;
+            this._notifyEquipmentScripts("ring", previousRingId, ringId, hand);
             this.onRingChange?.(hand, previousRingId, ringId);
 
             return true;
         },
 
-        voice: {
-            pitch: 48,
-            speed: 45,
-            mouth: 163,
-            throat: 160,
-        },
+        voice: PartyMemberBuilderVoice.normalize(),
 
         // @TODO Move voice-related stuff elsewhere (maybe? Might be fine here
         // since party member voices are associated with each instance)
@@ -773,7 +876,8 @@ function PartyMemberBuilder(name, stats = {}) {
             return statement;
         },
 
-        say: function(message, showPortrait = true, onComplete = null) {
+        say: function(message, showPortrait = true, onComplete = null,
+            options = {}) {
             if (this.voice) {
                 if (showPortrait) {
                     Portrait.showPartyMember(this);
@@ -791,19 +895,48 @@ function PartyMemberBuilder(name, stats = {}) {
 
                 // @TODO Suppress speech synthesis as a flag on the speech
                 // synthesizer itself
-                SpeechSynthesizer.speak(spokenMessage, this.voice, callback);
+                const spatialSource = this.parent ?? null;
+                const usesSpatialPlayback = spatialSource &&
+                    typeof SpeechSynthesizer.spatialPlayback === "function";
+                let acousticProfile = options?.acousticProfile;
+                if (acousticProfile === undefined && ! usesSpatialPlayback &&
+                    SpeechSynthesizer.enabled !== false) {
+                    try {
+                        acousticProfile =
+                            PartyMemberBuilder.acousticProfileProvider?.();
+                    } catch (error) {
+                        console.error(
+                            "Failed to calculate the speech environment",
+                            error
+                        );
+                    }
+                }
+                SpeechSynthesizer.speak(
+                    spokenMessage,
+                    this.voice,
+                    callback,
+                    {
+                        acousticProfile,
+                        spatialSource,
+                        getAcousticProfile: options?.getAcousticProfile,
+                        onError: options?.onSpeechError,
+                    }
+                );
+            } else {
+                onComplete?.();
             }
 
             const portraitTint = this.portrait?.tint;
 
-            const colorHtml = portraitTint
+            const nameColorHtml = portraitTint
                 ? ` style="color: ${portraitTint}"`
                 : "";
             const nameHtml =
-                `<span class="name"${colorHtml}>&lt;${this.name}&gt;</span>`;
+                `<span class="name"${nameColorHtml}>` +
+                `&lt;${this.name}&gt;</span>`;
 
             // @TODO: Ensure that updateBattleLog() can handle elements
-            updateBattleLog(`${nameHtml} "${message}"`);
+            updateBattleLog(`<span>${nameHtml} "${message}"</span>`);
         },
     };
 
@@ -813,4 +946,17 @@ function PartyMemberBuilder(name, stats = {}) {
     });
 
     return partyMember;
+}
+
+PartyMemberBuilder.acousticProfileProvider = null;
+
+PartyMemberBuilder.setAcousticProfileProvider = function(provider = null) {
+    if (provider !== null && typeof provider !== "function") {
+        throw new TypeError("The acoustic profile provider must be a function.");
+    }
+    PartyMemberBuilder.acousticProfileProvider = provider;
+};
+
+if (typeof module !== "undefined") {
+    module.exports = PartyMemberBuilder;
 }

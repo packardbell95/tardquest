@@ -1,5 +1,96 @@
 "use strict";
 
+const EnvironmentDynamicIdPattern = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
+
+function normalizeEnvironmentDynamicNumber(value, name, minimum, maximum) {
+    if (! Number.isFinite(value) || value < minimum || value > maximum) {
+        throw new TypeError(
+            `${name} must be a finite number from ${minimum} through ${maximum}.`
+        );
+    }
+    return value;
+}
+
+function normalizeEnvironmentDynamicComponent(component, type) {
+    if (! component || typeof component !== "object" ||
+        Array.isArray(component)) {
+        throw new TypeError(`Environment ${type} must be an object.`);
+    }
+    const allowed = type === "light"
+        ? new Set(["red", "green", "blue", "intensity", "radius",
+            "softness", "pulseAmount", "pulseSpeed", "visibilityDistance"])
+        : new Set(["red", "green", "blue", "density", "radius",
+            "softness", "pulseAmount", "pulseSpeed", "cappedToCeiling"]);
+    if (Object.keys(component).some(key => ! allowed.has(key))) {
+        throw new TypeError(`Environment ${type} contains an unknown field.`);
+    }
+    const normalized = {};
+    for (const color of ["red", "green", "blue"]) {
+        if (component[color] !== undefined) {
+            normalized[color] = normalizeEnvironmentDynamicNumber(
+                component[color], `${type}.${color}`, 0, 255
+            );
+        }
+    }
+    const ranges = {
+        intensity: [0, 10], density: [0, 1], radius: [0, 64],
+        softness: [0, 64], pulseAmount: [0, 10], pulseSpeed: [0, 100],
+        visibilityDistance: [0, 64],
+    };
+    for (const [name, range] of Object.entries(ranges)) {
+        if (component[name] !== undefined && allowed.has(name)) {
+            normalized[name] = normalizeEnvironmentDynamicNumber(
+                component[name], `${type}.${name}`, ...range
+            );
+        }
+    }
+    if (type === "fog" && component.cappedToCeiling !== undefined) {
+        if (typeof component.cappedToCeiling !== "boolean") {
+            throw new TypeError("fog.cappedToCeiling must be a boolean.");
+        }
+        normalized.cappedToCeiling = component.cappedToCeiling;
+    }
+    return normalized;
+}
+
+function normalizeEnvironmentDynamics(dynamics, forcedId = null) {
+    if (! Array.isArray(dynamics) || dynamics.length > 64) {
+        throw new TypeError("Environment dynamics must be an array of at most 64 entries.");
+    }
+    if (forcedId !== null && (typeof forcedId !== "string" ||
+        ! EnvironmentDynamicIdPattern.test(forcedId))) {
+        throw new TypeError("Environment dynamic ID is invalid.");
+    }
+    return dynamics.map(dynamic => {
+        if (! dynamic || typeof dynamic !== "object" || Array.isArray(dynamic)) {
+            throw new TypeError("Environment dynamic entries must be objects.");
+        }
+        const id = forcedId ?? dynamic.id;
+        if (typeof id !== "string" || ! EnvironmentDynamicIdPattern.test(id)) {
+            throw new TypeError("Environment dynamic ID is invalid.");
+        }
+        if (Object.keys(dynamic).some(key =>
+            ! ["id", "light", "fog"].includes(key))) {
+            throw new TypeError("Environment dynamic contains an unknown field.");
+        }
+        if (! dynamic.light && ! dynamic.fog) {
+            throw new TypeError("Environment dynamic requires a light or fog.");
+        }
+        const normalized = { id };
+        if (dynamic.light) {
+            normalized.light = normalizeEnvironmentDynamicComponent(
+                dynamic.light, "light"
+            );
+        }
+        if (dynamic.fog) {
+            normalized.fog = normalizeEnvironmentDynamicComponent(
+                dynamic.fog, "fog"
+            );
+        }
+        return normalized;
+    });
+}
+
 /**
  * The MapEntityBuilder creates entities that appear in the game's map
  *
@@ -154,12 +245,33 @@ function MapEntityBuilder(type) {
 
             const previousX = this.x;
             const previousY = this.y;
+            const deltaX = coordinate.x - previousX;
+            const deltaY = coordinate.y - previousY;
+            const direction = deltaX === 0 && deltaY === -1 ? "north" :
+                deltaX === 1 && deltaY === 0 ? "east" :
+                    deltaX === 0 && deltaY === 1 ? "south" :
+                        deltaX === -1 && deltaY === 0 ? "west" : false;
+            const facts = Object.freeze({
+                fromX: previousX,
+                fromY: previousY,
+                toX: coordinate.x,
+                toY: coordinate.y,
+                direction,
+            });
+
+            if (this._validateMovementCommit &&
+                ! this._validateMovementCommit(coordinate)) return;
+            this.onBeforeMove?.(gameMap, this, facts);
+            if (this._validateMovementCommit &&
+                ! this._validateMovementCommit(coordinate)) return;
 
             this.x = coordinate.x;
             this.y = coordinate.y;
             this.stepsTakenOnCurrentFloor++;
 
             gameMap.entityMoved(this, previousX, previousY);
+            this.onAfterMove?.(gameMap, this, facts);
+            if (this._movementAttemptActive?.() === false) return;
             gameMap.triggerEnterEventsForActor(this);
         },
 
@@ -411,13 +523,16 @@ function MapEntityBuilder(type) {
                 return [];
             }
 
-            return gameMap.seeEntitiesFrom(
-                this.x,
-                this.y,
-                this.direction,
-                this.leader.getEffectiveTrait("sightRange"),
-                this.leader.getEffectiveTrait("fieldOfView"),
-            );
+            return gameMap.entities.filter(entity =>
+                entity !== this && entity.isActive !== false &&
+                entity.isAlive !== false &&
+                gameMap.observeEntity(this, entity).visible
+            ).map(entity => ({
+                id: entity.id || String(gameMap.entities.indexOf(entity)),
+                x: entity.x,
+                y: entity.y,
+                type: entity.type,
+            }));
         },
 
         scanForNewTarget: function(gameMap) {
@@ -429,7 +544,7 @@ function MapEntityBuilder(type) {
                 let shortestLength = Infinity;
 
                 for (const seenObjectOfInterest of seenObjectsOfInterest) {
-                    const path = gameMap.findPath(
+                    const path = gameMap.findBelievedPath(this,
                         [this.x, this.y],
                         [seenObjectOfInterest.x, seenObjectOfInterest.y]
                     );
@@ -607,6 +722,9 @@ function MapEntityBuilder(type) {
         },
 
         getDisplayCharacter: function() {
+            if (typeof this.mapCharacter === "string") {
+                return this.mapCharacter;
+            }
             console.warn(
                 "Using default display character. Override it, programmer!",
                 { entityType: this.type }
@@ -619,10 +737,10 @@ function MapEntityBuilder(type) {
             return this?.leader?.type || "void";
         },
 
-        getExpReward: function() {
+        getExpReward: function(partyMembers = this.party) {
             let totalExperience = 0;
 
-            for (const partyMember of this.party) {
+            for (const partyMember of partyMembers) {
                 totalExperience += (
                     (partyMember.rewards.exp.base ?? 0) *
                     (partyMember.rewards.exp.levelMultiplier ?? 0) *
@@ -732,24 +850,14 @@ function MapEntityBuilder(type) {
                 return true;
             },
 
-            useItem(id, actorMember, targetMember = null, context = {}) {
-                if (! this.hasItem(id)) {
-                    console.error(
-                        "Tried to use an item that you don't have!",
-                        { id, actorMember, targetMember }
-                    );
+            async useItem(id, actorMember, targetMember = null, context = {}) {
+                if (actorMember?.parent !== mapEntity) {
+                    console.error("Item actor does not belong to this entity", {
+                        id, actorMember, targetMember,
+                    });
                     return false;
                 }
-
-                if (! ITEMS[id].use(actorMember, targetMember, context)) {
-                    return false;
-                }
-
-                if (ITEMS[id].usage.consumedAfterUse) {
-                    this.deductItem(id);
-                }
-
-                return true;
+                return actorMember.useItem(id, targetMember, context);
             },
 
             _add(category, id, quantity) {
@@ -761,7 +869,7 @@ function MapEntityBuilder(type) {
                     return;
                 }
 
-                if (! this.contents[category].hasOwnProperty(id)) {
+                if (! Object.hasOwn(this.contents[category], id)) {
                     this.contents[category][id] = 0;
                 }
 
@@ -828,7 +936,7 @@ function MapEntityBuilder(type) {
                 }
 
                 return Boolean(
-                    this.contents[category].hasOwnProperty(id) &&
+                    Object.hasOwn(this.contents[category], id) &&
                     this.contents[category][id] >= quantity
                 );
             },
@@ -1009,6 +1117,11 @@ function MapEntityBuilder(type) {
 
             partyMember.parent = this;
             this.party.push(partyMember);
+            const statuses = this.statusEffectService ?? partyMember.statusService;
+            if (statuses && ! statuses.record(partyMember)) statuses.attach(partyMember, null, {
+                active: () => Boolean(partyMember.parent?.isActive && partyMember.parent?.isAlive),
+                valid: () => partyMember.parent?.party?.includes(partyMember) === true,
+            });
             this.onAddPartyMember?.(partyMember);
             this.onPartyChange?.();
             return true;
@@ -1154,7 +1267,18 @@ function MapEntityBuilder(type) {
          * @param hp Number|function Damage or function that determines it
          * @return bool True if the damage was effective against the party
          */
-        damageParty: function(hp) {
+        applyPartyMemberDamage(partyMember, amount, source = null) {
+            const statuses = partyMember.statusService;
+            if (Number.isSafeInteger(amount) && amount >= 0 && statuses?.record(partyMember)) {
+                const battle = statuses.battle?.isActive && statuses.battle.isActiveBattleParticipant(partyMember) ? statuses.battle : null;
+                const version = battle?.responseVersion;
+                return Boolean(statuses.resolve({ actor: source, target: partyMember, amount, mode: "direct", battle,
+                    isValid: () => ! battle || battle.isActive && battle.responseVersion === version }));
+            }
+            return partyMember.damage(amount);
+        },
+
+        damageParty: function(hp, source = null) {
             const hpIsValid =
                 typeof hp === "function" ||
                 Number.isInteger(hp) ||
@@ -1169,7 +1293,7 @@ function MapEntityBuilder(type) {
 
             for (const partyMember of this?.party || []) {
                 const damaged =
-                    partyMember.damage(typeof hp === "function" ? hp() : hp);
+                    this.applyPartyMemberDamage(partyMember, typeof hp === "function" ? hp() : hp, source);
                 damageWasEffective ||= damaged;
             }
 
@@ -1184,7 +1308,7 @@ function MapEntityBuilder(type) {
             const partyIsDead =
                 this.party.filter(e => ! e.isDead()).length === 0;
 
-            if (partyIsDead) {
+            if (partyIsDead && ! this.deferCombatDefeat) {
                 this.die();
             }
         },
@@ -1230,7 +1354,7 @@ function MapEntityBuilder(type) {
          * @param float fractionalHp The fractional value of the member's max HP
          * @return Array of objects containing party damage values
          */
-        damagePartyFractional: function(fractionalHp) {
+        damagePartyFractional: function(fractionalHp, source = null) {
             const damageValues = [];
 
             for (const partyMember of this?.party || []) {
@@ -1238,7 +1362,7 @@ function MapEntityBuilder(type) {
                     partyMember.getEffectiveCoreStat("maxHp") * fractionalHp
                 );
 
-                partyMember.damage(damageHp);
+                this.applyPartyMemberDamage(partyMember, damageHp, source);
                 damageValues.push({ partyMemberId: partyMember.id, damageHp });
             }
 
@@ -1307,18 +1431,28 @@ function MapEntityBuilder(type) {
         },
 
         applyEnvironmentDynamics: function(id, dynamics = []) {
-            if (! typeof id === "string") {
-                console.error("id must be a string", { id, dynamics });
-                return;
+            let normalized;
+            try {
+                normalized = normalizeEnvironmentDynamics(dynamics, id);
+            } catch (error) {
+                console.error(error.message, { id, dynamics });
+                return false;
             }
 
             this.removeEnvironmentDynamics(id);
-            this.environmentDynamics.push(...dynamics.map(e => ({ id, ...e })));
+            this.environmentDynamics.push(...normalized);
+            return true;
         },
 
         removeEnvironmentDynamics: function(id) {
+            if (typeof id !== "string" ||
+                ! EnvironmentDynamicIdPattern.test(id)) {
+                return false;
+            }
+            const previousLength = this.environmentDynamics.length;
             this.environmentDynamics =
                 this.environmentDynamics.filter(e => e.id !== id);
+            return this.environmentDynamics.length !== previousLength;
         },
     };
 
@@ -1328,4 +1462,10 @@ function MapEntityBuilder(type) {
     });
 
     return mapEntity;
+}
+
+MapEntityBuilder.normalizeEnvironmentDynamics = normalizeEnvironmentDynamics;
+
+if (typeof module !== "undefined") {
+    module.exports = MapEntityBuilder;
 }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Sprite scene preview</title>
+    <style>
+        html, body { margin: 0; background: #151820; height: 100%; overflow: hidden; }
+        canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    </style>
+</head>
+<body>
+    <script>
+        // file:// documents have an opaque origin. Restrict messages by the
+        // owning window and per-frame capability instead of the string "null".
+        window.SpritePreviewTransport = {
+            token: new URLSearchParams(location.search).get("previewToken") || "",
+            targetOrigin: location.protocol === "file:" || location.origin === "null" ? "*" : location.origin,
+            post(type, payload = {}) {
+                try {
+                    parent.postMessage({ type, token: this.token, ...payload }, this.targetOrigin);
+                    return true;
+                } catch (error) {
+                    console.error("Sprite preview reporting failed", error);
+                    return false;
+                }
+            },
+        };
+        window.addEventListener("error", event => {
+            const message = event.error?.message || event.message ||
+                `Could not load preview dependency: ${event.target?.src || "unknown script"}`;
+            console.error("Sprite preview failed", event.error || message);
+            if (window.SpritePreview?.ready) {
+                SpritePreview.setPlaying(false);
+                SpritePreviewTransport.post("sprite-preview-diagnostics", {
+                    requestId: SpritePreview.requestId,
+                    diagnostics: { error: message, errorType: "scene" },
+                });
+            } else SpritePreviewTransport.post("sprite-preview-boot-error", { message });
+        }, true);
+    </script>
+    <canvas id="scene" width="368" height="348" aria-label="Sprite scene"></canvas>
+    <script src="scripts/engine/Scripting/ObjectScripts.js"></script>
+    <script src="scripts/engine/Perception/EnvironmentPerception.js"></script>
+    <script src="scripts/engine/Perception/SightPerceptionService.js"></script>
+    <script src="scripts/CorridorTagger.js"></script>
+    <script src="scripts/EntityMovementPlanner.js"></script>
+    <script src="scripts/Map.js"></script>
+    <script src="scripts/SpriteDefinitionSchema.js?v=shared-images-7"></script>
+    <script src="scripts/TardQuestZipArchive.js"></script>
+    <script src="scripts/TardQuestAssetStore.js"></script>
+    <script src="scripts/ImageAssetSchema.js"></script>
+    <script src="scripts/TardQuestWorldPackage.js?v=shared-images-7"></script>
+    <script src="scripts/SceneRenderer.js?v=shared-images-7"></script>
+    <script src="scripts/editor/SpritePreviewScene.js?v=shared-images-7"></script>
+</body>
+</html>

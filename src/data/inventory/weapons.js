@@ -1,5 +1,5 @@
 // Definitions for all weapons in the game
-const WEAPONS = Object.freeze({
+let WEAPONS = Object.freeze({
     fingerNail: {
         article: "a",
         name: "FINGERNAIL",

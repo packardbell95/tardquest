@@ -1,5 +1,25 @@
 "use strict";
 
+/** Opaque, idempotent releases prevent one interaction unlocking another. */
+class ControlInputLocks {
+    #locks = new Map();
+    constructor(onChange = () => {}) { this.onChange = onChange; }
+    acquire(owner, {movement = true, actions = true} = {}) {
+        if (typeof owner !== "string" || !owner || owner.length > 256 || this.#locks.size >= 128) throw new TypeError("Invalid or excessive input-lock ownership.");
+        const token = {};
+        this.#locks.set(token, {owner, movement: Boolean(movement), actions: Boolean(actions)});
+        try { this.onChange(); } catch (error) {
+            this.#locks.delete(token);
+            // Restore input state even if presentation failed after setting it.
+            try { this.onChange(); } catch {}
+            throw error;
+        }
+        return () => { if (this.#locks.delete(token)) this.onChange(); };
+    }
+    blocked(category) { return [...this.#locks.values()].some(lock => category === "all" ? lock.movement || lock.actions : lock[category]); }
+    inspect() { return [...this.#locks.values()].map(lock => ({...lock})); }
+}
+
 /**
  * This object handles UI inputs and state changes for TardQuest
  *
@@ -18,31 +38,25 @@
  */
 const GameControl = {
     mode: "title screen",
-    enabled: true,
+    _requestedControls: true,
+    get enabled() { return this._requestedControls && !this.inputLocks.blocked("all"); },
+    set enabled(value) { this._requestedControls = Boolean(value); },
     awaitingPlayerText: false,
-
-    enableControls: () => {
-        window._inputBlocked = false;
-        GameControl.enabled = true;
-        // Re-enable inventory sidebar buttons when controls are enabled
-        if (typeof InventorySidebar !== "undefined") {
-            InventorySidebar.setEnabled(true);
-        }
-        GameControl.update();
+    canOpenInventory: () => true,
+    inputLocks: new ControlInputLocks(() => GameControl.synchronizeControls()),
+    acquireInputLock: (owner, capabilities) => GameControl.inputLocks.acquire(owner, capabilities),
+    canAcceptInput: action => (action !== "inventory" || GameControl.canOpenInventory()) &&
+        GameControl._requestedControls && !GameControl.inputLocks.blocked(
+        ["movement", "up", "down", "left", "right", "strafeLeft", "strafeRight"].includes(action) ? "movement" : "actions"),
+    synchronizeControls() {
+        // Script text input still receives characters through its own modal gate.
+        window._inputBlocked = !this.awaitingPlayerText && (!this._requestedControls ||
+            this.inputLocks.blocked("movement") && this.inputLocks.blocked("actions"));
+        if (typeof InventorySidebar !== "undefined") InventorySidebar.setEnabled(this._requestedControls && !this.inputLocks.blocked("actions"));
+        this.update();
     },
-
-    disableControls: () => {
-        // Block input only if not awaiting player text
-        if (! GameControl.awaitingPlayerText) {
-            window._inputBlocked = true;
-        }
-        GameControl.enabled = false;
-        // Disable inventory sidebar buttons while controls are disabled
-        if (typeof InventorySidebar !== "undefined") {
-            InventorySidebar.setEnabled(false);
-        }
-        GameControl.update();
-    },
+    enableControls: () => { GameControl.enabled = true; GameControl.synchronizeControls(); },
+    disableControls: () => { GameControl.enabled = false; GameControl.synchronizeControls(); },
 
     enablePartyButtons: () => {
         const selector =
@@ -192,12 +206,13 @@ const GameControl = {
                 playerEntity.leader.getEffectiveTrait("canUse")
                     ? $inventoryItemsButton.removeAttribute("disabled")
                     : $inventoryItemsButton
-                        .addAttribute("disabled", "disabled");
+                        .setAttribute("disabled", "disabled");
             }
         }
     },
 
     update: () => {
+        if (typeof InventorySidebar !== "undefined") InventorySidebar.enforceAccess();
         if (gameOver) {
             const $mouseControl = document.getElementById("mouseControl");
             if ($mouseControl) {
@@ -233,6 +248,7 @@ const GameControl = {
                 );
                 break;
         }
+        if (typeof InventorySidebar !== "undefined") InventorySidebar.enforceAccess();
     },
 
     updateNavigationControls: () => {
@@ -384,6 +400,10 @@ const GameControl = {
                 let enabled = GameControl.enabled;
 
                 switch (buttonName) {
+                    case "moves":
+                        enabled &&= ! BattleSystem.roundCommitted &&
+                            (activePartyMember?.getLearnedMoves?.().length ?? 0) > 0;
+                        break;
                     case "attack":
                         const canAttack =
                             ! BattleSystem
@@ -409,10 +429,14 @@ const GameControl = {
                         }
                         break;
                     case "persuade":
+                        const hasPersuasionPhrase =
+                            typeof World === "undefined" ||
+                            World.getUtteranceDefinitions().length >= 3;
                         const canPersuade =
                             ! BattleSystem
                                 .persuadeRestricted(activePartyMember) &&
-                            activePartyMember?.getEffectiveTrait("canPersuade");
+                            activePartyMember?.getEffectiveTrait("canPersuade") &&
+                            hasPersuasionPhrase;
 
                         if (! canPersuade) {
                             enabled = false;
@@ -427,7 +451,11 @@ const GameControl = {
                         } else {
                             $button.dataset.tooltiphtml = `
                                 <div class="genericTooltip warning">
-                                    Can't persuade the enemy to join your party!
+                                    ${hasPersuasionPhrase
+                                        ? "Can't persuade the enemy to join " +
+                                            "your party!"
+                                        : "This World needs at least three " +
+                                            "utterances."}
                                 </div>
                             `;
                         }
@@ -659,7 +687,7 @@ const GameControl = {
     clearEnemyPartySection: (enemyEntity) => {
         // Remove stat element references
         for (const partyMember of enemyEntity.party) {
-            delete partyMember.statEventHandlers;
+            partyMember.statEventHandlers = { core: {}, progression: {} };
             delete partyMember.$stats;
         }
 
@@ -673,26 +701,37 @@ const GameControl = {
         $partyMembers.replaceChildren();
     },
 
-    showPlayerPartySection: (selectedEntityCallback = null, focus = false) => {
+    showPlayerPartySection: (
+        selectedEntityCallback = null,
+        focus = false,
+        eligibleMembers = null
+    ) => {
         GameControl._showPartySection(
             true,
             selectedEntityCallback,
-            focus ? "player party" : null
+            focus ? "player party" : null,
+            eligibleMembers
         );
     },
 
-    showEnemyPartySection: (selectedEntityCallback = null, focus = false) => {
+    showEnemyPartySection: (
+        selectedEntityCallback = null,
+        focus = false,
+        eligibleMembers = null
+    ) => {
         GameControl._showPartySection(
             false,
             selectedEntityCallback,
-            focus ? "enemy party" : null
+            focus ? "enemy party" : null,
+            eligibleMembers
         );
     },
 
     _showPartySection: (
         showPlayerParty,
         selectedEntityCallback,
-        gameControlFocus = null
+        gameControlFocus = null,
+        eligibleMembers = null
     ) => {
         const $playerParty = document.getElementById("playerParty");
         if (! $playerParty) {
@@ -738,13 +777,20 @@ const GameControl = {
 
         const addCallback = typeof selectedEntityCallback === "function";
         const $playerPartyMember = playerEntity.leader.$stats;
+        const displayedPlayerMemberId = Number(
+            $playerPartyMember.dataset.partyMemberId
+        );
+        const displayedPlayerMember = playerEntity.party.find(member =>
+            member.id === displayedPlayerMemberId) ?? playerEntity.leader;
+        const eligibleIds = eligibleMembers === null ? null :
+            new Set(eligibleMembers.map(member => member.id));
+        const playerMemberEligible = eligibleIds === null ||
+            eligibleIds.has(displayedPlayerMember.id);
+        $playerPartyMember.hidden = ! playerMemberEligible;
 
-        if (addCallback && showPlayerParty) {
-            const actor = BattleSystem.isActive
-                ? BattleSystem.getActivePlayerPartyMember()
-                : playerEntity.leader;
-
-            $playerPartyMember.onclick = () => selectedEntityCallback(actor);
+        if (addCallback && showPlayerParty && playerMemberEligible) {
+            $playerPartyMember.onclick = () =>
+                selectedEntityCallback(displayedPlayerMember);
         } else {
             $playerPartyMember.onclick = null;
         }
@@ -761,7 +807,10 @@ const GameControl = {
                 .find(e => e.id === partyMemberId);
 
             const addClickHandler =
-                addCallback && partyMember && showPlayerParty;
+                addCallback && partyMember && showPlayerParty &&
+                (eligibleIds === null || eligibleIds.has(partyMember.id));
+
+            $partyMember.hidden = eligibleIds !== null && ! addClickHandler;
 
             $partyMember.onclick = addClickHandler
                 ? () => selectedEntityCallback(partyMember)
@@ -779,7 +828,10 @@ const GameControl = {
                 .find(e => e.id === partyMemberId);
 
             const addClickHandler =
-                addCallback && partyMember && ! showPlayerParty;
+                addCallback && partyMember && ! showPlayerParty &&
+                (eligibleIds === null || eligibleIds.has(partyMember.id));
+
+            $partyMember.hidden = eligibleIds !== null && ! addClickHandler;
 
             $partyMember.onclick = addClickHandler
                 ? () => selectedEntityCallback(partyMember)
@@ -812,12 +864,20 @@ const GameControl = {
      */
     playerTextCancelCallback: () => {},
     playerTextSubmitCallback: (playerMessage) => {},
+    playerTextClosedCallback: () => {},
+    playerTextCloseTimerId: null,
 
     openPlayerTextInputBox: (submitCallback, cancelCallback, options = {}) => {
+        if (GameControl.playerTextCloseTimerId !== null) {
+            clearTimeout(GameControl.playerTextCloseTimerId);
+            GameControl.playerTextCloseTimerId = null;
+        }
         GameControl.playerTextSubmitCallback =
             typeof submitCallback === "function" ? submitCallback : () => {};
         GameControl.playerTextCancelCallback =
             typeof cancelCallback === "function" ? cancelCallback : () => {};
+        GameControl.playerTextClosedCallback =
+            typeof options.onClosed === "function" ? options.onClosed : () => {};
 
         GameControl.awaitingPlayerText = true;
         GameControl.disableControls();
@@ -842,26 +902,45 @@ const GameControl = {
     },
 
     cancelPlayerTextInput: () => {
-        GameControl.closePlayerTextInputBox();
-        GameControl.playerTextCancelCallback();
+        const cancelCallback = GameControl.playerTextCancelCallback;
+        GameControl.resetPlayerTextCallbacks();
+        GameControl.dismissPlayerTextInputBox();
+        cancelCallback();
     },
 
     closePlayerTextInputBox: () => {
-        const $input = document.getElementById("inputBox");
-        $input.style.display = "none";
-        $input.value = "";
+        GameControl.cancelPlayerTextInput();
+    },
 
-        setTimeout(() => {
+    dismissPlayerTextInputBox: () => {
+        document.getElementById("inputBox").style.display = "none";
+        document.getElementById("playerTextInput").value = "";
+
+        if (GameControl.playerTextCloseTimerId !== null) {
+            clearTimeout(GameControl.playerTextCloseTimerId);
+        }
+        GameControl.playerTextCloseTimerId = setTimeout(() => {
+            GameControl.playerTextCloseTimerId = null;
             GameControl.awaitingPlayerText = false;
             GameControl.enableControls();
+            const closedCallback = GameControl.playerTextClosedCallback;
+            GameControl.playerTextClosedCallback = () => {};
+            closedCallback();
         }, 200);
+    },
+
+    resetPlayerTextCallbacks: () => {
+        GameControl.playerTextSubmitCallback = () => {};
+        GameControl.playerTextCancelCallback = () => {};
     },
 
     handlePlayerTextInput: () => {
         const input =
-            (document.getElementById("playerTextInput")?.value || "").trim();
-        GameControl.closePlayerTextInputBox();
-        GameControl.playerTextSubmitCallback(input);
+            document.getElementById("playerTextInput")?.value || "";
+        const submitCallback = GameControl.playerTextSubmitCallback;
+        GameControl.resetPlayerTextCallbacks();
+        GameControl.dismissPlayerTextInputBox();
+        submitCallback(input);
     },
 
     getInputDelayMs: () => {

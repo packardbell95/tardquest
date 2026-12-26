@@ -616,3 +616,293 @@ function GameMap_fieldOfVisionLevels()
         renderGameMapContext(testMap, lookingWest, "fov", westData)
     );
 }
+
+// Touching diagonal walls form a solid corner for every visibility system.
+function GameMap_fieldOfVisionTouchingCorners()
+{
+    const testMap = new GameMap(7, 7);
+    testMap.setCell(2, 2, "wall");
+    testMap.setCell(3, 3, "wall");
+    testMap.addEntity(
+        { id: "behind-corner", isActive: true },
+        4,
+        1
+    );
+
+    const origin = { x: 1, y: 4 };
+    const hiddenCoordinate = { x: 4, y: 1 };
+
+    testMap.conceal();
+    testMap.revealFieldOfView(origin.x, origin.y, 5);
+
+    test(
+        "Minimap visibility cannot pass between touching wall corners",
+        () => Assert.isFalse(
+            testMap.isExplored(hiddenCoordinate.x, hiddenCoordinate.y)
+        )
+    );
+
+    const seenCoordinates = testMap.seeFrom(
+        origin.x,
+        origin.y,
+        0,
+        5,
+        90
+    );
+    test(
+        "Directional visibility cannot pass between touching wall corners",
+        () => Assert.isFalse(seenCoordinates.some(coordinate =>
+            coordinate.x === hiddenCoordinate.x &&
+            coordinate.y === hiddenCoordinate.y
+        ))
+    );
+
+    const seenEntities = testMap.seeEntitiesFrom(
+        origin.x,
+        origin.y,
+        0,
+        5,
+        90
+    );
+    test(
+        "Entities cannot see through touching wall corners",
+        () => Assert.isFalse(seenEntities.some(entity =>
+            entity.id === "behind-corner"
+        ))
+    );
+
+    testMap.setCell(3, 3, "floor");
+    testMap.conceal();
+    testMap.revealFieldOfView(origin.x, origin.y, 5);
+
+    test(
+        "A diagonal sight line remains open when only one side is a wall",
+        () => Assert.isTrue(
+            testMap.isExplored(hiddenCoordinate.x, hiddenCoordinate.y)
+        )
+    );
+}
+
+function GameMap_lightingVisibility()
+{
+    const testMap = new GameMap(12, 7);
+    for (let y = 0; y < testMap.height; y++) {
+        for (let x = 0; x < testMap.width; x++) {
+            testMap.updateCell(x, y, {
+                ambientLight: { r: 0, g: 0, b: 0 },
+            });
+        }
+    }
+
+    const observer = { x: 1, y: 3 };
+    const sightRange = 3;
+    const sightSensitivity = 1;
+    const distantTarget = { x: 8, y: 3 };
+
+    for (let x = observer.x + 1; x <= distantTarget.x; x++) {
+        testMap.updateCell(x, observer.y, {
+            ambientLight: { r: 1, g: 1, b: 1 },
+        });
+    }
+    testMap.revealFieldOfView(
+        observer.x,
+        observer.y,
+        sightRange,
+        sightSensitivity
+    );
+
+    test(
+        "Continuous full lighting reveals beyond unassisted sight range",
+        () => Assert.isTrue(testMap.isCurrentlyVisible(
+            distantTarget.x,
+            distantTarget.y
+        ))
+    );
+
+    const openMap = new GameMap(25, 25);
+    const openMapObserver = { x: 12, y: 12 };
+    const coverageSightRange = 12;
+    const expectedVisibleCells = [];
+    openMap.revealFieldOfView(
+        openMapObserver.x,
+        openMapObserver.y,
+        coverageSightRange,
+        sightSensitivity
+    );
+
+    for (let y = 0; y < openMap.height; y++) {
+        for (let x = 0; x < openMap.width; x++) {
+            if (openMap.getSightVisibilityAt(
+                openMapObserver.x,
+                openMapObserver.y,
+                x,
+                y,
+                coverageSightRange,
+                sightSensitivity
+            ) >= GameMap.visibilityThreshold) {
+                expectedVisibleCells.push({ x, y });
+            }
+        }
+    }
+
+    test(
+        "Full lighting has no isolated visibility gaps",
+        () => Assert.isTrue(expectedVisibleCells.every(cell =>
+            openMap.isCurrentlyVisible(cell.x, cell.y)
+        ))
+    );
+
+    const wallStripMap = new GameMap(16, 12);
+    const wallStripObserver = { x: 1, y: 8 };
+    for (let y = 1; y <= 9; y++) {
+        wallStripMap.setCell(0, y, "wall");
+    }
+    for (let x = 1; x <= 10; x++) {
+        wallStripMap.setCell(x, 9, "wall");
+    }
+    wallStripMap.revealFieldOfView(
+        wallStripObserver.x,
+        wallStripObserver.y,
+        6,
+        sightSensitivity
+    );
+    const wallStripCoordinates = [
+        ...Array.from({ length: 8 }, (_, index) => ({
+            x: 0,
+            y: index + 1,
+        })),
+        ...Array.from({ length: 10 }, (_, index) => ({
+            x: index + 1,
+            y: 9,
+        })),
+    ].filter(cell => wallStripMap.getSightVisibilityAt(
+        wallStripObserver.x,
+        wallStripObserver.y,
+        cell.x,
+        cell.y,
+        6,
+        sightSensitivity
+    ) >= GameMap.visibilityThreshold);
+
+    test(
+        "Visible wall faces do not contain isolated blind spots",
+        () => Assert.isTrue(wallStripCoordinates.every(cell =>
+            wallStripMap.isCurrentlyVisible(cell.x, cell.y)
+        ))
+    );
+
+    testMap.updateCell(distantTarget.x, distantTarget.y, {
+        ambientLight: { r: 0.5, g: 0.5, b: 0.5 },
+    });
+    testMap.revealFieldOfView(
+        observer.x,
+        observer.y,
+        sightRange,
+        sightSensitivity
+    );
+
+    test(
+        "Half lighting falls below the visibility threshold at long range",
+        () => Assert.isFalse(testMap.isCurrentlyVisible(
+            distantTarget.x,
+            distantTarget.y
+        ))
+    );
+    test(
+        "Cells remain explored after leaving current visibility",
+        () => Assert.isTrue(testMap.isExplored(
+            distantTarget.x,
+            distantTarget.y
+        ))
+    );
+
+    const litEntity = { id: "lit-target", isActive: true };
+    testMap.addEntity(litEntity, 7, 3);
+    testMap.updateCell(7, 3, {
+        ambientLight: { r: 1, g: 1, b: 1 },
+    });
+
+    const seenLitEntities = testMap.seeEntitiesFrom(
+        observer.x,
+        observer.y,
+        1,
+        sightRange,
+        90,
+        sightSensitivity
+    );
+    test(
+        "Entity scanning uses target-cell lighting",
+        () => Assert.isTrue(seenLitEntities.some(entity =>
+            entity.id === litEntity.id
+        ))
+    );
+
+    testMap.updateCell(7, 3, {
+        ambientLight: { r: 0, g: 0, b: 0 },
+    });
+    const unseenDarkEntities = testMap.seeEntitiesFrom(
+        observer.x,
+        observer.y,
+        1,
+        sightRange,
+        90,
+        sightSensitivity
+    );
+    test(
+        "A distant entity is hidden when its cell is dark",
+        () => Assert.isFalse(unseenDarkEntities.some(entity =>
+            entity.id === litEntity.id
+        ))
+    );
+
+    const lightSource = {
+        id: "light-source",
+        isActive: true,
+        environmentDynamics: [{
+            light: {
+                red: 255,
+                green: 255,
+                blue: 255,
+                intensity: 1,
+                radius: 8,
+                softness: 1,
+            },
+        }],
+    };
+    testMap.addEntity(lightSource, observer.x, observer.y);
+    testMap.revealFieldOfView(
+        observer.x,
+        observer.y,
+        sightRange,
+        sightSensitivity
+    );
+
+    test(
+        "Dynamic lighting contributes to current visibility",
+        () => Assert.isTrue(testMap.isCurrentlyVisible(7, 3))
+    );
+
+    const blindVisibility = testMap.getSightVisibilityAt(
+        observer.x,
+        observer.y,
+        7,
+        3,
+        0,
+        sightSensitivity
+    );
+    test(
+        "Lighting does not override a sight range of zero",
+        () => Assert.equals(0, blindVisibility)
+    );
+
+    const torchBearer = PartyMemberBuilder("Torch Bearer");
+    torchBearer.traits.sightRange = 4;
+    torchBearer.parent = { isHoldingTorch: true };
+    test(
+        "Holding a torch no longer modifies sight range",
+        () => Assert.equals(
+            4,
+            torchBearer.getEffectiveTrait("sightRange")
+        )
+    );
+}
